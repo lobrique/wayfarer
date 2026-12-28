@@ -1,0 +1,48 @@
+import "server-only";
+import type { WorldSnapshot } from "@/contracts/server";
+import type { FactionRow, InventoryItemRow, NpcRow, PlayerRow, WorldRow } from "@/db/schema";
+
+/** Captures undo state from loaded rows. Settings and the World Bible are not included. */
+export function captureSnapshot(
+  world: WorldRow,
+  player: PlayerRow,
+  npcs: NpcRow[],
+  inventory: InventoryItemRow[],
+  factions: FactionRow[],
+): WorldSnapshot {
+  return {
+    world: {
+      currentLocation: world.currentLocation,
+      currentTimeLabel: world.currentTimeLabel,
+      rollingSummary: world.rollingSummary,
+      turnCount: world.turnCount,
+      endedAt: world.endedAt?.toISOString() ?? null,
+      endedReason: world.endedReason,
+    },
+    player: { currentStatus: player.currentStatus },
+    npcs: npcs.map((npc) => ({
+      id: npc.id,
+      name: npc.name,
+      role: npc.role,
+      relationshipScore: npc.relationshipScore,
+      relationshipLabel: npc.relationshipLabel,
+      lastInteraction: npc.lastInteraction,
+      knownFacts: npc.knownFacts,
+      isActive: npc.isActive,
+    })),
+    inventory: inventory.map((item) => ({
+      id: item.id,
+      name: item.name,
+      description: item.description,
+      quantity: item.quantity,
+      isKeyItem: item.isKeyItem,
+    })),
+    factions: factions.map((faction) => ({
+      id: faction.id,
+      name: faction.name,
+      score: faction.score,
+      standingLabel: faction.standingLabel,
+      notes: faction.notes,
+    })),
+  };
+}
