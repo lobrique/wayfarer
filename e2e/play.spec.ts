@@ -51,6 +51,7 @@ test.describe("play flow", () => {
     });
     await expect(page.getByRole("button", { name: /Ask the innkeeper/ })).toBeVisible();
 
+    await page.getByRole("button", { name: "Turn options" }).click();
     await page.getByRole("button", { name: "Undo last turn" }).click();
     await expect(page.getByRole("button", { name: /Ask him who pays him/ })).toBeVisible();
     await expect(page.getByText("Rain ticks against the shutters")).toHaveCount(0);
