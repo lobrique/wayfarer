@@ -20,4 +20,6 @@ Stories are canned until you add a model key. To use real models for free:
 
 On this free tier, Google may use your stories to improve its products, and people may read them, so leave out anything private. It also limits requests per day. `.env.example` lists a private, paid alternative.
 
+To run the story on this machine instead, install [Ollama](https://ollama.com), pull one model, and set `MODEL_PROVIDER=ollama` and `OLLAMA_MODEL_FAST` to that model's name. The world and dialogue slots use the same model unless you name others, so a laptop such as an 18GB M3 Pro keeps a single model loaded. `.env.example` lists the URL, the slot names and how long the model stays in memory.
+
 Commands, layout and conventions are in [AGENTS.md](AGENTS.md).

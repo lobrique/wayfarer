@@ -21,6 +21,9 @@ import { readModelConfig, type ConfiguredModel, type ModelCandidates } from "./c
 import { combineFailures, isOutOfCapacity, toModelError } from "./errors";
 import { chooseModelSlot, chooseReasoning } from "./slots";
 
+export { createOllamaModelProvider, unloadOllamaModel } from "./ollama";
+export type { OllamaAdapterOptions } from "./ollama";
+
 /** Hidden reasoning counts toward a provider's output limit; callers size theirs for the answer. */
 const REASONING_HEADROOM_TOKENS = 4096;
 
