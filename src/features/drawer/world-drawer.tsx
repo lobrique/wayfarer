@@ -1,43 +1,300 @@
 "use client";
 
-import { BookUser, X } from "lucide-react";
-import { useRef } from "react";
+import {
+  Backpack,
+  BookUser,
+  Flag,
+  ScrollText,
+  SlidersHorizontal,
+  User,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
+import { flushSync } from "react-dom";
 import type { DrawerData } from "@/contracts";
+import { DiscardDialog } from "./discard-dialog";
+import { DRAWER_SECTIONS, onOpenWorldDrawer, type DrawerSection } from "./open-world-drawer";
+import { CharacterSection } from "./sections/character-section";
+import { InventorySection } from "./sections/inventory-section";
+import { PeopleSection } from "./sections/people-section";
+import { ReputationSection } from "./sections/reputation-section";
+import { SettingsSection } from "./sections/settings-section";
+import { StorySection } from "./sections/story-section";
+import { SETTING_NAMES } from "./setting-options";
+import { useStoryEditor } from "./use-story-editor";
+import { useWorldSettings, type SettingName } from "./use-world-settings";
+
+const TABS: Record<DrawerSection, { label: string; Icon: LucideIcon }> = {
+  character: { label: "Character", Icon: User },
+  people: { label: "People", Icon: Users },
+  inventory: { label: "Inventory", Icon: Backpack },
+  reputation: { label: "Reputation", Icon: Flag },
+  settings: { label: "Settings", Icon: SlidersHorizontal },
+  story: { label: "Story", Icon: ScrollText },
+};
 
 /**
- * Mount point for slice 4. It owns both the header button and the panel it
- * opens. After saving a change, call `router.refresh()` so the play view sees it.
+ * The header button and the panel it opens. It shows whatever the page last loaded,
+ * so `router.refresh()` updates it, open or closed. `openWorldDrawer()` opens it
+ * from elsewhere on the page.
  */
 export function WorldDrawer({ data }: { data: DrawerData }) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const discardDialog = useRef<HTMLDialogElement>(null);
+  const activeTab = useRef<HTMLButtonElement>(null);
+  const pressedBackdrop = useRef(false);
+
+  const [section, setSection] = useState<DrawerSection>("character");
+  // "closing" keeps the contents in place while the panel slides away.
+  const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
+  const [discardIntent, setDiscardIntent] = useState<"close" | "read">("close");
+
+  const settings = useWorldSettings(data.world.id, data.settings);
+  const story = useStoryEditor(data.world.id, data.storySoFar);
+
+  const open = (requested?: DrawerSection) => {
+    const panel = dialog.current;
+    if (!panel) return;
+    // Rendered before the dialog opens, so there is something to focus.
+    flushSync(() => {
+      const hasRestoredEdits = story.restore();
+      setSection(requested ?? (hasRestoredEdits ? "story" : section));
+      setPhase("open");
+    });
+    if (panel.open) return;
+    panel.showModal();
+    activeTab.current?.focus();
+  };
+
+  const openOnRequest = useEffectEvent(open);
+  useEffect(() => onOpenWorldDrawer((requested) => openOnRequest(requested)), []);
+
+  // The page behind must not scroll. The gutter stops it from shifting when its scrollbar goes.
+  useEffect(() => {
+    if (phase !== "open") return;
+    const { style } = document.documentElement;
+    style.overflow = "hidden";
+    style.scrollbarGutter = "stable";
+    return () => {
+      style.overflow = "";
+      style.scrollbarGutter = "";
+    };
+  }, [phase]);
+
+  const askToDiscard = (intent: "close" | "read") => {
+    if (!discardDialog.current) return;
+    setDiscardIntent(intent);
+    discardDialog.current.returnValue = "";
+    discardDialog.current.showModal();
+  };
+
+  const requestClose = () => {
+    if (story.isDirty) askToDiscard("close");
+    else dialog.current?.close();
+  };
+
+  const onClosed = async () => {
+    setPhase("closing");
+    story.stopIfUnchanged();
+    settings.clearMessages();
+    // The browser returns focus by itself, except that Safari does not focus a tapped button.
+    if (document.activeElement === document.body) trigger.current?.focus();
+    const animations = dialog.current?.getAnimations() ?? [];
+    await Promise.allSettled(animations.map((animation) => animation.finished));
+    if (!dialog.current?.open) setPhase("closed");
+  };
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+    // Handled here because browsers let a second Escape skip the cancel event.
+    event.preventDefault();
+    requestClose();
+  };
+
+  const isBackdrop = (event: PointerEvent | React.MouseEvent) => event.target === dialog.current;
+
+  const failedSettings = Object.keys(settings.failures) as SettingName[];
 
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         aria-label="Open world details"
-        onClick={() => dialog.current?.showModal()}
+        aria-haspopup="dialog"
+        onClick={() => open()}
         className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:text-ink"
       >
         <BookUser aria-hidden className="size-5" />
       </button>
+
+      {phase === "closed" && failedSettings.length > 0 && (
+        <div
+          role="alert"
+          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+4rem)] z-20 mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg border border-danger bg-surface p-3"
+        >
+          <p>{failedSettings.map((name) => SETTING_NAMES[name]).join(", ")}: change not saved.</p>
+          <button
+            type="button"
+            onClick={() => open("settings")}
+            className="min-h-11 shrink-0 rounded-lg border border-line px-4 font-medium"
+          >
+            Review
+          </button>
+        </div>
+      )}
+
       <dialog
         ref={dialog}
         aria-label="World details"
-        className="m-0 ml-auto h-dvh max-h-none w-[min(24rem,88vw)] max-w-none bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-ink backdrop:bg-black/50"
+        onClose={onClosed}
+        onCancel={(event) => {
+          event.preventDefault();
+          requestClose();
+        }}
+        onKeyDown={onKeyDown}
+        // Selecting text and letting go over the backdrop is not a tap on the backdrop.
+        onPointerDown={(event) => {
+          pressedBackdrop.current = isBackdrop(event);
+        }}
+        onClick={(event) => {
+          if (pressedBackdrop.current && isBackdrop(event)) requestClose();
+        }}
+        className="fixed inset-y-0 right-0 left-auto z-20 m-0 h-dvh max-h-none w-[min(26rem,92vw)] max-w-none translate-x-full bg-surface text-ink transition-[translate,display,overlay] transition-discrete duration-250 ease-out backdrop:bg-black/50 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-250 open:translate-x-0 open:backdrop:opacity-100 motion-reduce:transition-none motion-reduce:backdrop:transition-none starting:open:translate-x-full starting:open:backdrop:opacity-0"
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-2">
-          <h2 className="font-serif text-lg font-semibold">{data.player.name}</h2>
-          <button
-            type="button"
-            aria-label="Close world details"
-            onClick={() => dialog.current?.close()}
-            className="-mr-2 flex size-11 items-center justify-center rounded-full text-muted hover:text-ink"
-          >
-            <X aria-hidden className="size-5" />
-          </button>
-        </div>
+        {phase !== "closed" && (
+          <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)]">
+            <div className="flex items-center justify-between gap-3 py-1 pr-2 pl-4">
+              <h2 className="min-w-0 truncate text-sm text-muted">{data.world.title}</h2>
+              <button
+                type="button"
+                aria-label="Close world details"
+                onClick={requestClose}
+                className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:text-ink"
+              >
+                <X aria-hidden className="size-5" />
+              </button>
+            </div>
+            <Tabs
+              id={id}
+              selected={section}
+              selectedRef={activeTab}
+              hasUnsavedStory={story.isDirty}
+              onSelect={setSection}
+            />
+            <div
+              key={section}
+              id={`${id}-panel`}
+              role="tabpanel"
+              aria-labelledby={`${id}-${section}`}
+              tabIndex={0}
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] outline-offset-[-2px]"
+            >
+              {section === "character" && (
+                <CharacterSection player={data.player} world={data.world} />
+              )}
+              {section === "people" && <PeopleSection npcs={data.npcs} />}
+              {section === "inventory" && <InventorySection items={data.inventory} />}
+              {section === "reputation" && <ReputationSection factions={data.factions} />}
+              {section === "settings" && <SettingsSection editor={settings} />}
+              {section === "story" && (
+                <StorySection
+                  editor={story}
+                  onCancel={() => (story.isDirty ? askToDiscard("read") : story.discard())}
+                />
+              )}
+            </div>
+          </div>
+        )}
       </dialog>
+
+      <DiscardDialog
+        ref={discardDialog}
+        onKeep={() => setSection("story")}
+        onDiscard={() => {
+          story.discard();
+          if (discardIntent === "close") dialog.current?.close();
+        }}
+      />
     </>
+  );
+}
+
+function Tabs({
+  id,
+  selected,
+  selectedRef,
+  hasUnsavedStory,
+  onSelect,
+}: {
+  id: string;
+  selected: DrawerSection;
+  selectedRef: React.RefObject<HTMLButtonElement | null>;
+  hasUnsavedStory: boolean;
+  onSelect: (section: DrawerSection) => void;
+}) {
+  const onKeyDown = (event: KeyboardEvent) => {
+    const last = DRAWER_SECTIONS.length - 1;
+    const index = DRAWER_SECTIONS.indexOf(selected);
+    const target = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    flushSync(() => onSelect(DRAWER_SECTIONS[target]!));
+    selectedRef.current?.focus();
+  };
+
+  return (
+    <div
+      role="tablist"
+      aria-label="World details sections"
+      onKeyDown={onKeyDown}
+      className="grid shrink-0 grid-cols-3 gap-1 border-b border-line px-3 pb-2"
+    >
+      {DRAWER_SECTIONS.map((section) => {
+        const { label, Icon } = TABS[section];
+        const isSelected = section === selected;
+        const isUnsaved = section === "story" && hasUnsavedStory;
+        return (
+          <button
+            key={section}
+            ref={isSelected ? selectedRef : undefined}
+            id={`${id}-${section}`}
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            aria-controls={`${id}-panel`}
+            tabIndex={isSelected ? 0 : -1}
+            onClick={() => onSelect(section)}
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm text-muted hover:text-ink aria-selected:bg-accent aria-selected:font-medium aria-selected:text-on-accent"
+          >
+            <Icon aria-hidden className="size-4 shrink-0" />
+            {label}
+            {isUnsaved && (
+              <>
+                <span aria-hidden className="size-2 rounded-full bg-current" />
+                <span className="sr-only">(unsaved edits)</span>
+              </>
+            )}
+          </button>
+        );
+      })}
+    </div>
   );
 }
