@@ -15,8 +15,9 @@ export interface FakeProvider {
   /** Server-sent events up to, but not including, the end of the message. */
   streamText: (chunks: string[]) => object[];
   streamEnd: object[];
-  /** A rate limit reported after the response has begun. */
+  /** Failures reported after the response has begun. */
   streamRateLimit: object;
+  streamOverload: object;
 }
 
 const xaiMessage = (text: string) => ({
@@ -89,6 +90,7 @@ export const FAKE_PROVIDERS = {
       { type: "message_stop" },
     ],
     streamRateLimit: { type: "error", error: { type: "rate_limit_error", message: "Slow down" } },
+    streamOverload: { type: "error", error: { type: "overloaded_error", message: "Too busy" } },
   },
   google: {
     modelId: "google/gemini-helium",
@@ -104,6 +106,7 @@ export const FAKE_PROVIDERS = {
     streamRateLimit: {
       error: { code: 429, message: "Slow down", status: "RESOURCE_EXHAUSTED" },
     },
+    streamOverload: { error: { code: 503, message: "Too busy", status: "UNAVAILABLE" } },
   },
   groq: {
     modelId: "groq/openai/gpt-oss-120b",
@@ -142,6 +145,7 @@ export const FAKE_PROVIDERS = {
       },
     ],
     streamRateLimit: { error: { type: "rate_limit_error", message: "Slow down" } },
+    streamOverload: { error: { type: "service_unavailable", message: "Too busy" } },
   },
   xai: {
     modelId: "xai/grok-4.7",
@@ -167,6 +171,7 @@ export const FAKE_PROVIDERS = {
     ],
     streamEnd: [{ type: "response.completed", response: xaiResponse([]) }],
     streamRateLimit: { type: "error", code: "rate_limit_exceeded", message: "Slow down" },
+    streamOverload: { type: "error", code: "service_unavailable", message: "Too busy" },
   },
 } satisfies Record<string, FakeProvider>;
 
@@ -176,6 +181,29 @@ export const json = (body: object, status = 200) => Response.json(body, { status
 
 export const rateLimited = () =>
   json({ error: { type: "rate_limit_error", message: "Slow down", code: 429 } }, 429);
+
+export const overloaded = (status = 503) =>
+  json({ error: { type: "overloaded_error", message: "Too busy", code: status } }, status);
+
+/** Google's 429, as its `google.rpc` error details describe it. */
+export const googleRateLimited = (retryDelay: string, quota: "PerMinute" | "PerDay") =>
+  json(
+    {
+      error: {
+        code: 429,
+        message: "You exceeded your current quota.",
+        status: "RESOURCE_EXHAUSTED",
+        details: [
+          {
+            "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+            violations: [{ quotaId: `GenerateRequests${quota}PerProjectPerModel-FreeTier` }],
+          },
+          { "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay },
+        ],
+      },
+    },
+    429,
+  );
 
 /** Set `hangs` to leave the response open, as a slow model would. */
 export function sse(events: object[], { hangs = false } = {}): Response {

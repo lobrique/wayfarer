@@ -40,8 +40,9 @@ export function toApiErrorBody(error: unknown): ApiErrorBody {
     return error.code === "rate_limited"
       ? {
           code: "model_rate_limited",
-          message: "The storyteller is busy. Try again in a minute.",
+          message: `The storyteller has reached its limit. ${describeWait(error.retryAt)}`,
           retryable: true,
+          retryAt: error.retryAt?.toISOString(),
         }
       : {
           code: "model_unavailable",
@@ -50,6 +51,15 @@ export function toApiErrorBody(error: unknown): ApiErrorBody {
         };
   }
   return { code: "internal", message: "Something went wrong. Try again.", retryable: true };
+}
+
+function describeWait(retryAt: Date | undefined): string {
+  if (!retryAt) return "Try again later.";
+  const minutes = Math.ceil((retryAt.getTime() - Date.now()) / 60_000);
+  if (minutes <= 1) return "Try again in a minute.";
+  if (minutes < 60) return `Try again in ${minutes} minutes.`;
+  const hours = Math.ceil(minutes / 60);
+  return `Try again in about ${hours} ${hours === 1 ? "hour" : "hours"}.`;
 }
 
 function errorResponse(error: unknown): Response {

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiErrorResponseSchema, undoRequestSchema } from "@/contracts";
 import { createSessionToken, SESSION_COOKIE } from "@/server/auth/session";
 import { ModelError } from "@/server/model/provider";
-import { ApiError, apiRoute, readJson } from "./api-route";
+import { ApiError, apiRoute, readJson, toApiErrorBody } from "./api-route";
 
 const config = { passcode: crypto.randomUUID(), secret: crypto.randomUUID().repeat(2) };
 const context = { params: Promise.resolve({ worldId: "w1" }) };
@@ -65,6 +65,27 @@ describe("apiRoute", () => {
     const error = await errorOf(await route(await request("{}"), { params: Promise.resolve({}) }));
     expect(error).toMatchObject({ status, code });
     expect(error.message).not.toMatch(/account 123|db\.internal/);
+  });
+
+  it.each([
+    [undefined, "Try again later."],
+    [20, "Try again in a minute."],
+    [61, "Try again in 2 minutes."],
+    [3600, "Try again in about 1 hour."],
+    [5 * 3600 + 1, "Try again in about 6 hours."],
+  ])("says when a rate limit ends, %s seconds away", (seconds, wait) => {
+    vi.useFakeTimers({ now: new Date("2026-01-15T12:00:00Z") });
+    try {
+      const retryAt = seconds === undefined ? undefined : new Date(Date.now() + seconds * 1000);
+      expect(toApiErrorBody(new ModelError("rate_limited", "429", { retryAt }))).toEqual({
+        code: "model_rate_limited",
+        message: `The storyteller has reached its limit. ${wait}`,
+        retryable: true,
+        retryAt: retryAt?.toISOString(),
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

@@ -18,7 +18,7 @@ import {
   type ModelUsage,
 } from "../provider";
 import { readModelConfig, type ConfiguredModel, type ModelCandidates } from "./config";
-import { toModelError } from "./errors";
+import { combineFailures, isOutOfCapacity, toModelError } from "./errors";
 import { chooseModelSlot, chooseReasoning } from "./slots";
 
 /** Hidden reasoning counts toward a provider's output limit; callers size theirs for the answer. */
@@ -98,8 +98,9 @@ export function createModelRouter(
 
     async *streamText(request) {
       const { candidates, settings } = route(request);
+      const failures: ModelError[] = [];
       let hasSentText = false;
-      for (const [index, { id, model }] of candidates.entries()) {
+      for (const { id, model } of candidates) {
         try {
           for await (const event of streamModel(id, { ...settings, model }, request.signal)) {
             if (event.type === "delta") hasSentText = true;
@@ -107,8 +108,11 @@ export function createModelRouter(
           }
           return;
         } catch (error) {
-          const modelError = toModelError(error, id, request.signal);
-          if (!canUseBackup(modelError, candidates, index)) throw modelError;
+          const failure = toModelError(error, id, request.signal);
+          if (!isOutOfCapacity(failure) || failures.length + 1 === candidates.length) {
+            throw combineFailures([...failures, failure]);
+          }
+          failures.push(failure);
           if (hasSentText) yield { type: "reset" };
           hasSentText = false;
         }
@@ -117,20 +121,21 @@ export function createModelRouter(
   };
 }
 
-const canUseBackup = (error: ModelError, candidates: ModelCandidates, index: number) =>
-  error.code === "rate_limited" && index + 1 < candidates.length;
-
 async function withBackup<T>(
   candidates: ModelCandidates,
   signal: AbortSignal | undefined,
   call: (candidate: ConfiguredModel) => Promise<T>,
 ): Promise<T> {
-  for (const [index, candidate] of candidates.entries()) {
+  const failures: ModelError[] = [];
+  for (const candidate of candidates) {
     try {
       return await call(candidate);
     } catch (error) {
-      const modelError = toModelError(error, candidate.id, signal);
-      if (!canUseBackup(modelError, candidates, index)) throw modelError;
+      const failure = toModelError(error, candidate.id, signal);
+      if (!isOutOfCapacity(failure) || failures.length + 1 === candidates.length) {
+        throw combineFailures([...failures, failure]);
+      }
+      failures.push(failure);
     }
   }
   throw new Error("unreachable: the last candidate returns or throws");

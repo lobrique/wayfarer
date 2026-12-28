@@ -1,5 +1,6 @@
-import { inspect } from "node:util";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { inspect, parseEnv } from "node:util";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { actionCheckSchema, generatedWorldSchema, sceneOutcomeSchema } from "@/contracts/server";
 import { createModelRouter } from ".";
 import { createFakeModelProvider } from "../fake";
@@ -7,7 +8,9 @@ import type { ModelRequest, ModelStreamEvent, ModelTask } from "../provider";
 import {
   FAKE_PROVIDERS,
   fakeNetwork,
+  googleRateLimited,
   json,
+  overloaded,
   rateLimited,
   sse,
   type FakeProvider,
@@ -129,24 +132,24 @@ describe.each(PROVIDER_NAMES)("%s", (name) => {
     ]);
   });
 
-  it("switches to the backup on a 429, without a reset when nothing was shown", async () => {
-    const text = fakeNetwork(rateLimited(), json(other.reply("Backup.")));
+  it.each([
+    ["a rate limit", rateLimited],
+    ["an overload", overloaded],
+  ])("switches to the backup on %s, without a reset when nothing was shown", async (_, busy) => {
+    const text = fakeNetwork(busy(), json(other.reply("Backup.")));
     const env = everySlot(provider, other);
     expect(await createModelRouter(env, text).generateText(request("summary"))).toMatchObject({
       text: "Backup.",
       modelId: other.modelId,
     });
 
-    const object = fakeNetwork(rateLimited(), json(other.reply(JSON.stringify(check))));
+    const object = fakeNetwork(busy(), json(other.reply(JSON.stringify(check))));
     expect(await createModelRouter(env, object).generateObject(askForCheck)).toMatchObject({
       object: check,
       modelId: other.modelId,
     });
 
-    const stream = fakeNetwork(
-      rateLimited(),
-      sse([...other.streamText(["Backup."]), ...other.streamEnd]),
-    );
+    const stream = fakeNetwork(busy(), sse([...other.streamText(["Backup."]), ...other.streamEnd]));
     const events = await collect(createModelRouter(env, stream).streamText(request("narration")));
     expect(events).toMatchObject([
       { type: "delta", text: "Backup." },
@@ -154,9 +157,12 @@ describe.each(PROVIDER_NAMES)("%s", (name) => {
     ]);
   });
 
-  it("drops partial text when a 429 arrives mid-stream", async () => {
+  it.each([
+    ["a rate limit", provider.streamRateLimit],
+    ["an overload", provider.streamOverload],
+  ])("drops partial text when %s arrives mid-stream", async (_, busy) => {
     const network = fakeNetwork(
-      sse([...provider.streamText(["The tide "]), provider.streamRateLimit]),
+      sse([...provider.streamText(["The tide "]), busy]),
       sse([...other.streamText(["The tide ", "turned."]), ...other.streamEnd]),
     );
     const router = createModelRouter(everySlot(provider, other), network);
@@ -262,12 +268,94 @@ describe("failures", () => {
     [401, "misconfigured"],
     [404, "misconfigured"],
     [500, "unavailable"],
-    [529, "unavailable"],
   ])("maps HTTP %i to %s without trying the backup", async (status, code) => {
     const network = fakeNetwork(json({ error: { type: "x", message: "No" } }, status));
     const router = createModelRouter(everySlot(anthropic, xai), network);
     await expect(router.generateText(request("summary"))).rejects.toMatchObject({ code });
     expect(network.sent).toHaveLength(1);
+  });
+
+  it.each([
+    ["rate limit, then overload", [rateLimited, overloaded], "overloaded"],
+    ["overload, then rate limit", [overloaded, rateLimited], "overloaded"],
+    ["overload twice", [overloaded, () => overloaded(529)], "overloaded"],
+    ["rate limit, then a bad key", [rateLimited, () => json({}, 401)], "misconfigured"],
+  ])("reports %s as %s", async (_, replies, code) => {
+    const network = fakeNetwork(...replies);
+    const failed = await failure(
+      createModelRouter(everySlot(google, xai), network).generateText(request("summary")),
+    );
+    expect(failed).toMatchObject({ code, retryAt: undefined });
+    expect(network.sent).toHaveLength(2);
+  });
+
+  describe("retry time", () => {
+    // Noon in California, where Google's day ends 12 hours later.
+    const NOW = new Date("2026-07-15T19:00:00Z");
+    const MIDNIGHT = new Date("2026-07-16T07:00:00Z");
+    const seconds = (count: number) => new Date(NOW.getTime() + count * 1000);
+    const twoGoogles = {
+      ...everySlot(google),
+      FAST_BACKUP_MODEL: "google/gemini-3.6-flash",
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const minute = (delay: string) => googleRateLimited(delay, "PerMinute");
+    const day = () => googleRateLimited("3s", "PerDay");
+
+    it.each([
+      ["the sooner of two waits", minute("40s"), minute("12.5s"), seconds(12.5)],
+      ["the minute limit over the daily one", day(), minute("40s"), seconds(40)],
+      ["midnight Pacific when both days are spent", day(), day(), MIDNIGHT],
+    ])("is %s", async (_, first, second, retryAt) => {
+      const network = fakeNetwork(first, second);
+      const failed = await failure(
+        createModelRouter(twoGoogles, network).generateText(request("summary")),
+      );
+      expect(failed).toMatchObject({ code: "rate_limited", retryAt });
+      expect(failed.message).toContain("google/gemini-helium");
+      expect(failed.message).toContain("google/gemini-3.6-flash");
+    });
+
+    it("comes from a rate limit inside a stream", async () => {
+      const { error } = (await minute("20s").json()) as { error: object };
+      const network = fakeNetwork(sse([...google.streamText(["The "]), { error }]));
+      const router = createModelRouter(everySlot(google), network);
+      expect(await failure(collect(router.streamText(request("narration"))))).toMatchObject({
+        code: "rate_limited",
+        retryAt: seconds(20),
+      });
+    });
+
+    it("comes from the retry-after header of other providers", async () => {
+      const limited = Response.json(
+        { error: { type: "rate_limit_error", message: "Slow down" } },
+        { status: 429, headers: { "retry-after": "30" } },
+      );
+      const router = createModelRouter(everySlot(groq), fakeNetwork(limited));
+      expect(await failure(router.generateText(request("summary")))).toMatchObject({
+        retryAt: seconds(30),
+      });
+    });
+
+    it.each([
+      ["2026-01-15T12:00:00Z", "2026-01-16T08:00:00Z"],
+      ["2026-07-16T07:00:00Z", "2026-07-17T07:00:00Z"],
+      ["2026-03-08T09:00:00Z", "2026-03-09T07:00:00Z"],
+      ["2026-11-01T08:00:00Z", "2026-11-02T08:00:00Z"],
+    ])("finds the midnight after %s, across daylight saving", async (now, midnight) => {
+      vi.setSystemTime(now);
+      const router = createModelRouter(everySlot(google), fakeNetwork(day()));
+      expect(await failure(router.generateText(request("summary")))).toMatchObject({
+        retryAt: new Date(midnight),
+      });
+    });
   });
 
   it("fails when a stream ends early or a reply is empty", async () => {
@@ -337,6 +425,19 @@ describe("abort", () => {
 });
 
 describe("configuration", () => {
+  it("needs only a Gemini key for the models .env.example suggests", () => {
+    const example = parseEnv(readFileSync(".env.example", "utf8"));
+    expect(() => createModelRouter(example)).toThrow("FAST_MODEL needs GEMINI_API_KEY");
+    expect(
+      createModelRouter({ ...example, GEMINI_API_KEY: FAKE_KEYS.GEMINI_API_KEY }),
+    ).toBeDefined();
+
+    const models = Object.entries(example).filter(([name]) => name.endsWith("_MODEL"));
+    expect(models).toHaveLength(6);
+    // Each model has its own free quota, so no two slots share one.
+    expect(new Set(models.map(([, id]) => id)).size).toBe(6);
+  });
+
   it("accepts a full configuration without calling anyone", () => {
     const network = fakeNetwork();
     expect(createModelRouter(everySlot(google, xai), network)).toBeDefined();
