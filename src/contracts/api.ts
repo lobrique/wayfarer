@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { playerInputSchema } from "./entities";
 import { apiErrorSchema } from "./errors";
-import { worldPresetSchema, worldSettingsSchema } from "./settings";
+import { mechanicsModeSchema, worldPresetSchema, worldSettingsSchema } from "./settings";
 
 /** Every JSON endpoint. AGENTS.md says which slice implements each one. */
 export const apiPaths = {
@@ -50,7 +50,11 @@ export const createWorldEventSchema = z.discriminatedUnion("type", [
 ]);
 export type CreateWorldEvent = z.infer<typeof createWorldEventSchema>;
 
-export const updateSettingsRequestSchema = worldSettingsSchema.partial();
+// Drop the mechanics-mode default before making the object partial. Otherwise an
+// update that does not mention it would reset a narrative-only world to full RPG.
+export const updateSettingsRequestSchema = worldSettingsSchema
+  .extend({ mechanicsMode: mechanicsModeSchema })
+  .partial();
 export type UpdateSettingsRequest = z.infer<typeof updateSettingsRequestSchema>;
 
 export const STORY_SO_FAR_MAX_LENGTH = 20_000;

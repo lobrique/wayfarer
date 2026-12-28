@@ -86,6 +86,10 @@ export const worldSnapshotSchema = z.object({
       lastInteraction: z.string().nullable(),
       knownFacts: z.array(knownFactSchema),
       isActive: z.boolean(),
+      // Optional so a snapshot saved before these columns existed still restores.
+      coreTraits: z.string().nullable().optional(),
+      appearancePrompt: z.string().nullable().optional(),
+      referenceImageUrl: z.string().nullable().optional(),
     }),
   ),
   inventory: z.array(

@@ -72,6 +72,7 @@ describe("PATCH settings", () => {
       pacing: "novel",
       rngFrequency: "off",
       modelUsageTier: 3,
+      mechanicsMode: "narrative_only" as const,
     };
     const response = await call(PATCH, settings);
     expect(await response.json()).toEqual(settings);

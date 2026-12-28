@@ -33,6 +33,10 @@ export const npcSchema = z.object({
   lastInteraction: z.string().nullable(),
   knownFacts: z.array(z.string()),
   isActive: z.boolean(),
+  /** Null when the world has not recorded a stable personality yet. */
+  coreTraits: z.string().nullable().default(null),
+  appearancePrompt: z.string().nullable().default(null),
+  referenceImageUrl: z.string().nullable().default(null),
 });
 export type Npc = z.infer<typeof npcSchema>;
 

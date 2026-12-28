@@ -43,10 +43,24 @@ export const actionCheckSchema = z.object({
 });
 export type ActionCheck = z.infer<typeof actionCheckSchema>;
 
+/**
+ * A later picture pass may use this. Absent means "do not generate", so older
+ * outputs and the fake storyteller stay valid.
+ */
+export const visualTriggerSchema = z.object({
+  shouldGenerate: z.boolean(),
+  reason: z.string().optional(),
+  visualPrompt: z.string().optional(),
+  /** NPCs whose saved appearance should stay consistent in the picture. */
+  npcNames: z.array(z.string()).optional(),
+});
+export type VisualTrigger = z.infer<typeof visualTriggerSchema>;
+
 /** Output of the `scene_outcome` task, extracted from finished narration. */
 export const sceneOutcomeSchema = z.object({
   /** Three or four, or none when `stateDiff.ending` is set. The server assigns ids. */
   choices: z.array(choiceSchema.omit({ id: true })).max(4),
   stateDiff: stateDiffSchema,
+  visualTrigger: visualTriggerSchema.optional(),
 });
 export type SceneOutcome = z.infer<typeof sceneOutcomeSchema>;

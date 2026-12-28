@@ -25,6 +25,10 @@ export type RngFrequency = z.infer<typeof rngFrequencySchema>;
 export const modelUsageTierSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 export type ModelUsageTier = z.infer<typeof modelUsageTierSchema>;
 
+/** Narrative-only worlds skip dice and stats. Full RPG is how every world plays today. */
+export const mechanicsModeSchema = z.enum(["narrative_only", "full_rpg"]);
+export type MechanicsMode = z.infer<typeof mechanicsModeSchema>;
+
 /** Tone is free text. These are the presets the UI offers. */
 export const TONE_PRESETS = [
   "Grounded & Literary",
@@ -40,6 +44,12 @@ export const worldSettingsSchema = z.object({
   pacing: pacingSchema,
   rngFrequency: rngFrequencySchema,
   modelUsageTier: modelUsageTierSchema,
+  /**
+   * Omitted means full RPG, including worlds saved before the field existed.
+   * A partial settings update uses the enum without this default, so leaving
+   * the field out does not change a world that was set to narrative only.
+   */
+  mechanicsMode: mechanicsModeSchema.default("full_rpg"),
 });
 export type WorldSettings = z.infer<typeof worldSettingsSchema>;
 
@@ -50,4 +60,5 @@ export const DEFAULT_WORLD_SETTINGS: WorldSettings = {
   pacing: "snappy",
   rngFrequency: "key_moments",
   modelUsageTier: 2,
+  mechanicsMode: "full_rpg",
 };

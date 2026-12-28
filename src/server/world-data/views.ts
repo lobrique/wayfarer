@@ -51,6 +51,7 @@ export function toWorldSettings(row: WorldRowForClient): WorldSettings {
     pacing: row.pacing,
     rngFrequency: row.rngFrequency,
     modelUsageTier: row.modelUsageTier,
+    mechanicsMode: row.mechanicsMode,
   };
 }
 
@@ -74,6 +75,9 @@ export function toNpc(row: NpcRow): Npc {
     lastInteraction: row.lastInteraction,
     knownFacts: row.knownFacts.filter((fact) => !fact.isSecret).map((fact) => fact.text),
     isActive: row.isActive,
+    coreTraits: row.coreTraits,
+    appearancePrompt: row.appearancePrompt,
+    referenceImageUrl: row.referenceImageUrl,
   };
 }
 

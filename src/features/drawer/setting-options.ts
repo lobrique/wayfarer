@@ -51,6 +51,7 @@ export const SETTING_NAMES: Record<keyof WorldSettings, string> = {
   structure: "Structure",
   consequences: "Consequences",
   pacing: "Turn length",
+  mechanicsMode: "Mechanics",
 };
 
 export function describeSetting<Name extends keyof WorldSettings>(
@@ -68,6 +69,8 @@ export function describeSetting<Name extends keyof WorldSettings>(
       return CONSEQUENCES[settings.consequences].label;
     case "pacing":
       return PACING[settings.pacing].label;
+    case "mechanicsMode":
+      return settings.mechanicsMode === "narrative_only" ? "Narrative only" : "Full RPG";
     default:
       return settings.tone;
   }

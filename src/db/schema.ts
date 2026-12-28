@@ -18,11 +18,13 @@ import {
 // contracts must stay type-only here because drizzle-kit cannot load "server-only".
 import {
   consequencesSchema,
+  mechanicsModeSchema,
   pacingSchema,
   rngFrequencySchema,
   structureSchema,
   worldPresetSchema,
   type Consequences,
+  type MechanicsMode,
   type ModelUsageTier,
   type Pacing,
   type RngFrequency,
@@ -48,6 +50,8 @@ export const worlds = pgTable(
   "worlds",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    /** Whose library this world is in. The passcode gate sets it; clients never choose it. */
+    userId: text("user_id").notNull().default("primary"),
     title: text("title").notNull(),
     preset: text("preset").$type<WorldPreset>().notNull(),
     genre: text("genre").notNull(),
@@ -57,6 +61,7 @@ export const worlds = pgTable(
     pacing: text("pacing").$type<Pacing>().notNull(),
     rngFrequency: text("rng_frequency").$type<RngFrequency>().notNull(),
     modelUsageTier: smallint("model_usage_tier").$type<ModelUsageTier>().notNull(),
+    mechanicsMode: text("mechanics_mode").$type<MechanicsMode>().notNull().default("full_rpg"),
     /** Holds the hidden plot. Never select it for a client-facing response. */
     worldBible: jsonb("world_bible").$type<WorldBible>().notNull(),
     currentLocation: text("current_location").notNull(),
@@ -75,7 +80,9 @@ export const worlds = pgTable(
   },
   (t) => [
     index("worlds_updated_at_idx").on(t.updatedAt.desc()),
+    index("worlds_user_id_idx").on(t.userId),
     check("worlds_preset_check", oneOf(t.preset, worldPresetSchema.options)),
+    check("worlds_mechanics_mode_check", oneOf(t.mechanicsMode, mechanicsModeSchema.options)),
     check("worlds_structure_check", oneOf(t.structure, structureSchema.options)),
     check("worlds_consequences_check", oneOf(t.consequences, consequencesSchema.options)),
     check("worlds_pacing_check", oneOf(t.pacing, pacingSchema.options)),
@@ -112,6 +119,11 @@ export const npcs = pgTable(
     /** Entries marked isSecret never reach the client. */
     knownFacts: jsonb("known_facts").$type<KnownFact[]>().notNull().default([]),
     isActive: boolean("is_active").notNull().default(true),
+    /** Stable personality, shown to the player. Null until something records it. */
+    coreTraits: text("core_traits"),
+    /** How the character looks, for a later picture. Not a secret. */
+    appearancePrompt: text("appearance_prompt"),
+    referenceImageUrl: text("reference_image_url"),
   },
   (t) => [
     uniqueIndex("npcs_world_name_unique").on(t.worldId, sql`lower(${t.name})`),
@@ -164,6 +176,9 @@ export const scenes = pgTable(
     userAction: text("user_action"),
     rngResult: jsonb("rng_result").$type<RollResult>(),
     narrativeText: text("narrative_text").notNull(),
+    /** Null until a picture is stored for this scene. */
+    imageUrl: text("image_url"),
+    visualPrompt: text("visual_prompt"),
     choices: jsonb("choices").$type<Choice[]>().notNull(),
     stateDiff: jsonb("state_diff").$type<StateDiff>().notNull(),
     /** State before this turn, for undo. Null only for the opening scene. */
