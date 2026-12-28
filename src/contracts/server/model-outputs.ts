@@ -1,0 +1,52 @@
+import "server-only";
+import { z } from "zod";
+import { choiceSchema, difficultyClassSchema } from "../scene";
+import { stateDiffSchema } from "./state";
+import { newFactionSchema, newItemSchema, newNpcSchema, worldBibleSchema } from "./world-bible";
+
+/** Output of the `world_bible` task: everything needed to save a new world except its opening scene. */
+export const generatedWorldSchema = z.object({
+  title: z.string().min(1).max(80),
+  genre: z.string().min(1).max(40),
+  currentLocation: z.string().min(1),
+  currentTimeLabel: z.string().min(1),
+  playerStatus: z.string().min(1),
+  bible: worldBibleSchema,
+  npcs: z.array(newNpcSchema).max(8),
+  inventory: z.array(newItemSchema).max(10),
+  factions: z.array(newFactionSchema).max(6),
+});
+export type GeneratedWorld = z.infer<typeof generatedWorldSchema>;
+
+/**
+ * Output of the `action_check` task. It names what might help or hurt; the dice
+ * rules look those up in saved state and work out the modifiers, so the model
+ * never supplies a number other than the DC.
+ */
+export const actionCheckSchema = z.object({
+  /** Null when the action is mundane and simply happens. */
+  roll: z
+    .object({
+      attempt: z.string().min(1),
+      dc: difficultyClassSchema,
+      /** High stakes or clearly risky. `key_moments` worlds roll only for these. */
+      isKeyMoment: z.boolean(),
+      trait: z.string().nullable(),
+      item: z.string().nullable(),
+      npc: z.string().nullable(),
+      faction: z.string().nullable(),
+    })
+    .nullable(),
+  sceneKind: z.enum(["exploration", "dialogue", "action"]),
+  /** An emotional turning point, betrayal or major story beat. */
+  isPivotal: z.boolean(),
+});
+export type ActionCheck = z.infer<typeof actionCheckSchema>;
+
+/** Output of the `scene_outcome` task, extracted from finished narration. */
+export const sceneOutcomeSchema = z.object({
+  /** Three or four, or none when `stateDiff.ending` is set. The server assigns ids. */
+  choices: z.array(choiceSchema.omit({ id: true })).max(4),
+  stateDiff: stateDiffSchema,
+});
+export type SceneOutcome = z.infer<typeof sceneOutcomeSchema>;

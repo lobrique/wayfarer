@@ -1,0 +1,167 @@
+import "server-only";
+import type {
+  DrawerData,
+  Faction,
+  InventoryItem,
+  Npc,
+  Player,
+  Scene,
+  StateChange,
+  WorldSettings,
+  WorldSummary,
+} from "@/contracts";
+import type { StateDiff } from "@/contracts/server";
+import type {
+  FactionRow,
+  InventoryItemRow,
+  NpcRow,
+  PlayerRow,
+  SceneRow,
+  WorldRow,
+} from "@/db/schema";
+
+// The only place database rows become client-facing types. Every field is copied
+// by name so a new column stays on the server until someone adds it here.
+
+/** A world row without the World Bible, so a view cannot leak it by accident. */
+export type WorldRowForClient = Omit<WorldRow, "worldBible">;
+
+export function toWorldSummary(row: WorldRowForClient): WorldSummary {
+  return {
+    id: row.id,
+    title: row.title,
+    preset: row.preset,
+    genre: row.genre,
+    currentLocation: row.currentLocation,
+    currentTimeLabel: row.currentTimeLabel,
+    turnCount: row.turnCount,
+    ending:
+      row.endedAt && row.endedReason !== null
+        ? { endedAt: row.endedAt.toISOString(), reason: row.endedReason }
+        : null,
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export function toWorldSettings(row: WorldRowForClient): WorldSettings {
+  return {
+    tone: row.tone,
+    structure: row.structure,
+    consequences: row.consequences,
+    pacing: row.pacing,
+    rngFrequency: row.rngFrequency,
+    modelUsageTier: row.modelUsageTier,
+  };
+}
+
+export function toPlayer(row: PlayerRow): Player {
+  return {
+    id: row.id,
+    name: row.name,
+    bio: row.bio,
+    traits: row.traits,
+    currentStatus: row.currentStatus,
+  };
+}
+
+export function toNpc(row: NpcRow): Npc {
+  return {
+    id: row.id,
+    name: row.name,
+    role: row.role,
+    relationshipScore: row.relationshipScore,
+    relationshipLabel: row.relationshipLabel,
+    lastInteraction: row.lastInteraction,
+    knownFacts: row.knownFacts.filter((fact) => !fact.isSecret).map((fact) => fact.text),
+    isActive: row.isActive,
+  };
+}
+
+export function toInventoryItem(row: InventoryItemRow): InventoryItem {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    quantity: row.quantity,
+    isKeyItem: row.isKeyItem,
+  };
+}
+
+export function toFaction(row: FactionRow): Faction {
+  return {
+    id: row.id,
+    name: row.name,
+    score: row.score,
+    standingLabel: row.standingLabel,
+    notes: row.notes,
+  };
+}
+
+export function toStateChanges(diff: StateDiff): StateChange[] {
+  const changes: StateChange[] = [];
+  if (diff.location) changes.push({ kind: "location", name: diff.location });
+  for (const npc of diff.npcsAdded) {
+    changes.push({ kind: "npc_met", name: npc.name, role: npc.role });
+  }
+  for (const npc of diff.npcsUpdated) {
+    if (npc.relationshipDelta === 0) continue;
+    changes.push({
+      kind: "relationship",
+      name: npc.newName ?? npc.name,
+      delta: npc.relationshipDelta,
+      label: npc.relationshipLabel,
+    });
+  }
+  for (const item of diff.itemsGained) {
+    changes.push({ kind: "item_gained", name: item.name, quantity: item.quantity });
+  }
+  for (const item of diff.itemsLost) {
+    changes.push({ kind: "item_lost", name: item.name, quantity: item.quantity });
+  }
+  for (const faction of diff.factionsAdded) {
+    changes.push({ kind: "faction_met", name: faction.name, label: faction.standingLabel });
+  }
+  for (const faction of diff.factionsUpdated) {
+    if (faction.scoreDelta === 0) continue;
+    changes.push({
+      kind: "reputation",
+      name: faction.name,
+      delta: faction.scoreDelta,
+      label: faction.standingLabel,
+    });
+  }
+  if (diff.playerStatus) changes.push({ kind: "status", label: diff.playerStatus });
+  if (diff.ending) changes.push({ kind: "world_ended", reason: diff.ending.reason });
+  return changes;
+}
+
+export function toScene(row: Omit<SceneRow, "stateBefore">): Scene {
+  return {
+    id: row.id,
+    turnNumber: row.turnNumber,
+    userAction: row.userAction,
+    roll: row.rngResult,
+    narrativeText: row.narrativeText,
+    choices: row.choices,
+    changes: toStateChanges(row.stateDiff),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toDrawerData(row: {
+  world: WorldRowForClient;
+  player: PlayerRow;
+  npcs: NpcRow[];
+  inventory: InventoryItemRow[];
+  factions: FactionRow[];
+}): DrawerData {
+  return {
+    world: toWorldSummary(row.world),
+    player: toPlayer(row.player),
+    npcs: row.npcs.map(toNpc),
+    inventory: row.inventory.map(toInventoryItem),
+    factions: row.factions.map(toFaction),
+    settings: toWorldSettings(row.world),
+    storySoFar: row.world.rollingSummary,
+  };
+}

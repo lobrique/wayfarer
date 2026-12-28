@@ -1,0 +1,194 @@
+import "server-only";
+import type { z } from "zod";
+import {
+  emptyStateDiff,
+  type ActionCheck,
+  type GeneratedWorld,
+  type SceneOutcome,
+} from "@/contracts/server";
+import {
+  ModelError,
+  type ModelObjectRequest,
+  type ModelObjectResult,
+  type ModelProvider,
+  type ModelRequest,
+  type ModelStreamEvent,
+  type ModelTask,
+  type ModelTextResult,
+} from "./provider";
+
+export const FAKE_MODEL_ID = "fake/deterministic";
+
+/**
+ * Answers one task. Return a string for text tasks or a plain object for object
+ * tasks, or throw a `ModelError` to simulate a failure. `callIndex` counts calls
+ * to that task from 0, so a test can fail the first call and pass the second.
+ */
+export type FakeResponder = (request: ModelRequest, callIndex: number) => unknown;
+
+export interface FakeModelProvider extends ModelProvider {
+  /** Every request received, in order. */
+  readonly calls: readonly ModelRequest[];
+}
+
+const lastUserMessage = (request: ModelRequest) =>
+  request.messages.findLast((message) => message.role === "user")?.content ?? "";
+
+const RISKY =
+  /\b(sneak|steal|pick the lock|lockpick|fight|attack|bluff|lie|persuade|threaten|climb|chase)\b/i;
+const SPOKEN = /\b(ask|tell|say|talk|persuade|bluff|lie|threaten|greet)\b|["“]/i;
+
+const fakeWorld: GeneratedWorld = {
+  title: "The Lantern Road",
+  genre: "Frontier fantasy",
+  currentLocation: "Harrow's Rest",
+  currentTimeLabel: "Day 1, evening",
+  playerStatus: "Road-weary but unhurt",
+  bible: {
+    premise: "A trade road reopens after ten closed years, and not everyone wants it open.",
+    setting: "A single packed-dirt road through hill country, with one inn per day's walk.",
+    rules: ["Magic is rare, small and always leaves a mark.", "News travels at walking pace."],
+    locations: [
+      { name: "Harrow's Rest", description: "A low stone inn with a well that never freezes." },
+      { name: "The Tollhouse", description: "Two rooms, a barred gate and a ledger." },
+    ],
+    hiddenPlot: {
+      truth: "The road was closed to hide a mass grave under the tollhouse.",
+      antagonist: "Warden Oske, who signed the order and wants the ledger burned.",
+      developments: ["The ledger goes missing.", "The tollhouse burns."],
+      clues: ["Fresh mortar on old stone.", "Ten years of blank ledger pages."],
+    },
+  },
+  npcs: [
+    {
+      name: "Bettany Harrow",
+      role: "Innkeeper",
+      relationshipScore: 0,
+      relationshipLabel: "Stranger",
+      knownFacts: [
+        { text: "You arrived on foot, alone.", isSecret: false },
+        { text: "Wants the road closed again. Speaks in short, dry sentences.", isSecret: true },
+      ],
+    },
+  ],
+  inventory: [
+    { name: "Travel Papers", description: "Stamped twice.", quantity: 1, isKeyItem: true },
+  ],
+  factions: [
+    { name: "Road Wardens", score: 0, standingLabel: "Unknown", notes: "They keep the gates." },
+  ],
+};
+
+const defaultResponders: Record<ModelTask, FakeResponder> = {
+  world_bible: () => fakeWorld,
+
+  action_check: (request): ActionCheck => {
+    const action = lastUserMessage(request);
+    return {
+      roll: RISKY.test(action)
+        ? {
+            attempt: action.slice(0, 120),
+            dc: 13,
+            isKeyMoment: true,
+            trait: null,
+            item: null,
+            npc: null,
+            faction: null,
+          }
+        : null,
+      sceneKind: SPOKEN.test(action) ? "dialogue" : "exploration",
+      isPivotal: false,
+    };
+  },
+
+  narration: (request) =>
+    [
+      `You commit to it: ${lastUserMessage(request).slice(0, 200) || "you look around"}.`,
+      "Rain ticks against the shutters. Across the room a chair scrapes back, and the talk stops.",
+      "The innkeeper sets down her cloth and waits to see what you do next.",
+    ].join("\n\n"),
+
+  scene_outcome: (): SceneOutcome => ({
+    choices: [
+      { text: "Ask the innkeeper who just stood up.", isRisky: false },
+      { text: "Meet the stranger's eye and hold it.", isRisky: true },
+      { text: "Take the stairs before anyone speaks.", isRisky: false },
+    ],
+    stateDiff: { ...emptyStateDiff(), timeLabel: "Day 1, night" },
+  }),
+
+  summary: () =>
+    "You reached Harrow's Rest on foot and drew attention in the common room before the first night was out.",
+};
+
+/**
+ * A provider that needs no keys and gives the same answer to the same request.
+ * Pass responders to script a task: `createFakeModelProvider({ summary: () => "..." })`.
+ */
+export function createFakeModelProvider(
+  overrides: Partial<Record<ModelTask, FakeResponder>> = {},
+): FakeModelProvider {
+  const responders = { ...defaultResponders, ...overrides };
+  const calls: ModelRequest[] = [];
+
+  function respond(request: ModelRequest): unknown {
+    if (request.signal?.aborted) throw new ModelError("aborted", "The request was aborted");
+    const callIndex = calls.filter((call) => call.task === request.task).length;
+    calls.push(request);
+    return responders[request.task](request, callIndex);
+  }
+
+  function respondWithText(request: ModelRequest): ModelTextResult {
+    const text = respond(request);
+    if (typeof text !== "string") {
+      throw new TypeError(`The fake "${request.task}" responder must return a string`);
+    }
+    return { text, modelId: FAKE_MODEL_ID, usage: usageFor(request, text) };
+  }
+
+  return {
+    calls,
+
+    async generateText(request) {
+      return respondWithText(request);
+    },
+
+    async generateObject<Schema extends z.ZodType>(
+      request: ModelObjectRequest<Schema>,
+    ): Promise<ModelObjectResult<z.output<Schema>>> {
+      let failure: z.ZodError | undefined;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const output = respond(request);
+        const parsed = request.schema.safeParse(output);
+        if (parsed.success) {
+          return {
+            object: parsed.data,
+            modelId: FAKE_MODEL_ID,
+            usage: usageFor(request, JSON.stringify(output)),
+          };
+        }
+        failure = parsed.error;
+      }
+      throw new ModelError("invalid_output", `Malformed "${request.task}" output`, {
+        cause: failure,
+      });
+    },
+
+    async *streamText(request): AsyncGenerator<ModelStreamEvent> {
+      const result = respondWithText(request);
+      for (const word of result.text.match(/\S+\s*/g) ?? []) {
+        if (request.signal?.aborted) throw new ModelError("aborted", "The request was aborted");
+        yield { type: "delta", text: word };
+      }
+      yield { type: "done", ...result };
+    },
+  };
+}
+
+function usageFor(request: ModelRequest, output: string) {
+  const input = request.system + request.messages.map((message) => message.content).join("");
+  return {
+    inputTokens: Math.ceil(input.length / 4),
+    outputTokens: Math.ceil(output.length / 4),
+  };
+}
