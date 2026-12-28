@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, lt } from "drizzle-orm";
+import { z } from "zod";
 import type { DrawerData, LibraryData, PlayData, ScenePage } from "@/contracts";
 import { getDb, type Db } from "@/db/client";
 import { factionsReputation, inventoryItems, npcs, scenes, worlds } from "@/db/schema";
@@ -20,6 +21,7 @@ export async function requireOwnedWorld(
   userId: SessionUserId,
   db?: Db,
 ): Promise<void> {
+  if (!z.uuid().safeParse(worldId).success) throw worldNotFound();
   const owned = await (db ?? (await getDb())).query.worlds.findFirst({
     columns: { id: true },
     where: ownedWorld(worldId, userId),
