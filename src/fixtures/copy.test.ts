@@ -11,8 +11,8 @@ it("a copy lives beside the original", async () => {
   await insertWorldFixture(connection.db, pellsLanding);
   await insertWorldFixture(connection.db, copy);
 
-  const original = await loadDrawerData(pellsLanding.world.id, connection.db);
-  const copied = await loadDrawerData(copy.world.id, connection.db);
+  const original = await loadDrawerData(pellsLanding.world.id, "primary", connection.db);
+  const copied = await loadDrawerData(copy.world.id, "primary", connection.db);
   expect(copied!.world.title).toBe("Copy");
   expect(copied!.npcs.map((npc) => npc.name)).toEqual(original!.npcs.map((npc) => npc.name));
   expect(copied!.npcs[0]!.id).not.toBe(original!.npcs[0]!.id);

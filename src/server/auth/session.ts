@@ -1,7 +1,8 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 import type { AuthConfig } from "./config";
+import { isSessionUserId, type SessionUserId } from "./gate";
 
 export const SESSION_COOKIE = "wayfarer_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
@@ -10,18 +11,19 @@ const SUBJECT = "player";
 
 const digest = (key: string, value: string) => createHmac("sha256", key).update(value).digest();
 
-// The passcode is part of the key, so changing it signs out every device.
-const signingKey = ({ passcode, secret }: AuthConfig) => digest(secret, `session:${passcode}`);
-
-export function passcodeMatches(config: AuthConfig, guess: string): boolean {
-  return timingSafeEqual(
-    digest(config.secret, guess.trim()),
-    digest(config.secret, config.passcode),
-  );
+export interface Session {
+  userId: SessionUserId;
 }
 
-export function createSessionToken(config: AuthConfig): Promise<string> {
-  return new SignJWT()
+// Both passcodes are part of the key, so changing either one signs every device out.
+const signingKey = (config: AuthConfig) =>
+  digest(config.secret, `session:${config.passcode}\0${config.partnerPasscode ?? ""}`);
+
+export function createSessionToken(
+  config: AuthConfig,
+  userId: SessionUserId = "primary",
+): Promise<string> {
+  return new SignJWT({ userId })
     .setProtectedHeader({ alg: ALGORITHM })
     .setSubject(SUBJECT)
     .setIssuedAt()
@@ -29,21 +31,31 @@ export function createSessionToken(config: AuthConfig): Promise<string> {
     .sign(signingKey(config));
 }
 
-export async function isValidSession(
+/** The library this cookie opens, or null when the cookie is missing, old, or signed out. */
+export async function readSession(
   config: AuthConfig | null,
   token: string | undefined,
-): Promise<boolean> {
-  if (!config || !token) return false;
+): Promise<Session | null> {
+  if (!config || !token) return null;
   try {
-    await jwtVerify(token, signingKey(config), {
+    const { payload } = await jwtVerify(token, signingKey(config), {
       algorithms: [ALGORITHM],
       subject: SUBJECT,
       requiredClaims: ["exp"],
     });
-    return true;
+    if (!isSessionUserId(payload.userId)) return null;
+    if (payload.userId === "partner" && config.partnerPasscode === null) return null;
+    return { userId: payload.userId };
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function isValidSession(
+  config: AuthConfig | null,
+  token: string | undefined,
+): Promise<boolean> {
+  return (await readSession(config, token)) !== null;
 }
 
 export const sessionCookieOptions = {

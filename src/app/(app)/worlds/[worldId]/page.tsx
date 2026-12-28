@@ -12,8 +12,8 @@ const isWorldId = (value: string) => z.uuid().safeParse(value).success;
 
 // Cached per request because the title and the page both need it.
 const getPlayData = cache(async (worldId: string) => {
-  await requireSession();
-  return isWorldId(worldId) ? loadPlayData(worldId) : null;
+  const session = await requireSession();
+  return isWorldId(worldId) ? loadPlayData(worldId, session.userId) : null;
 });
 
 type Props = PageProps<"/worlds/[worldId]">;
@@ -24,10 +24,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PlayPage({ params }: Props) {
-  await requireSession();
+  const session = await requireSession();
   const { worldId } = await params;
   if (!isWorldId(worldId)) notFound();
-  const [play, drawer] = await Promise.all([getPlayData(worldId), loadDrawerData(worldId)]);
+  const [play, drawer] = await Promise.all([
+    getPlayData(worldId),
+    loadDrawerData(worldId, session.userId),
+  ]);
   if (!play || !drawer) notFound();
 
   return <PlayView data={play} backLink={<BackLink />} drawer={<WorldDrawer data={drawer} />} />;

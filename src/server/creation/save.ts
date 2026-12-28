@@ -4,15 +4,22 @@ import type { CreateWorldRequest } from "@/contracts";
 import { emptyStateDiff } from "@/contracts/server";
 import type { Db } from "@/db/client";
 import { factionsReputation, inventoryItems, npcs, players, scenes, worlds } from "@/db/schema";
+import type { SessionUserId } from "@/server/auth/gate";
 import type { NewWorld } from "./generate";
 
-/** The world an earlier attempt at this request made, if there is one. */
-export async function findCreatedWorld(requestId: string, db: Db): Promise<string | null> {
+/** The world an earlier attempt at this request made for this user, if there is one. */
+export async function findCreatedWorld(
+  requestId: string,
+  db: Db,
+  userId: SessionUserId,
+): Promise<string | null> {
   const scene = await db.query.scenes.findFirst({
     columns: { worldId: true },
     where: eq(scenes.requestId, requestId),
+    with: { world: { columns: { userId: true } } },
   });
-  return scene?.worldId ?? null;
+  if (!scene || scene.world.userId !== userId) return null;
+  return scene.worldId;
 }
 
 /**
@@ -24,12 +31,14 @@ export async function saveWorld(
   request: CreateWorldRequest,
   { world, opening }: NewWorld,
   db: Db,
+  userId: SessionUserId,
 ): Promise<string> {
   try {
     return await db.transaction(async (tx) => {
       const [row] = await tx
         .insert(worlds)
         .values({
+          userId,
           title: world.title,
           preset: request.preset,
           genre: world.genre,
@@ -60,7 +69,7 @@ export async function saveWorld(
       return worldId;
     });
   } catch (error) {
-    const existing = await findCreatedWorld(request.requestId, db).catch(() => null);
+    const existing = await findCreatedWorld(request.requestId, db, userId).catch(() => null);
     if (existing) return existing;
     throw error;
   }

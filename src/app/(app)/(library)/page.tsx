@@ -7,8 +7,8 @@ import { requireSession } from "@/server/auth/require-session";
 import { loadLibrary } from "@/server/world-data/load";
 
 export default async function LibraryPage() {
-  await requireSession();
-  const [data, cookieStore] = await Promise.all([loadLibrary(), cookies()]);
+  const session = await requireSession();
+  const [data, cookieStore] = await Promise.all([loadLibrary(session.userId), cookies()]);
   return (
     <AppShell
       header={

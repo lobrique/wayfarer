@@ -86,7 +86,7 @@ describe("creating a world", () => {
   });
 
   const create = (input: CreateWorldRequest, provider: FakeModelProvider) =>
-    startCreation(input, { db: connection.db, provider });
+    startCreation(input, { db: connection.db, provider }, "primary");
   const worldCount = () => connection.db.$count(worlds);
 
   it("saves the world, its cast and the opening scene as turn 0", async () => {
@@ -151,9 +151,9 @@ describe("creating a world", () => {
 
     const sent = JSON.stringify([
       body,
-      await loadLibrary(db),
-      await loadPlayData(worldId, db),
-      await loadDrawerData(worldId, db),
+      await loadLibrary("primary", db),
+      await loadPlayData(worldId, "primary", db),
+      await loadDrawerData(worldId, "primary", db),
     ]);
     expect(sent).toContain("You arrived on foot.");
     expect(sent).not.toMatch(/SECRET|hiddenPlot|worldBible|isSecret/);
@@ -196,8 +196,8 @@ describe("creating a world", () => {
     const input = request();
     const generated = await generateWorld(input, createFakeModelProvider(), () => {});
     const ids = await Promise.all([
-      saveWorld(input, generated, connection.db),
-      saveWorld(input, generated, connection.db),
+      saveWorld(input, generated, connection.db, "primary"),
+      saveWorld(input, generated, connection.db, "primary"),
     ]);
     expect(ids[0]).toBe(ids[1]);
     expect(await worldCount()).toBe(1);
@@ -238,7 +238,7 @@ describe("creating a world", () => {
     const generated = await generateWorld(input, createFakeModelProvider(), () => {});
     const npc = generated.world.npcs[0]!;
     generated.world.npcs = [npc, { ...npc, name: npc.name.toUpperCase() }];
-    await expect(saveWorld(input, generated, connection.db)).rejects.toThrow();
+    await expect(saveWorld(input, generated, connection.db, "primary")).rejects.toThrow();
     expect(await worldCount()).toBe(0);
   });
 });

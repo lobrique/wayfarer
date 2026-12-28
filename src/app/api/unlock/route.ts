@@ -1,13 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/db/client";
 import { readAuthConfig } from "@/server/auth/config";
-import { safeReturnPath } from "@/server/auth/gate";
-import {
-  createSessionToken,
-  passcodeMatches,
-  SESSION_COOKIE,
-  sessionCookieOptions,
-} from "@/server/auth/session";
+import { matchPasscode, safeReturnPath } from "@/server/auth/gate";
+import { createSessionToken, SESSION_COOKIE, sessionCookieOptions } from "@/server/auth/session";
 import { allowUnlockAttempt, clearUnlockAttempts } from "@/server/auth/throttle";
 
 type UnlockError = "incorrect" | "throttled" | "unavailable";
@@ -45,15 +40,19 @@ export async function POST(request: NextRequest) {
     const db = await getDb();
     const address = clientAddress(request);
     if (!(await allowUnlockAttempt(db, config.secret, address))) return refuse("throttled");
-    if (!passcodeMatches(config, guess)) return refuse("incorrect");
+    const userId = matchPasscode(config, guess);
+    if (!userId) return refuse("incorrect");
     await clearUnlockAttempts(db, config.secret, address);
+    const response = redirect(next);
+    response.cookies.set(
+      SESSION_COOKIE,
+      await createSessionToken(config, userId),
+      sessionCookieOptions,
+    );
+    return response;
   } catch (error) {
     // Without the attempt counter there is no limit on guessing, so refuse.
     console.error("Unlock failed", error);
     return refuse("unavailable");
   }
-
-  const response = redirect(next);
-  response.cookies.set(SESSION_COOKIE, await createSessionToken(config), sessionCookieOptions);
-  return response;
 }

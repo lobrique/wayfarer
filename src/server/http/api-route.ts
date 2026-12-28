@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import type { z } from "zod";
 import type { ApiErrorBody, ApiErrorCode, ApiErrorResponse } from "@/contracts";
 import { readAuthConfig } from "@/server/auth/config";
-import { isValidSession, SESSION_COOKIE } from "@/server/auth/session";
+import { readSession, SESSION_COOKIE, type Session } from "@/server/auth/session";
 import { ModelError } from "@/server/model/provider";
 
 const STATUS: Record<ApiErrorCode, number> = {
@@ -73,15 +73,14 @@ function errorResponse(error: unknown): Response {
  * a route stays closed even if the proxy is bypassed, and gives errors one shape.
  */
 export function apiRoute<Params = Record<string, never>>(
-  handler: (request: NextRequest, params: Params) => Promise<Response>,
+  handler: (request: NextRequest, params: Params, session: Session) => Promise<Response>,
 ) {
   return async (request: NextRequest, context: { params: Promise<Params> }): Promise<Response> => {
     try {
       const token = request.cookies.get(SESSION_COOKIE)?.value;
-      if (!(await isValidSession(readAuthConfig(), token))) {
-        throw new ApiError("unauthorized", "Enter your passcode first.");
-      }
-      return await handler(request, await context.params);
+      const session = await readSession(readAuthConfig(), token);
+      if (!session) throw new ApiError("unauthorized", "Enter your passcode first.");
+      return await handler(request, await context.params, session);
     } catch (error) {
       return errorResponse(error);
     }

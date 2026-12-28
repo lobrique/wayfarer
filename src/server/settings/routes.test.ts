@@ -17,17 +17,27 @@ vi.mock("@/db/client", async (importOriginal) => ({
   getDb: async () => connection.db,
 }));
 
-const config = { passcode: crypto.randomUUID(), secret: crypto.randomUUID().repeat(2) };
+const config = {
+  passcode: "primary-fake-pass",
+  partnerPasscode: "partner-fake-pass",
+  secret: crypto.randomUUID().repeat(2),
+};
 const worldId = pellsLanding.world.id;
 const savedStory = pellsLanding.world.rollingSummary;
 
 async function call(
   route: typeof PATCH,
   body: unknown,
-  { id = worldId, signedIn = true }: { id?: string; signedIn?: boolean } = {},
+  {
+    id = worldId,
+    signedIn = true,
+    userId = "primary",
+  }: { id?: string; signedIn?: boolean; userId?: "primary" | "partner" } = {},
 ) {
   const headers = new Headers();
-  if (signedIn) headers.set("cookie", `${SESSION_COOKIE}=${await createSessionToken(config)}`);
+  if (signedIn) {
+    headers.set("cookie", `${SESSION_COOKIE}=${await createSessionToken(config, userId)}`);
+  }
   const request = new NextRequest("http://localhost/api", {
     method: "POST",
     headers,
@@ -48,6 +58,7 @@ async function savedWorld() {
 
 beforeAll(async () => {
   vi.stubEnv("WAYFARER_PASSCODE", config.passcode);
+  vi.stubEnv("WAYFARER_PARTNER_PASSCODE", config.partnerPasscode);
   vi.stubEnv("SESSION_SECRET", config.secret);
   connection = await createTestDb();
 });
@@ -72,6 +83,7 @@ describe("PATCH settings", () => {
       pacing: "novel",
       rngFrequency: "off",
       modelUsageTier: 3,
+      mechanicsMode: "narrative_only" as const,
     };
     const response = await call(PATCH, settings);
     expect(await response.json()).toEqual(settings);
@@ -140,6 +152,12 @@ describe.each([
   it("needs a session", async () => {
     const response = await call(route, body, { signedIn: false });
     expect(await errorOf(response)).toEqual({ status: 401, code: "unauthorized" });
+    expect(await savedWorld()).toEqual(pellsLanding.world);
+  });
+
+  it("answers not found for a world in the other library", async () => {
+    const response = await call(route, body, { userId: "partner" });
+    expect(await errorOf(response)).toEqual({ status: 404, code: "not_found" });
     expect(await savedWorld()).toEqual(pellsLanding.world);
   });
 

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { drawerDataSchema, libraryDataSchema, playDataSchema } from "@/contracts";
 import { emptyStateDiff } from "@/contracts/server";
 import type { DbConnection } from "@/db/client";
+import { copyWorldFixture } from "@/fixtures/copy";
 import { insertWorldFixture } from "@/fixtures/insert";
 import { pellsLanding } from "@/fixtures/pells-landing";
 import { createTestDb } from "@/test/db";
@@ -21,9 +22,9 @@ describe("client-facing world data", () => {
 
   it("matches its contracts exactly", async () => {
     const { db } = connection;
-    const library = await loadLibrary(db);
-    const play = await loadPlayData(worldId, db);
-    const drawer = await loadDrawerData(worldId, db);
+    const library = await loadLibrary("primary", db);
+    const play = await loadPlayData(worldId, "primary", db);
+    const drawer = await loadDrawerData(worldId, "primary", db);
     expect(libraryDataSchema.parse(library)).toEqual(library);
     expect(playDataSchema.parse(play)).toEqual(play);
     expect(drawerDataSchema.parse(drawer)).toEqual(drawer);
@@ -32,9 +33,9 @@ describe("client-facing world data", () => {
   it("never contains the hidden plot or a secret fact", async () => {
     const { db } = connection;
     const sent = JSON.stringify([
-      await loadLibrary(db),
-      await loadPlayData(worldId, db),
-      await loadDrawerData(worldId, db),
+      await loadLibrary("primary", db),
+      await loadPlayData(worldId, "primary", db),
+      await loadDrawerData(worldId, "primary", db),
     ]);
     const plot = pellsLanding.world.worldBible.hiddenPlot!;
     const secrets = [
@@ -52,18 +53,37 @@ describe("client-facing world data", () => {
   });
 
   it("pages scenes backwards, oldest first", async () => {
-    const latest = await loadScenes(worldId, { limit: 2 }, connection.db);
+    const latest = await loadScenes(worldId, "primary", { limit: 2 }, connection.db);
     expect(latest.scenes.map((scene) => scene.turnNumber)).toEqual([4, 5]);
     expect(latest.hasEarlier).toBe(true);
-    const first = await loadScenes(worldId, { before: 2, limit: 2 }, connection.db);
+    const first = await loadScenes(worldId, "primary", { before: 2, limit: 2 }, connection.db);
     expect(first.scenes.map((scene) => scene.turnNumber)).toEqual([0, 1]);
     expect(first.hasEarlier).toBe(false);
   });
 
   it("returns null for a world that does not exist", async () => {
     const missing = crypto.randomUUID();
-    expect(await loadPlayData(missing, connection.db)).toBeNull();
-    expect(await loadDrawerData(missing, connection.db)).toBeNull();
+    expect(await loadPlayData(missing, "primary", connection.db)).toBeNull();
+    expect(await loadDrawerData(missing, "primary", connection.db)).toBeNull();
+  });
+
+  it("hides a world that belongs to the other library", async () => {
+    const partner = copyWorldFixture(pellsLanding, 3, "Partner library");
+    partner.world.userId = "partner";
+    await insertWorldFixture(connection.db, partner);
+    const { db } = connection;
+
+    expect((await loadLibrary("primary", db)).worlds.map((world) => world.id)).toEqual([worldId]);
+    expect((await loadLibrary("partner", db)).worlds.map((world) => world.title)).toEqual([
+      "Partner library",
+    ]);
+    expect(await loadPlayData(partner.world.id, "primary", db)).toBeNull();
+    expect(await loadDrawerData(partner.world.id, "primary", db)).toBeNull();
+    expect(await loadScenes(partner.world.id, "primary", {}, db)).toEqual({
+      scenes: [],
+      hasEarlier: false,
+    });
+    expect(await loadPlayData(worldId, "partner", db)).toBeNull();
   });
 });
 

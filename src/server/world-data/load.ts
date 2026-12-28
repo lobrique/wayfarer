@@ -3,26 +3,38 @@ import { and, asc, desc, eq, lt } from "drizzle-orm";
 import type { DrawerData, LibraryData, PlayData, ScenePage } from "@/contracts";
 import { getDb, type Db } from "@/db/client";
 import { factionsReputation, inventoryItems, npcs, scenes, worlds } from "@/db/schema";
+import type { SessionUserId } from "@/server/auth/gate";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
 const SCENE_PAGE_SIZE = 20;
 
-export async function loadLibrary(db?: Db): Promise<LibraryData> {
+const ownedWorld = (worldId: string, userId: SessionUserId) =>
+  and(eq(worlds.id, worldId), eq(worlds.userId, userId));
+
+export async function loadLibrary(userId: SessionUserId, db?: Db): Promise<LibraryData> {
   const rows = await (db ?? (await getDb())).query.worlds.findMany({
     columns: { worldBible: false },
+    where: eq(worlds.userId, userId),
     orderBy: desc(worlds.updatedAt),
   });
   return { worlds: rows.map(toWorldSummary) };
 }
 
-/** The latest scenes, or those before a turn when paging back. */
+/** The latest scenes, or those before a turn when paging back. Empty when this user does not own the world. */
 export async function loadScenes(
   worldId: string,
+  userId: SessionUserId,
   options: { before?: number; limit?: number } = {},
   db?: Db,
 ): Promise<ScenePage> {
+  const database = db ?? (await getDb());
   const limit = options.limit ?? SCENE_PAGE_SIZE;
-  const rows = await (db ?? (await getDb())).query.scenes.findMany({
+  const owned = await database.query.worlds.findFirst({
+    columns: { id: true },
+    where: ownedWorld(worldId, userId),
+  });
+  if (!owned) return { scenes: [], hasEarlier: false };
+  const rows = await database.query.scenes.findMany({
     columns: { stateBefore: false },
     where: and(
       eq(scenes.worldId, worldId),
@@ -37,25 +49,33 @@ export async function loadScenes(
   };
 }
 
-/** Null when the world does not exist. */
-export async function loadPlayData(worldId: string, db?: Db): Promise<PlayData | null> {
+/** Null when this user has no such world. */
+export async function loadPlayData(
+  worldId: string,
+  userId: SessionUserId,
+  db?: Db,
+): Promise<PlayData | null> {
   const database = db ?? (await getDb());
   const [world, page] = await Promise.all([
     database.query.worlds.findFirst({
       columns: { worldBible: false },
-      where: eq(worlds.id, worldId),
+      where: ownedWorld(worldId, userId),
     }),
-    loadScenes(worldId, {}, database),
+    loadScenes(worldId, userId, {}, database),
   ]);
   if (!world) return null;
   return { world: toWorldSummary(world), settings: toWorldSettings(world), ...page };
 }
 
-/** Null when the world does not exist. */
-export async function loadDrawerData(worldId: string, db?: Db): Promise<DrawerData | null> {
+/** Null when this user has no such world. */
+export async function loadDrawerData(
+  worldId: string,
+  userId: SessionUserId,
+  db?: Db,
+): Promise<DrawerData | null> {
   const row = await (db ?? (await getDb())).query.worlds.findFirst({
     columns: { worldBible: false },
-    where: eq(worlds.id, worldId),
+    where: ownedWorld(worldId, userId),
     with: {
       player: true,
       npcs: { orderBy: [desc(npcs.isActive), asc(npcs.name)] },

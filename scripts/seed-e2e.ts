@@ -11,6 +11,8 @@ const COPIES = { 1: "Drawer test world, mobile", 2: "Drawer test world, desktop"
 
 const connection = await connect(databaseUrl());
 for (const [n, title] of Object.entries(COPIES)) {
-  await insertWorldFixture(connection.db, copyWorldFixture(pellsLanding, Number(n), title));
+  const fixture = copyWorldFixture(pellsLanding, Number(n), title);
+  fixture.world.userId = "primary";
+  await insertWorldFixture(connection.db, fixture);
 }
 await connection.close();

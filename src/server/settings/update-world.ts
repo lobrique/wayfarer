@@ -9,6 +9,7 @@ import type {
 } from "@/contracts";
 import { getDb, type Db } from "@/db/client";
 import { worlds } from "@/db/schema";
+import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { toWorldSettings } from "@/server/world-data/views";
 
@@ -23,9 +24,13 @@ function requireWorldId(worldId: string): void {
   if (!z.uuid().safeParse(worldId).success) throw worldNotFound();
 }
 
+const ownedWorld = (worldId: string, userId: SessionUserId) =>
+  and(eq(worlds.id, worldId), eq(worlds.userId, userId));
+
 /** Changes only the settings named in `patch`. The next turn reads them from the world row. */
 export async function updateSettings(
   worldId: string,
+  userId: SessionUserId,
   patch: UpdateSettingsRequest,
   db?: Db,
 ): Promise<WorldSettings> {
@@ -33,7 +38,7 @@ export async function updateSettings(
   const [row] = await (db ?? (await getDb()))
     .update(worlds)
     .set({ ...patch, ...keepUpdatedAt })
-    .where(eq(worlds.id, worldId))
+    .where(ownedWorld(worldId, userId))
     .returning(clientColumns);
   if (!row) throw worldNotFound();
   return toWorldSettings(row);
@@ -42,6 +47,7 @@ export async function updateSettings(
 /** Replaces the rolling summary, but only while it is still the version the edit started from. */
 export async function updateStory(
   worldId: string,
+  userId: SessionUserId,
   { storySoFar, baseStorySoFar }: UpdateStoryRequest,
   db?: Db,
 ): Promise<UpdateStoryResponse> {
@@ -52,7 +58,7 @@ export async function updateStory(
     .set({ rollingSummary: storySoFar, ...keepUpdatedAt })
     .where(
       and(
-        eq(worlds.id, worldId),
+        ownedWorld(worldId, userId),
         // Already holding the new text means this is a retry whose first answer was lost.
         inArray(worlds.rollingSummary, [baseStorySoFar, storySoFar]),
       ),
@@ -60,7 +66,7 @@ export async function updateStory(
     .returning({ storySoFar: worlds.rollingSummary });
   if (row) return row;
 
-  const exists = await database.$count(worlds, eq(worlds.id, worldId));
+  const exists = await database.$count(worlds, ownedWorld(worldId, userId));
   if (!exists) throw worldNotFound();
   throw new ApiError(
     "edit_conflict",

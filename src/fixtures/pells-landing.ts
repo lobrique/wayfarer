@@ -261,6 +261,8 @@ function scene(
     stateDiff: { ...emptyStateDiff(), ...turn.diff },
     stateBefore: turn.stateBefore,
     modelUsed: "fixture",
+    imageUrl: null,
+    visualPrompt: null,
     createdAt: at(turnNumber * 4),
   };
 }
@@ -477,6 +479,7 @@ export const pellsLanding: WorldFixture = {
     pacing: "snappy",
     rngFrequency: "key_moments",
     modelUsageTier: 2,
+    mechanicsMode: "full_rpg",
     worldBible: {
       premise:
         "A surveyor arrives at a river landing whose river is disappearing, and nobody official will admit it.",
@@ -521,6 +524,7 @@ export const pellsLanding: WorldFixture = {
     },
     ...current.world,
     endedAt: null,
+    userId: "primary",
     createdAt: at(0),
     updatedAt: at(20),
   },
@@ -532,7 +536,12 @@ export const pellsLanding: WorldFixture = {
     traits: ["Observant", "Silver-Tongued", "Heavy-Handed"],
     ...current.player,
   },
-  npcs: withWorld(current.npcs),
+  npcs: withWorld(current.npcs).map((npc) => ({
+    ...npc,
+    coreTraits: null,
+    appearancePrompt: null,
+    referenceImageUrl: null,
+  })),
   inventory: withWorld(current.inventory),
   factions: withWorld(current.factions),
   scenes,

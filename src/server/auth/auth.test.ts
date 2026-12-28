@@ -4,15 +4,24 @@ import type { DbConnection } from "@/db/client";
 import { unlockAttempts } from "@/db/schema";
 import { createTestDb } from "@/test/db";
 import { readAuthConfig } from "./config";
-import { isPublicPath, safeReturnPath } from "./gate";
-import { createSessionToken, isValidSession, passcodeMatches } from "./session";
+import { isPublicPath, matchPasscode, safeReturnPath } from "./gate";
+import { createSessionToken, isValidSession, readSession } from "./session";
 import { allowUnlockAttempt, clearUnlockAttempts } from "./throttle";
 
-const config = { passcode: crypto.randomUUID(), secret: crypto.randomUUID().repeat(2) };
+const config = {
+  passcode: "primary-fake-pass",
+  partnerPasscode: null,
+  secret: crypto.randomUUID().repeat(2),
+};
+const partnered = { ...config, partnerPasscode: "partner-fake-pass" };
 
 describe("readAuthConfig", () => {
-  const env = (passcode?: string, secret?: string) =>
-    ({ WAYFARER_PASSCODE: passcode, SESSION_SECRET: secret }) as unknown as NodeJS.ProcessEnv;
+  const env = (passcode?: string, secret?: string, partner?: string) =>
+    ({
+      WAYFARER_PASSCODE: passcode,
+      SESSION_SECRET: secret,
+      WAYFARER_PARTNER_PASSCODE: partner,
+    }) as unknown as NodeJS.ProcessEnv;
 
   it("returns null unless both settings are present and long enough", () => {
     expect(readAuthConfig(env(config.passcode, config.secret))).toEqual(config);
@@ -23,12 +32,24 @@ describe("readAuthConfig", () => {
     expect(readAuthConfig(env("short", config.secret))).toBeNull();
     expect(readAuthConfig(env(config.passcode, "short"))).toBeNull();
   });
+
+  it("treats a blank partner passcode as unset and a short one as misconfigured", () => {
+    expect(readAuthConfig(env(config.passcode, config.secret, "   "))).toEqual(config);
+    expect(readAuthConfig(env(config.passcode, config.secret, "short"))).toBeNull();
+    expect(readAuthConfig(env(config.passcode, config.secret, "  partner-fake-pass  "))).toEqual(
+      partnered,
+    );
+  });
 });
 
 describe("sessions", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("accepts its own token", async () => {
+  it("accepts its own token and remembers which library it opened", async () => {
+    const primary = await createSessionToken(partnered, "primary");
+    const partner = await createSessionToken(partnered, "partner");
+    expect(await readSession(partnered, primary)).toEqual({ userId: "primary" });
+    expect(await readSession(partnered, partner)).toEqual({ userId: "partner" });
     expect(await isValidSession(config, await createSessionToken(config))).toBe(true);
   });
 
@@ -40,10 +61,20 @@ describe("sessions", () => {
     expect(await isValidSession(null, token)).toBe(false);
   });
 
-  it("rejects old tokens once the passcode or secret changes", async () => {
-    const token = await createSessionToken(config);
-    expect(await isValidSession({ ...config, passcode: crypto.randomUUID() }, token)).toBe(false);
-    expect(await isValidSession({ ...config, secret: "x".repeat(40) }, token)).toBe(false);
+  it("rejects old tokens once either passcode or the secret changes", async () => {
+    const primary = await createSessionToken(partnered, "primary");
+    const partner = await createSessionToken(partnered, "partner");
+    expect(await isValidSession({ ...partnered, passcode: "other-primary-pass" }, primary)).toBe(
+      false,
+    );
+    expect(
+      await isValidSession({ ...partnered, partnerPasscode: "other-partner-pass" }, primary),
+    ).toBe(false);
+    expect(
+      await isValidSession({ ...partnered, partnerPasscode: "other-partner-pass" }, partner),
+    ).toBe(false);
+    expect(await isValidSession({ ...partnered, secret: "x".repeat(40) }, partner)).toBe(false);
+    expect(await readSession({ ...config, partnerPasscode: null }, partner)).toBeNull();
   });
 
   it("rejects a token signed with the raw secret", async () => {
@@ -61,10 +92,14 @@ describe("sessions", () => {
     expect(await isValidSession(config, token)).toBe(false);
   });
 
-  it("compares passcodes", () => {
-    expect(passcodeMatches(config, config.passcode)).toBe(true);
-    expect(passcodeMatches(config, `${config.passcode}x`)).toBe(false);
-    expect(passcodeMatches(config, "")).toBe(false);
+  it("opens the primary library or the partner library", () => {
+    expect(matchPasscode(partnered, partnered.passcode)).toBe("primary");
+    expect(matchPasscode(partnered, `  ${partnered.partnerPasscode}  `)).toBe("partner");
+    expect(matchPasscode(partnered, "not-a-passcode")).toBeNull();
+    expect(matchPasscode(partnered, "")).toBeNull();
+    expect(matchPasscode(config, "partner-fake-pass")).toBeNull();
+    const same = { ...config, partnerPasscode: config.passcode };
+    expect(matchPasscode(same, config.passcode)).toBe("primary");
   });
 });
 
