@@ -38,6 +38,8 @@ const RISKY =
   /\b(sneak|steal|pick the lock|lockpick|fight|attack|bluff|lie|persuade|threaten|climb|chase)\b/i;
 const SPOKEN = /\b(ask|tell|say|talk|persuade|bluff|lie|threaten|greet)\b|["“]/i;
 
+const TAKES_ITEM = /^Player action: .*\bpick up\b/im;
+
 const OPENING = /\bopening scene\b/i;
 
 const fakeWorld: GeneratedWorld = {
@@ -112,13 +114,19 @@ const defaultResponders: Record<ModelTask, FakeResponder> = {
       "The innkeeper sets down her cloth and waits to see what you do next.",
     ].join("\n\n"),
 
-  scene_outcome: (): SceneOutcome => ({
+  scene_outcome: (request): SceneOutcome => ({
     choices: [
       { text: "Ask the innkeeper who just stood up.", isRisky: false },
       { text: "Meet the stranger's eye and hold it.", isRisky: true },
       { text: "Take the stairs before anyone speaks.", isRisky: false },
     ],
-    stateDiff: { ...emptyStateDiff(), timeLabel: "Day 1, night" },
+    stateDiff: {
+      ...emptyStateDiff(),
+      timeLabel: "Day 1, night",
+      itemsGained: TAKES_ITEM.test(lastUserMessage(request))
+        ? [{ name: "Bent Coin", description: "Cut twice.", quantity: 1, isKeyItem: false }]
+        : [],
+    },
   }),
 
   summary: () =>

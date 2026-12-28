@@ -36,6 +36,18 @@ describe("fake model provider", () => {
     expect(await check("Sneak past the guard")).toMatchObject({ dc: 13 });
   });
 
+  it("gives an item only when the player picks something up", async () => {
+    const gained = async (content: string) =>
+      (
+        await createFakeModelProvider().generateObject({
+          ...request("scene_outcome", content),
+          schema: sceneOutcomeSchema,
+        })
+      ).object.stateDiff.itemsGained;
+    expect(await gained("Player action: Look around")).toEqual([]);
+    expect(await gained("Player action: Pick up the coin")).toMatchObject([{ name: "Bent Coin" }]);
+  });
+
   it("streams deltas that add up to the final text", async () => {
     const events = await Array.fromAsync(
       createFakeModelProvider().streamText(request("narration")),
