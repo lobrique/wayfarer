@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/literata";
+@import "@fontsource-variable/literata/wght-italic.css";
+
+/*
+ * Every colour in the app comes from these tokens. Use the Tailwind names below
+ * (bg-canvas, text-muted, border-line...) and all three themes follow.
+ * --canvas is repeated in components/theme.ts for the browser chrome.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #12171c;
+  --surface: #1b2229;
+  --ink: #e3e5e1;
+  --muted: #9ba6ad;
+  --line: #2e3841;
+  --accent: #86c5ae;
+  --on-accent: #0e1a16;
+  --danger: #f0928a;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f6f8f7;
+  --surface: #ffffff;
+  --ink: #1b2422;
+  --muted: #56635f;
+  --line: #d5dcd9;
+  --accent: #1f6a56;
+  --on-accent: #ffffff;
+  --danger: #a93226;
+}
+
+[data-theme="sepia"] {
+  color-scheme: light;
+  --canvas: #f0e3ca;
+  --surface: #f8efdc;
+  --ink: #3a2b1b;
+  --muted: #6b563d;
+  --line: #d9c6a3;
+  --accent: #84451d;
+  --on-accent: #fdf6e8;
+  --danger: #98291d;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-serif: "Literata Variable", Georgia, serif;
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn-primary {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-medium text-on-accent;
+}

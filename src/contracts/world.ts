@@ -1,0 +1,58 @@
+import { z } from "zod";
+import { factionSchema, inventoryItemSchema, npcSchema, playerSchema } from "./entities";
+import { sceneSchema } from "./scene";
+import { worldPresetSchema, worldSettingsSchema } from "./settings";
+
+export const worldEndingSchema = z.object({
+  reason: z.string(),
+  endedAt: z.iso.datetime(),
+});
+export type WorldEnding = z.infer<typeof worldEndingSchema>;
+
+/** What a library card shows. Play and drawer data reuse it as the world header. */
+export const worldSummarySchema = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  preset: worldPresetSchema,
+  genre: z.string(),
+  currentLocation: z.string(),
+  /** In-world time as the story tells it, for example "Day 3, dusk". */
+  currentTimeLabel: z.string(),
+  /** Turns the player has taken. Equals the latest scene's turnNumber. */
+  turnCount: z.number().int().nonnegative(),
+  /** Null while the story is still going. */
+  ending: worldEndingSchema.nullable(),
+  updatedAt: z.iso.datetime(),
+});
+export type WorldSummary = z.infer<typeof worldSummarySchema>;
+
+export const libraryDataSchema = z.object({
+  /** Most recently played first. */
+  worlds: z.array(worldSummarySchema),
+});
+export type LibraryData = z.infer<typeof libraryDataSchema>;
+
+export const scenePageSchema = z.object({
+  /** Oldest first. */
+  scenes: z.array(sceneSchema),
+  hasEarlier: z.boolean(),
+});
+export type ScenePage = z.infer<typeof scenePageSchema>;
+
+export const playDataSchema = scenePageSchema.extend({
+  world: worldSummarySchema,
+  settings: worldSettingsSchema,
+});
+export type PlayData = z.infer<typeof playDataSchema>;
+
+export const drawerDataSchema = z.object({
+  world: worldSummarySchema,
+  player: playerSchema,
+  npcs: z.array(npcSchema),
+  inventory: z.array(inventoryItemSchema),
+  factions: z.array(factionSchema),
+  settings: worldSettingsSchema,
+  /** The editable rolling summary. */
+  storySoFar: z.string(),
+});
+export type DrawerData = z.infer<typeof drawerDataSchema>;

@@ -1,0 +1,219 @@
+import { relations, sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+  type AnyPgColumn,
+} from "drizzle-orm/pg-core";
+// Relative imports: drizzle-kit loads this file without the "@/" alias. The server
+// contracts must stay type-only here because drizzle-kit cannot load "server-only".
+import {
+  consequencesSchema,
+  pacingSchema,
+  rngFrequencySchema,
+  structureSchema,
+  worldPresetSchema,
+  type Consequences,
+  type ModelUsageTier,
+  type Pacing,
+  type RngFrequency,
+  type Structure,
+  type WorldPreset,
+} from "../contracts/settings";
+import type { Choice, RollResult } from "../contracts/scene";
+import type { KnownFact, StateDiff, WorldBible, WorldSnapshot } from "../contracts/server";
+
+// Enumerations are text plus a CHECK constraint, which is simpler to change in a
+// later migration than a Postgres enum type.
+const oneOf = (column: AnyPgColumn, values: readonly string[]) =>
+  sql`${column} in (${sql.raw(values.map((value) => `'${value}'`).join(", "))})`;
+
+const scoreInRange = (column: AnyPgColumn) => sql`${column} between -10 and 10`;
+
+const worldId = () =>
+  uuid("world_id")
+    .notNull()
+    .references(() => worlds.id, { onDelete: "cascade" });
+
+export const worlds = pgTable(
+  "worlds",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    preset: text("preset").$type<WorldPreset>().notNull(),
+    genre: text("genre").notNull(),
+    tone: text("tone").notNull(),
+    structure: text("structure").$type<Structure>().notNull(),
+    consequences: text("consequences").$type<Consequences>().notNull(),
+    pacing: text("pacing").$type<Pacing>().notNull(),
+    rngFrequency: text("rng_frequency").$type<RngFrequency>().notNull(),
+    modelUsageTier: smallint("model_usage_tier").$type<ModelUsageTier>().notNull(),
+    /** Holds the hidden plot. Never select it for a client-facing response. */
+    worldBible: jsonb("world_bible").$type<WorldBible>().notNull(),
+    currentLocation: text("current_location").notNull(),
+    currentTimeLabel: text("current_time_label").notNull(),
+    rollingSummary: text("rolling_summary").notNull().default(""),
+    /** Equals the latest scene's turn_number. */
+    turnCount: integer("turn_count").notNull().default(0),
+    /** Both null while the story is still going. */
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    endedReason: text("ended_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    index("worlds_updated_at_idx").on(t.updatedAt.desc()),
+    check("worlds_preset_check", oneOf(t.preset, worldPresetSchema.options)),
+    check("worlds_structure_check", oneOf(t.structure, structureSchema.options)),
+    check("worlds_consequences_check", oneOf(t.consequences, consequencesSchema.options)),
+    check("worlds_pacing_check", oneOf(t.pacing, pacingSchema.options)),
+    check("worlds_rng_frequency_check", oneOf(t.rngFrequency, rngFrequencySchema.options)),
+    check("worlds_model_usage_tier_check", sql`${t.modelUsageTier} between 1 and 3`),
+    check("worlds_turn_count_check", sql`${t.turnCount} >= 0`),
+    check("worlds_ended_check", sql`(${t.endedAt} is null) = (${t.endedReason} is null)`),
+  ],
+);
+
+export const players = pgTable(
+  "players",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    name: text("name").notNull(),
+    bio: text("bio").notNull().default(""),
+    traits: jsonb("traits").$type<string[]>().notNull(),
+    currentStatus: text("current_status").notNull().default(""),
+  },
+  (t) => [unique("players_world_id_unique").on(t.worldId)],
+);
+
+export const npcs = pgTable(
+  "npcs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    name: text("name").notNull(),
+    role: text("role").notNull(),
+    relationshipScore: smallint("relationship_score").notNull().default(0),
+    relationshipLabel: text("relationship_label").notNull(),
+    lastInteraction: text("last_interaction"),
+    /** Entries marked isSecret never reach the client. */
+    knownFacts: jsonb("known_facts").$type<KnownFact[]>().notNull().default([]),
+    isActive: boolean("is_active").notNull().default(true),
+  },
+  (t) => [
+    uniqueIndex("npcs_world_name_unique").on(t.worldId, sql`lower(${t.name})`),
+    check("npcs_relationship_score_check", scoreInRange(t.relationshipScore)),
+  ],
+);
+
+export const inventoryItems = pgTable(
+  "inventory_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    quantity: integer("quantity").notNull().default(1),
+    isKeyItem: boolean("is_key_item").notNull().default(false),
+  },
+  (t) => [
+    uniqueIndex("inventory_items_world_name_unique").on(t.worldId, sql`lower(${t.name})`),
+    check("inventory_items_quantity_check", sql`${t.quantity} > 0`),
+  ],
+);
+
+export const factionsReputation = pgTable(
+  "factions_reputation",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    name: text("name").notNull(),
+    score: smallint("score").notNull().default(0),
+    standingLabel: text("standing_label").notNull(),
+    /** Shown to the player. */
+    notes: text("notes").notNull().default(""),
+  },
+  (t) => [
+    uniqueIndex("factions_reputation_world_name_unique").on(t.worldId, sql`lower(${t.name})`),
+    check("factions_reputation_score_check", scoreInRange(t.score)),
+  ],
+);
+
+export const scenes = pgTable(
+  "scenes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    /** 0 is the opening scene. */
+    turnNumber: integer("turn_number").notNull(),
+    /** The turn request's id, or the create-world request's id for the opening scene. */
+    requestId: uuid("request_id").notNull(),
+    userAction: text("user_action"),
+    rngResult: jsonb("rng_result").$type<RollResult>(),
+    narrativeText: text("narrative_text").notNull(),
+    choices: jsonb("choices").$type<Choice[]>().notNull(),
+    stateDiff: jsonb("state_diff").$type<StateDiff>().notNull(),
+    /** State before this turn, for undo. Null only for the opening scene. */
+    stateBefore: jsonb("state_before").$type<WorldSnapshot>(),
+    modelUsed: text("model_used").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("scenes_world_turn_unique").on(t.worldId, t.turnNumber),
+    unique("scenes_request_id_unique").on(t.requestId),
+    check("scenes_turn_number_check", sql`${t.turnNumber} >= 0`),
+    check("scenes_user_action_check", sql`(${t.turnNumber} = 0) = (${t.userAction} is null)`),
+    check("scenes_state_before_check", sql`(${t.turnNumber} = 0) = (${t.stateBefore} is null)`),
+  ],
+);
+
+/** Failed passcode guesses, counted per hashed client address and once for everyone. */
+export const unlockAttempts = pgTable("unlock_attempts", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  windowStartedAt: timestamp("window_started_at", { withTimezone: true }).notNull(),
+});
+
+export const worldsRelations = relations(worlds, ({ one, many }) => ({
+  player: one(players),
+  npcs: many(npcs),
+  inventory: many(inventoryItems),
+  factions: many(factionsReputation),
+  scenes: many(scenes),
+}));
+
+export const playersRelations = relations(players, ({ one }) => ({
+  world: one(worlds, { fields: [players.worldId], references: [worlds.id] }),
+}));
+export const npcsRelations = relations(npcs, ({ one }) => ({
+  world: one(worlds, { fields: [npcs.worldId], references: [worlds.id] }),
+}));
+export const inventoryItemsRelations = relations(inventoryItems, ({ one }) => ({
+  world: one(worlds, { fields: [inventoryItems.worldId], references: [worlds.id] }),
+}));
+export const factionsReputationRelations = relations(factionsReputation, ({ one }) => ({
+  world: one(worlds, { fields: [factionsReputation.worldId], references: [worlds.id] }),
+}));
+export const scenesRelations = relations(scenes, ({ one }) => ({
+  world: one(worlds, { fields: [scenes.worldId], references: [worlds.id] }),
+}));
+
+export type WorldRow = typeof worlds.$inferSelect;
+export type PlayerRow = typeof players.$inferSelect;
+export type NpcRow = typeof npcs.$inferSelect;
+export type InventoryItemRow = typeof inventoryItems.$inferSelect;
+export type FactionRow = typeof factionsReputation.$inferSelect;
+export type SceneRow = typeof scenes.$inferSelect;

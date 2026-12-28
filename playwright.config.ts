@@ -1,0 +1,43 @@
+import { randomUUID } from "node:crypto";
+import { defineConfig, devices } from "@playwright/test";
+
+// Made fresh for each run. Workers inherit them from this process.
+process.env.E2E_PASSCODE ??= randomUUID();
+process.env.E2E_SESSION_SECRET ??= randomUUID().repeat(2);
+
+const PORT = 3100;
+export const UNCONFIGURED_PORT = 3101;
+
+const env = {
+  WAYFARER_PASSCODE: process.env.E2E_PASSCODE,
+  SESSION_SECRET: process.env.E2E_SESSION_SECRET,
+  DATABASE_URL: process.env.E2E_DATABASE_URL ?? "pglite:.data/e2e",
+  DATABASE_URL_UNPOOLED: "",
+  MODEL_PROVIDER: "fake",
+};
+
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
+  projects: [
+    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+  ],
+  // Both serve the production build, so run `pnpm build` first.
+  webServer: [
+    {
+      command: `pnpm db:migrate && pnpm db:seed && pnpm start --port ${PORT}`,
+      url: `http://localhost:${PORT}/unlock`,
+      env,
+    },
+    {
+      command: `pnpm start --port ${UNCONFIGURED_PORT}`,
+      url: `http://localhost:${UNCONFIGURED_PORT}/unlock`,
+      env: { ...env, WAYFARER_PASSCODE: "", DATABASE_URL: "pglite:memory://" },
+    },
+  ],
+});
