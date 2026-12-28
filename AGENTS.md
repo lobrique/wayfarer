@@ -4,6 +4,8 @@ A private, single-user PWA for second-person interactive stories. Next.js on Ver
 
 This repo is public. Never commit keys, real passcodes or connection strings, and never add a default for them.
 
+Its full history is public too, so nothing private or personal goes in code, fixtures, screenshots, commits or PR text. That includes real stories, real people's details, personal emails, private links and internal file paths. Invent all sample data. If a secret is pushed, revoke it first and tell the coordinator: deleting it in a later commit does not remove it.
+
 ## Commands
 
 | Command                                      | What it does                                                                                                |
