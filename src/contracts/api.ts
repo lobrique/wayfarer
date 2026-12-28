@@ -8,7 +8,7 @@ export const apiPaths = {
   worlds: () => "/api/worlds",
   /** PATCH updateSettingsRequest -> worldSettings */
   settings: (worldId: string) => `/api/worlds/${worldId}/settings`,
-  /** PUT updateStoryRequest -> updateStoryRequest */
+  /** PUT updateStoryRequest -> updateStoryResponse, or `edit_conflict` */
   story: (worldId: string) => `/api/worlds/${worldId}/story`,
   /** GET ?before=<turnNumber> -> scenePage */
   scenes: (worldId: string) => `/api/worlds/${worldId}/scenes`,
@@ -35,5 +35,17 @@ export type CreateWorldResponse = z.infer<typeof createWorldResponseSchema>;
 export const updateSettingsRequestSchema = worldSettingsSchema.partial();
 export type UpdateSettingsRequest = z.infer<typeof updateSettingsRequestSchema>;
 
-export const updateStoryRequestSchema = z.object({ storySoFar: z.string().trim().max(20_000) });
+export const STORY_SO_FAR_MAX_LENGTH = 20_000;
+
+export const updateStoryRequestSchema = z.object({
+  storySoFar: z.string().trim().max(STORY_SO_FAR_MAX_LENGTH),
+  /**
+   * The exact saved text this edit started from. If a turn, an undo or another
+   * tab has changed it since, nothing is saved and the answer is `edit_conflict`.
+   */
+  baseStorySoFar: z.string(),
+});
 export type UpdateStoryRequest = z.infer<typeof updateStoryRequestSchema>;
+
+export const updateStoryResponseSchema = z.object({ storySoFar: z.string() });
+export type UpdateStoryResponse = z.infer<typeof updateStoryResponseSchema>;
