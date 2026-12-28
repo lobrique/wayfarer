@@ -5,6 +5,7 @@
 export * from "./api";
 export * from "./entities";
 export * from "./errors";
+export * from "./json-lines";
 export * from "./scene";
 export * from "./settings";
 export * from "./turn";

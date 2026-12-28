@@ -1,0 +1,297 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  createWorldEventSchema,
+  createWorldRequestSchema,
+  DEFAULT_WORLD_SETTINGS,
+  readJsonLines,
+  type CreateWorldEvent,
+  type CreateWorldRequest,
+  type WorldSettings,
+} from "@/contracts";
+import { emptyStateDiff, generatedWorldSchema, type GeneratedWorld } from "@/contracts/server";
+import type { DbConnection } from "@/db/client";
+import { worlds } from "@/db/schema";
+import { ModelError } from "@/server/model";
+import {
+  createFakeModelProvider,
+  FAKE_MODEL_ID,
+  type FakeModelProvider,
+} from "@/server/model/fake";
+import { loadDrawerData, loadLibrary, loadPlayData } from "@/server/world-data/load";
+import { createTestDb } from "@/test/db";
+import { startCreation, streamCreation } from "./create-world";
+import { generateWorld } from "./generate";
+import { saveWorld } from "./save";
+
+const request = (
+  overrides: Partial<CreateWorldRequest> = {},
+  settings: Partial<WorldSettings> = {},
+): CreateWorldRequest =>
+  createWorldRequestSchema.parse({
+    requestId: crypto.randomUUID(),
+    preset: "low_magic_frontier",
+    player: {
+      name: "Ansel Birch",
+      bio: "A retired bell-founder.",
+      traits: ["Observant", "Stubborn"],
+    },
+    openingPremise: null,
+    settings: { ...DEFAULT_WORLD_SETTINGS, ...settings },
+    ...overrides,
+  });
+
+/** The fake's own world, with every secret replaced by a marker that is easy to find. */
+async function worldWithMarkedSecrets(): Promise<GeneratedWorld> {
+  const { object } = await createFakeModelProvider().generateObject({
+    task: "world_bible",
+    routing: { usageTier: 2 },
+    system: "",
+    messages: [],
+    schema: generatedWorldSchema,
+  });
+  return {
+    ...object,
+    bible: {
+      ...object.bible,
+      hiddenPlot: {
+        truth: "SECRET-truth",
+        antagonist: "SECRET-antagonist",
+        developments: ["SECRET-development"],
+        clues: ["SECRET-clue"],
+      },
+    },
+    npcs: object.npcs.map((npc) => ({
+      ...npc,
+      knownFacts: [
+        { text: "You arrived on foot.", isSecret: false },
+        { text: "SECRET-fact", isSecret: true },
+      ],
+    })),
+  };
+}
+
+async function eventsOf(stream: ReadableStream<Uint8Array>) {
+  return Array.fromAsync(readJsonLines(stream, createWorldEventSchema));
+}
+
+describe("creating a world", () => {
+  let connection: DbConnection;
+
+  beforeAll(async () => {
+    connection = await createTestDb();
+  });
+  afterAll(() => connection.close());
+  beforeEach(async () => {
+    await connection.db.delete(worlds);
+  });
+
+  const create = (input: CreateWorldRequest, provider: FakeModelProvider) =>
+    startCreation(input, { db: connection.db, provider });
+  const worldCount = () => connection.db.$count(worlds);
+
+  it("saves the world, its cast and the opening scene as turn 0", async () => {
+    const input = request({ openingPremise: "A bell rings under the lake." }, { tone: "Wry" });
+    const provider = createFakeModelProvider();
+    const worldId = await create(input, provider).result;
+
+    const row = await connection.db.query.worlds.findFirst({
+      with: { player: true, npcs: true, inventory: true, factions: true, scenes: true },
+    });
+    expect(row).toMatchObject({
+      id: worldId,
+      title: "The Lantern Road",
+      genre: "Frontier fantasy",
+      preset: input.preset,
+      ...input.settings,
+      turnCount: 0,
+      endedAt: null,
+      player: { ...input.player, currentStatus: "Road-weary but unhurt" },
+    });
+    expect(row!.worldBible.hiddenPlot).not.toBeNull();
+    expect([row!.npcs, row!.inventory, row!.factions].map((list) => list.length)).toEqual([
+      1, 1, 1,
+    ]);
+    expect(row!.scenes).toHaveLength(1);
+    expect(row!.scenes[0]).toMatchObject({
+      turnNumber: 0,
+      requestId: input.requestId,
+      userAction: null,
+      rngResult: null,
+      stateBefore: null,
+      stateDiff: emptyStateDiff(),
+      modelUsed: FAKE_MODEL_ID,
+      choices: [{ id: "1" }, { id: "2" }, { id: "3" }],
+    });
+    expect(provider.calls[0]!.messages[0]!.content).toContain("A bell rings under the lake.");
+    expect(provider.calls.map((call) => call.routing.usageTier)).toEqual([2, 2, 2]);
+  });
+
+  it("follows the Game Master rules and this world's settings in the opening", async () => {
+    const provider = createFakeModelProvider();
+    await create(request({}, { pacing: "novel", consequences: "hardcore" }), provider).result;
+    const narration = provider.calls.find((call) => call.task === "narration")!;
+    expect(narration.system).toContain("second-person present tense");
+    expect(narration.system).toContain("Never control the player's choices");
+    expect(narration.system).toContain("Write 4 to 6 paragraphs");
+    expect(narration.system).toContain("the player character can die");
+  });
+
+  it("keeps secrets out of the event stream, the client data and the opening prompts", async () => {
+    const world = await worldWithMarkedSecrets();
+    const provider = createFakeModelProvider({ world_bible: () => world });
+    const input = request();
+    const body = await new Response(streamCreation(create(input, provider))).text();
+    const { worldId } = JSON.parse(body.trim().split("\n").at(-1)!) as { worldId: string };
+
+    const { db } = connection;
+    const saved = JSON.stringify(await db.query.worlds.findFirst({ with: { npcs: true } }));
+    for (const marker of ["truth", "antagonist", "development", "clue", "fact"]) {
+      expect(saved).toContain(`SECRET-${marker}`);
+    }
+
+    const sent = JSON.stringify([
+      body,
+      await loadLibrary(db),
+      await loadPlayData(worldId, db),
+      await loadDrawerData(worldId, db),
+    ]);
+    expect(sent).toContain("You arrived on foot.");
+    expect(sent).not.toMatch(/SECRET|hiddenPlot|worldBible|isSecret/);
+
+    const openingCalls = provider.calls.filter((call) => call.task !== "world_bible");
+    expect(openingCalls).toHaveLength(2);
+    expect(JSON.stringify(openingCalls)).toContain("You arrived on foot.");
+    expect(JSON.stringify(openingCalls)).not.toContain("SECRET");
+  });
+
+  it("reports each stage, then the new world", async () => {
+    const events = await eventsOf(streamCreation(create(request(), createFakeModelProvider())));
+    expect(events.slice(0, -1)).toEqual([
+      { type: "progress", stage: "world", title: null },
+      { type: "progress", stage: "opening", title: "The Lantern Road" },
+      { type: "progress", stage: "choices", title: "The Lantern Road" },
+      { type: "progress", stage: "saving", title: "The Lantern Road" },
+    ]);
+    const [{ id }] = (await connection.db.select({ id: worlds.id }).from(worlds)) as [
+      { id: string },
+    ];
+    expect(events.at(-1)).toEqual({ type: "world_created", worldId: id });
+  });
+
+  it("makes one world from a double tap and from a later retry", async () => {
+    const input = request();
+    const provider = createFakeModelProvider();
+    const [first, second] = await Promise.all([
+      create(input, provider).result,
+      create(input, provider).result,
+    ]);
+    const retried = await create(input, provider).result;
+    expect(second).toBe(first);
+    expect(retried).toBe(first);
+    expect(provider.calls).toHaveLength(3);
+    expect(await worldCount()).toBe(1);
+  });
+
+  it("keeps one world when two servers generate the same request", async () => {
+    const input = request();
+    const generated = await generateWorld(input, createFakeModelProvider(), () => {});
+    const ids = await Promise.all([
+      saveWorld(input, generated, connection.db),
+      saveWorld(input, generated, connection.db),
+    ]);
+    expect(ids[0]).toBe(ids[1]);
+    expect(await worldCount()).toBe(1);
+  });
+
+  it("finishes the world when the client disconnects", async () => {
+    const job = create(request(), createFakeModelProvider());
+    const reader = streamCreation(job).getReader();
+    await reader.read();
+    await reader.cancel();
+    await job.result;
+    expect(await worldCount()).toBe(1);
+  });
+
+  it("saves nothing when a model fails, and the same request then works", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    const input = request();
+    const provider = createFakeModelProvider({
+      scene_outcome: (_, callIndex) => {
+        if (callIndex === 0) throw new ModelError("rate_limited", "429 for account 123");
+        return { choices: ["Wait.", "Knock.", "Leave."].map((text) => ({ text, isRisky: false })) };
+      },
+    });
+    const events: CreateWorldEvent[] = await eventsOf(streamCreation(create(input, provider)));
+    expect(events.at(-1)).toMatchObject({
+      type: "creation_failed",
+      error: { code: "model_rate_limited", retryable: true },
+    });
+    expect(JSON.stringify(events)).not.toContain("account 123");
+    expect(await worldCount()).toBe(0);
+
+    await create(input, provider).result;
+    expect(await worldCount()).toBe(1);
+  });
+
+  it("rolls everything back when part of the save fails", async () => {
+    const input = request();
+    const generated = await generateWorld(input, createFakeModelProvider(), () => {});
+    const npc = generated.world.npcs[0]!;
+    generated.world.npcs = [npc, { ...npc, name: npc.name.toUpperCase() }];
+    await expect(saveWorld(input, generated, connection.db)).rejects.toThrow();
+    expect(await worldCount()).toBe(0);
+  });
+});
+
+describe("generateWorld", () => {
+  const generate = (input: CreateWorldRequest, provider: FakeModelProvider) =>
+    generateWorld(input, provider, () => {});
+
+  it("drops the hidden plot for an open sandbox and insists on one otherwise", async () => {
+    const world = await worldWithMarkedSecrets();
+    const sandbox = await generate(
+      request({}, { structure: "open_sandbox" }),
+      createFakeModelProvider({ world_bible: () => world }),
+    );
+    expect(sandbox.world.bible.hiddenPlot).toBeNull();
+
+    const plotless = { ...world, bible: { ...world.bible, hiddenPlot: null } };
+    for (const structure of ["sandbox_with_plot", "focused_questline"] as const) {
+      const provider = createFakeModelProvider({ world_bible: () => plotless });
+      await expect(generate(request({}, { structure }), provider)).rejects.toMatchObject({
+        code: "invalid_output",
+      });
+      expect(provider.calls).toHaveLength(2);
+    }
+  });
+
+  it("keeps the first of two entries whose names differ only in case", async () => {
+    const world = await worldWithMarkedSecrets();
+    const npc = world.npcs[0]!;
+    const provider = createFakeModelProvider({
+      world_bible: () => ({ ...world, npcs: [npc, { ...npc, name: npc.name.toUpperCase() }] }),
+    });
+    expect((await generate(request(), provider)).world.npcs.map(({ name }) => name)).toEqual([
+      npc.name,
+    ]);
+  });
+
+  it.each([
+    [
+      "two choices",
+      {
+        scene_outcome: () => ({
+          choices: [
+            { text: "Go.", isRisky: false },
+            { text: "Stay.", isRisky: false },
+          ],
+        }),
+      },
+    ],
+    ["an empty scene", { narration: () => "  \n" }],
+  ])("refuses %s", async (_label, responders) => {
+    await expect(generate(request(), createFakeModelProvider(responders))).rejects.toMatchObject({
+      code: "invalid_output",
+    });
+  });
+});

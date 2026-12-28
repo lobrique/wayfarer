@@ -1,0 +1,70 @@
+import type { ReactNode } from "react";
+import type { Option } from "./options";
+
+export const INPUT =
+  "w-full scroll-mb-48 rounded-lg border border-line bg-surface px-3 text-base text-ink placeholder:text-muted aria-invalid:border-danger";
+
+const CHOICE =
+  "relative cursor-pointer rounded-lg border border-line bg-surface has-checked:border-accent has-checked:bg-accent/15 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
+
+/** Radio buttons as large tap targets: one row for short labels, or a list with descriptions. */
+export function OptionGroup<T extends string>({
+  legend,
+  name,
+  options,
+  value,
+  onChange,
+  layout = "row",
+}: {
+  legend: string;
+  name: string;
+  options: readonly Option<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  layout?: "row" | "grid" | "list";
+}) {
+  const isList = layout === "list";
+  const selected = options.find((option) => option.value === value);
+
+  return (
+    <fieldset>
+      <legend className="mb-2 font-medium">{legend}</legend>
+      <div
+        className={
+          { row: "flex gap-2", grid: "grid grid-cols-2 gap-2", list: "flex flex-col gap-2" }[layout]
+        }
+      >
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className={`${CHOICE} flex min-h-12 flex-1 flex-col justify-center ${isList ? "px-4 py-2.5" : "items-center px-2 py-1 text-center text-sm font-medium"}`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={option.value === value}
+              onChange={() => onChange(option.value)}
+              className="sr-only"
+            />
+            <span className={isList ? "font-medium" : undefined}>{option.label}</span>
+            {isList && <span className="text-sm text-muted">{option.description}</span>}
+          </label>
+        ))}
+      </div>
+      {!isList && selected?.description && (
+        <p className="mt-2 text-sm text-muted">{selected.description}</p>
+      )}
+    </fieldset>
+  );
+}
+
+export function FieldError({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p id={id} className="mt-2 text-sm text-danger">
+      {children}
+    </p>
+  );
+}
+
+export { CHOICE };
