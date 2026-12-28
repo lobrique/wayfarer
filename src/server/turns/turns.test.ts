@@ -56,6 +56,7 @@ describe("turn save and story edits", () => {
 
     await updateStory(
       worldId,
+      "primary",
       { storySoFar: "Player edition.", baseStorySoFar: savedStory },
       connection.db,
     );
@@ -171,6 +172,7 @@ describe("undo and story edits", () => {
 
     await updateStory(
       worldId,
+      "primary",
       { storySoFar: "Player notes after the turn.", baseStorySoFar: modelSummary },
       connection.db,
     );
@@ -220,6 +222,7 @@ describe("undo and story edits", () => {
 
     await updateStory(
       worldId,
+      "primary",
       { storySoFar: "My chronicle.", baseStorySoFar: savedStory },
       connection.db,
     );
@@ -262,6 +265,23 @@ describe("runTurn", () => {
     });
     expect(await connection.db.$count(scenes)).toBe(countAfterFirst);
     expect(events.at(-1)).toMatchObject({ type: "turn_completed" });
+  });
+});
+
+describe("library isolation", () => {
+  beforeAll(async () => {
+    connection = await createTestDb();
+  });
+  afterAll(() => connection.close());
+  beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
+
+  it("treats another user's world as missing", async () => {
+    await expect(loadTurnContext(worldId, "partner", connection.db)).rejects.toMatchObject({
+      code: "not_found",
+    });
+    await expect(undoTurn(worldId, "partner", 5, connection.db)).rejects.toMatchObject({
+      code: "not_found",
+    });
   });
 });
 
