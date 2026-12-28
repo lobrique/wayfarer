@@ -1,0 +1,66 @@
+import { expect, SEEDED_WORLD, test } from "./fixtures";
+
+/** Mutable copies for play-flow tests. See scripts/seed-e2e.ts. */
+const OWN_WORLD: Record<string, string> = {
+  mobile: "/worlds/a0000000-0003-4000-8000-000000000001",
+  desktop: "/worlds/a0000000-0004-4000-8000-000000000001",
+};
+
+test.beforeEach(async ({ signedIn: _ }) => {});
+
+test.describe("reading the seeded world", () => {
+  test.beforeEach(({ page }) => page.goto(SEEDED_WORLD.path));
+
+  test("shows the latest scene choices in the footer", async ({ page }) => {
+    await expect(page.getByRole("button", { name: /survey the wall/ })).toBeVisible();
+    await expect(page.getByText("The key goes in.")).toBeVisible();
+  });
+
+  test("shows opening scene text in the reading view", async ({ page }) => {
+    await expect(page.getByText("Pell's Landing smells of hot tar")).toBeVisible();
+  });
+
+  test("shows opening choices at turn zero", async ({ page }) => {
+    await page.goto("/worlds/a0000000-0005-4000-8000-000000000001");
+    await expect(page.getByRole("button", { name: /why the ferries are aground/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /survey the wall/ })).toHaveCount(0);
+  });
+
+  test("shows a roll pill on an earlier turn", async ({ page }) => {
+    await expect(page.getByText(/d20: 14 \+2 \(Silver-Tongued\)/)).toBeVisible();
+  });
+});
+
+test.describe("play flow", () => {
+  test.describe.configure({ mode: "serial" });
+
+  let path: string;
+  test.beforeEach(async ({ page }, { project }) => {
+    path = OWN_WORLD[project.name]!;
+    await page.goto(path);
+  });
+
+  test("takes a turn and can undo it", async ({ page }) => {
+    const choice = page.getByRole("button", {
+      name: /Ask him who pays him to sit up there/,
+    });
+    await choice.click();
+    await expect(page.locator("article").filter({ hasText: "Ask him who pays him" })).toBeVisible();
+    await expect(page.getByText("Rain ticks against the shutters")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByRole("button", { name: /Ask the innkeeper/ })).toBeVisible();
+
+    await page.getByRole("button", { name: "Undo last turn" }).click();
+    await expect(page.getByRole("button", { name: /Ask him who pays him/ })).toBeVisible();
+    await expect(page.getByText("Rain ticks against the shutters")).toHaveCount(0);
+  });
+
+  test("submits freeform action", async ({ page }) => {
+    await page.getByLabel("Or describe your own action").fill("Look for cart tracks in the mud.");
+    await page.getByRole("button", { name: "Go", exact: true }).click();
+    await expect(page.getByText("Rain ticks against the shutters")).toBeVisible({
+      timeout: 30_000,
+    });
+  });
+});

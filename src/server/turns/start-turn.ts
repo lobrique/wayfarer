@@ -2,6 +2,7 @@ import "server-only";
 import type { TurnEvent, TurnRequest } from "@/contracts";
 import { encodeTurnEvent } from "@/contracts/turn";
 import type { Db } from "@/db/client";
+import type { SessionUserId } from "@/server/auth/gate";
 import { toApiErrorBody } from "@/server/http/api-route";
 import { getModelProvider, type ModelProvider } from "@/server/model";
 import { runTurn } from "./run-turn";
@@ -18,6 +19,7 @@ const KEEP_ALIVE_MS = 15_000;
 /** The response body for one turn. Nothing is saved until the stream ends successfully. */
 export function streamTurn(
   worldId: string,
+  userId: SessionUserId,
   request: TurnRequest,
   deps: TurnDeps = {},
 ): ReadableStream<Uint8Array> {
@@ -47,7 +49,7 @@ export function streamTurn(
       void (async () => {
         const db = deps.db ?? (await (await import("@/db/client")).getDb());
         try {
-          await runTurn(worldId, request, sink, AbortSignal.timeout(TIME_LIMIT_MS), {
+          await runTurn(worldId, userId, request, sink, AbortSignal.timeout(TIME_LIMIT_MS), {
             db,
             provider: deps.provider ?? getModelProvider(),
           });

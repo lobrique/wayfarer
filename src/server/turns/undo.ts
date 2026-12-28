@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { UndoResponse } from "@/contracts";
 import { getDb, type Db } from "@/db/client";
 import { players, scenes, worlds } from "@/db/schema";
+import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
 import { restoreSnapshot } from "./restore";
@@ -17,6 +18,7 @@ function requireWorldId(worldId: string): void {
 /** Removes the latest turn and restores the snapshot from before it ran. */
 export async function undoTurn(
   worldId: string,
+  userId: SessionUserId,
   turnNumber: number,
   db?: Db,
 ): Promise<UndoResponse> {
@@ -24,7 +26,9 @@ export async function undoTurn(
   const database = db ?? (await getDb());
 
   return database.transaction(async (tx) => {
-    const world = await tx.query.worlds.findFirst({ where: eq(worlds.id, worldId) });
+    const world = await tx.query.worlds.findFirst({
+      where: and(eq(worlds.id, worldId), eq(worlds.userId, userId)),
+    });
     if (!world) throw worldNotFound();
     if (turnNumber !== world.turnCount || turnNumber < 1) {
       throw new ApiError("stale_turn", "That turn has passed.");
@@ -55,7 +59,7 @@ export async function undoTurn(
 
     const savedWorld = await tx.query.worlds.findFirst({
       columns: { worldBible: false },
-      where: eq(worlds.id, worldId),
+      where: and(eq(worlds.id, worldId), eq(worlds.userId, userId)),
     });
     return { world: toWorldSummary(savedWorld!), scene: toScene(previous) };
   });

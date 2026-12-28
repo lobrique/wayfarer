@@ -1,0 +1,234 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import type { ApiErrorBody, Choice, PlayData, RollResult, TurnAction } from "@/contracts";
+import type { ModelUsageTier } from "@/contracts";
+import { AppShell } from "@/components/app-shell";
+import { loadEarlierScenes } from "./load-scenes";
+import { PlayFooter } from "./play-footer";
+import { SceneArticle } from "./scene-article";
+import { submitTurn } from "./submit-turn";
+import { undoTurn } from "./undo-turn";
+
+type PendingTurn = {
+  requestId: string;
+  turnNumber: number;
+  userAction: string;
+  roll: RollResult | null;
+  narrative: string;
+};
+
+function actionLabel(action: TurnAction, choices: Choice[]): string {
+  if (action.kind === "freeform") return action.text;
+  return choices.find((choice) => choice.id === action.choiceId)?.text ?? "Your choice";
+}
+
+export function PlaySession({
+  data,
+  backLink,
+  drawer,
+  modelUsageTier,
+  onModelUsageTierChange,
+  deepScene,
+  onDeepSceneChange,
+}: {
+  data: PlayData;
+  backLink: ReactNode;
+  drawer: ReactNode;
+  modelUsageTier: ModelUsageTier;
+  onModelUsageTierChange: (tier: ModelUsageTier) => void;
+  deepScene: boolean;
+  onDeepSceneChange: (on: boolean) => void;
+}) {
+  const router = useRouter();
+  const worldId = data.world.id;
+  const scrollEnd = useRef<HTMLDivElement>(null);
+
+  const [scenes, setScenes] = useState(data.scenes);
+  const [world, setWorld] = useState(data.world);
+  const [hasEarlier, setHasEarlier] = useState(data.hasEarlier);
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<PendingTurn | null>(null);
+  const [error, setError] = useState<ApiErrorBody | null>(null);
+  const [loadingEarlier, setLoadingEarlier] = useState(false);
+
+  const latestScene = scenes.at(-1);
+  const ended = world.ending !== null;
+  const footerChoices = ended || busy || pending ? [] : (latestScene?.choices ?? []);
+
+  useEffect(() => {
+    scrollEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [scenes.length, pending?.narrative]);
+
+  const showError = useCallback((body: ApiErrorBody) => {
+    setError(body);
+  }, []);
+
+  const runTurn = useCallback(
+    async (action: TurnAction) => {
+      if (busy || ended || !latestScene) return;
+      const requestId = crypto.randomUUID();
+      const turnNumber = world.turnCount + 1;
+      const userAction = actionLabel(action, latestScene.choices);
+      setBusy(true);
+      setError(null);
+      setPending({ requestId, turnNumber, userAction, roll: null, narrative: "" });
+
+      const controller = new AbortController();
+      try {
+        const result = await submitTurn(
+          worldId,
+          {
+            requestId,
+            turnNumber,
+            action,
+            modelUsageTier:
+              modelUsageTier === data.settings.modelUsageTier ? undefined : modelUsageTier,
+            deepScene,
+          },
+          (event) => {
+            if (event.type === "roll") {
+              setPending((current) => (current ? { ...current, roll: event.roll } : current));
+            } else if (event.type === "narration_delta") {
+              setPending((current) =>
+                current ? { ...current, narrative: current.narrative + event.text } : current,
+              );
+            } else if (event.type === "narration_reset") {
+              setPending((current) => (current ? { ...current, narrative: "" } : current));
+            } else if (event.type === "turn_completed") {
+              setScenes((current) => [...current, event.scene]);
+              setWorld(event.world);
+              setPending(null);
+              router.refresh();
+            } else if (event.type === "turn_failed") {
+              setPending(null);
+              showError(event.error);
+            }
+          },
+          controller.signal,
+        );
+
+        if (!result.ok) {
+          setPending((current) => {
+            if (current) showError(result.error);
+            return null;
+          });
+        }
+      } finally {
+        setBusy(false);
+      }
+    },
+    [
+      busy,
+      ended,
+      latestScene,
+      world.turnCount,
+      worldId,
+      modelUsageTier,
+      data.settings.modelUsageTier,
+      deepScene,
+      router,
+      showError,
+    ],
+  );
+
+  const handleUndo = useCallback(async () => {
+    if (busy || world.turnCount < 1) return;
+    setBusy(true);
+    setError(null);
+    const result = await undoTurn(worldId, world.turnCount);
+    if (result.ok) {
+      setScenes((current) => current.slice(0, -1));
+      setWorld(result.body.world);
+      router.refresh();
+    } else {
+      showError(result.error);
+    }
+    setBusy(false);
+  }, [busy, world.turnCount, worldId, router, showError]);
+
+  const loadEarlier = async () => {
+    const first = scenes[0];
+    if (!first || loadingEarlier) return;
+    setLoadingEarlier(true);
+    try {
+      const page = await loadEarlierScenes(worldId, first.turnNumber);
+      setScenes((current) => [...page.scenes, ...current]);
+      setHasEarlier(page.hasEarlier);
+    } catch {
+      showError({
+        code: "internal",
+        message: "Could not load earlier scenes. Try again.",
+        retryable: true,
+      });
+    } finally {
+      setLoadingEarlier(false);
+    }
+  };
+
+  return (
+    <AppShell
+      header={
+        <>
+          {backLink}
+          <h1 className="min-w-0 flex-1 truncate font-serif text-lg font-semibold">
+            {world.title}
+          </h1>
+          {drawer}
+        </>
+      }
+      footer={
+        ended ? undefined : (
+          <PlayFooter
+            choices={footerChoices}
+            modelUsageTier={modelUsageTier}
+            onModelUsageTierChange={onModelUsageTierChange}
+            deepScene={deepScene}
+            onDeepSceneChange={onDeepSceneChange}
+            canUndo={world.turnCount > 0}
+            onUndo={() => void handleUndo()}
+            onChoice={(choiceId) => void runTurn({ kind: "choice", choiceId })}
+            onFreeform={(text) => void runTurn({ kind: "freeform", text })}
+            busy={busy}
+            errorMessage={error?.message ?? null}
+          />
+        )
+      }
+    >
+      <div className="flex flex-col gap-8">
+        {ended && (
+          <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted">
+            This story has ended: {world.ending!.reason}
+          </p>
+        )}
+        {hasEarlier && (
+          <button
+            type="button"
+            disabled={loadingEarlier || busy}
+            onClick={() => void loadEarlier()}
+            className="min-h-11 self-center rounded-lg border border-line px-4 text-sm text-muted disabled:opacity-50"
+          >
+            {loadingEarlier ? "Loading…" : "Read earlier scenes"}
+          </button>
+        )}
+        {scenes.map((scene) => (
+          <SceneArticle key={scene.id} scene={scene} />
+        ))}
+        {pending && (
+          <SceneArticle
+            scene={{
+              turnNumber: pending.turnNumber,
+              userAction: pending.userAction,
+              roll: pending.roll,
+              narrativeText: "",
+              changes: [],
+            }}
+            streamingText={pending.narrative || "…"}
+          />
+        )}
+        <div ref={scrollEnd} />
+      </div>
+    </AppShell>
+  );
+}

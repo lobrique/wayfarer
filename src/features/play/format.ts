@@ -1,0 +1,59 @@
+import type { OutcomeTier, RollModifier, RollResult, StateChange } from "@/contracts";
+
+const TIER_LABEL: Record<OutcomeTier, string> = {
+  critical_failure: "Critical Failure",
+  clean_failure: "Clean Failure",
+  mixed_success: "Mixed Success",
+  clean_success: "Clean Success",
+  critical_success: "Critical Success",
+};
+
+function formatModifier(mod: RollModifier): string {
+  const sign = mod.value > 0 ? "+" : "";
+  return `${sign}${mod.value} (${mod.label})`;
+}
+
+/** One line for the inline roll pill, for example `d20: 14 + 2 (Silver-Tongued) = 16 vs DC 16 · Clean Success`. */
+export function formatRollLine(roll: RollResult): string {
+  const modPart =
+    roll.modifiers.length > 0 ? ` ${roll.modifiers.map(formatModifier).join(" ")}` : "";
+  return `d20: ${roll.d20}${modPart} = ${roll.total} vs DC ${roll.dc} · ${TIER_LABEL[roll.tier]}`;
+}
+
+function formatDelta(delta: number): string {
+  if (delta > 0) return `+${delta}`;
+  if (delta < 0) return String(delta);
+  return "0";
+}
+
+/** Short label for a state-change pill. */
+export function formatStateChange(change: StateChange): string {
+  switch (change.kind) {
+    case "npc_met":
+      return `Met: ${change.name}`;
+    case "relationship":
+      return change.label
+        ? `${formatDelta(change.delta)} ${change.label}: ${change.name}`
+        : `${formatDelta(change.delta)} Trust: ${change.name}`;
+    case "item_gained":
+      return change.quantity > 1
+        ? `Gained: ${change.name} ×${change.quantity}`
+        : `Gained: ${change.name}`;
+    case "item_lost":
+      return change.quantity > 1
+        ? `Lost: ${change.name} ×${change.quantity}`
+        : `Lost: ${change.name}`;
+    case "faction_met":
+      return `Met: ${change.name}`;
+    case "reputation":
+      return change.label
+        ? `${change.name} ${formatDelta(change.delta)} (${change.label})`
+        : `${change.name} ${formatDelta(change.delta)}`;
+    case "location":
+      return change.name;
+    case "status":
+      return change.label;
+    case "world_ended":
+      return change.reason;
+  }
+}

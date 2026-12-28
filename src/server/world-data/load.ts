@@ -4,12 +4,28 @@ import type { DrawerData, LibraryData, PlayData, ScenePage } from "@/contracts";
 import { getDb, type Db } from "@/db/client";
 import { factionsReputation, inventoryItems, npcs, scenes, worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
+import { ApiError } from "@/server/http/api-route";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
 const SCENE_PAGE_SIZE = 20;
 
 const ownedWorld = (worldId: string, userId: SessionUserId) =>
   and(eq(worlds.id, worldId), eq(worlds.userId, userId));
+
+const worldNotFound = () => new ApiError("not_found", "That world no longer exists.");
+
+/** Throws `not_found` when this user does not own the world. */
+export async function requireOwnedWorld(
+  worldId: string,
+  userId: SessionUserId,
+  db?: Db,
+): Promise<void> {
+  const owned = await (db ?? (await getDb())).query.worlds.findFirst({
+    columns: { id: true },
+    where: ownedWorld(worldId, userId),
+  });
+  if (!owned) throw worldNotFound();
+}
 
 export async function loadLibrary(userId: SessionUserId, db?: Db): Promise<LibraryData> {
   const rows = await (db ?? (await getDb())).query.worlds.findMany({
