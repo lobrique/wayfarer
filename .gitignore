@@ -6,9 +6,22 @@ next-env.d.ts
 
 .env
 .env.*
+*.env
+.envrc
 !.env.example
 
+# Local databases and story exports: real stories stay out of this public repo.
 .data/
+*.db
+*.db-*
+*.sqlite*
+*.dump
+dump*.sql
+/backups/
+/exports/
+*-export.json
+*-export.md
+*-export.txt
 .vercel/
 coverage/
 playwright-report/

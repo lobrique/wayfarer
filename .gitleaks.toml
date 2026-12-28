@@ -1,0 +1,20 @@
+# The default rules miss these two secrets of this app.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "postgres-url-password"
+description = "Postgres connection string with a password"
+regex = '''postgres(?:ql)?://[^\s:@/"'`]+:([^\s@"'`$<{]+)@[^\s"'`]+'''
+keywords = ["postgres"]
+
+[[rules.allowlists]]
+description = "Local databases and placeholders"
+regexTarget = "match"
+regexes = ['''@(?:localhost|127\.0\.0\.1)[:/]''', '''(?i):(?:password|pass)@''']
+
+[[rules]]
+id = "wayfarer-passcode"
+description = "Wayfarer passcode"
+regex = '''WAYFARER_PASSCODE(?:=|["']?\s*[:=]\s*["'`])([^\s"'`$<=][^"'`\r\n]{7,})'''
+keywords = ["wayfarer_passcode"]
