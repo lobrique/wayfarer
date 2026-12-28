@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, SEEDED_WORLD, test } from "./fixtures";
+import { expect, SEEDED_WORLD, test, worldRequest } from "./fixtures";
 
 test.beforeEach(async ({ signedIn: _ }) => {});
 
@@ -86,20 +86,7 @@ test("shows progress, keeps the player's input after a failure, then retries", a
 });
 
 test("makes one world from repeated requests", async ({ page }) => {
-  const data = {
-    requestId: crypto.randomUUID(),
-    preset: "custom",
-    player: { name: "Ansel Birch", bio: "", traits: ["Observant", "Stubborn"] },
-    openingPremise: null,
-    settings: {
-      tone: "Grounded & Literary",
-      structure: "open_sandbox",
-      consequences: "realistic",
-      pacing: "snappy",
-      rngFrequency: "key_moments",
-      modelUsageTier: 2,
-    },
-  };
+  const data = worldRequest();
   const create = async () => {
     const body = await (await page.request.post("/api/worlds", { data })).text();
     return JSON.parse(body.trim().split("\n").at(-1)!);

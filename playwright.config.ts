@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Made fresh for each run. Workers inherit them from this process.
 process.env.E2E_PASSCODE ??= randomUUID();
+process.env.E2E_PARTNER_PASSCODE ??= randomUUID();
 process.env.E2E_SESSION_SECRET ??= randomUUID().repeat(2);
 
 const PORT = 3100;
@@ -10,6 +11,7 @@ export const UNCONFIGURED_PORT = 3101;
 
 const env = {
   WAYFARER_PASSCODE: process.env.E2E_PASSCODE,
+  WAYFARER_PARTNER_PASSCODE: process.env.E2E_PARTNER_PASSCODE,
   SESSION_SECRET: process.env.E2E_SESSION_SECRET,
   DATABASE_URL: process.env.E2E_DATABASE_URL ?? "pglite:.data/e2e",
   DATABASE_URL_UNPOOLED: "",

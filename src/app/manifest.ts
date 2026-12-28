@@ -8,6 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Choose-your-own-adventure stories in worlds that remember you.",
     id: "/",
     start_url: "/",
+    scope: "/",
+    lang: "en",
     display: "standalone",
     background_color: THEME_COLORS[DEFAULT_THEME],
     theme_color: THEME_COLORS[DEFAULT_THEME],

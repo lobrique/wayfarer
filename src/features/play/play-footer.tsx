@@ -91,7 +91,7 @@ export function PlayFooter({
               maxLength={1000}
               onChange={(event) => setFreeform(event.target.value)}
               placeholder="Say or do something else…"
-              className="min-h-11 flex-1 rounded-lg border border-line bg-canvas px-3 text-sm"
+              className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-canvas px-3 text-base"
             />
             <button
               type="submit"

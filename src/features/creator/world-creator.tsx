@@ -169,7 +169,7 @@ function CreatorForm() {
         Start over
       </button>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)]">
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-canvas px-safe pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-3">
           {failure && (
             <p role="alert" className="text-sm leading-relaxed text-danger">
