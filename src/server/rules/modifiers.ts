@@ -1,0 +1,63 @@
+import "server-only";
+import type { RollModifier } from "@/contracts";
+import type { ActionCheck } from "@/contracts/server";
+
+export type RollRequest = NonNullable<ActionCheck["roll"]>;
+
+/** The saved state that can affect a roll. Database rows and snapshots both fit. */
+export interface RollState {
+  player: { traits: readonly string[] };
+  inventory: readonly { name: string; isKeyItem: boolean }[];
+  npcs: readonly { name: string; relationshipScore: number; isActive: boolean }[];
+  factions: readonly { name: string; score: number }[];
+}
+
+export interface ModifierSources {
+  traits: string[];
+  items: string[];
+  npcs: string[];
+  factions: string[];
+}
+
+const usableItems = (state: RollState) => state.inventory.filter((item) => item.isKeyItem);
+const presentNpcs = (state: RollState) => state.npcs.filter((npc) => npc.isActive);
+
+/** The names an action check may cite. List them in its prompt; any other name earns nothing. */
+export function modifierSources(state: RollState): ModifierSources {
+  return {
+    traits: [...state.player.traits],
+    items: usableItems(state).map((item) => item.name),
+    npcs: presentNpcs(state).map((npc) => npc.name),
+    factions: state.factions.map((faction) => faction.name),
+  };
+}
+
+const normalize = (name: string) => name.trim().toLowerCase();
+
+function findByName<T>(rows: readonly T[], nameOf: (row: T) => string, name: string | null) {
+  if (name === null) return undefined;
+  return rows.find((row) => normalize(nameOf(row)) === normalize(name));
+}
+
+/** At most one modifier per source. They stack. */
+export function rollModifiers(roll: RollRequest, state: RollState): RollModifier[] {
+  const modifiers: RollModifier[] = [];
+
+  const trait = findByName(state.player.traits, (name) => name, roll.trait);
+  if (trait) modifiers.push({ source: "trait", label: trait, value: 2 });
+
+  const item = findByName(usableItems(state), (row) => row.name, roll.item);
+  if (item) modifiers.push({ source: "item", label: item.name, value: 2 });
+
+  const npc = findByName(presentNpcs(state), (row) => row.name, roll.npc);
+  if (npc && npc.relationshipScore !== 0) {
+    modifiers.push({ source: "npc", label: npc.name, value: npc.relationshipScore > 0 ? 1 : -1 });
+  }
+
+  const faction = findByName(state.factions, (row) => row.name, roll.faction);
+  if (faction && faction.score !== 0) {
+    modifiers.push({ source: "faction", label: faction.name, value: faction.score > 0 ? 1 : -1 });
+  }
+
+  return modifiers;
+}
