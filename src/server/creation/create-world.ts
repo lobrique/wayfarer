@@ -1,6 +1,7 @@
 import "server-only";
 import type { CreateWorldEvent, CreateWorldRequest } from "@/contracts";
 import { getDb, type Db } from "@/db/client";
+import type { SessionUserId } from "@/server/auth/gate";
 import { toApiErrorBody } from "@/server/http/api-route";
 import { getModelProvider, type ModelProvider } from "@/server/model";
 import { generateWorld } from "./generate";
@@ -27,12 +28,19 @@ const KEEP_ALIVE_MS = 15_000;
 
 const running = new Map<string, CreationJob>();
 
+const creationKey = (userId: SessionUserId, requestId: string) => `${userId}:${requestId}`;
+
 /**
  * Starts making a world, or joins the attempt already running for the same
- * request. Two servers can still generate at once; `saveWorld` keeps only one.
+ * user and request. Two servers can still generate at once; `saveWorld` keeps only one.
  */
-export function startCreation(request: CreateWorldRequest, deps: CreationDeps = {}): CreationJob {
-  const existing = running.get(request.requestId);
+export function startCreation(
+  request: CreateWorldRequest,
+  deps: CreationDeps = {},
+  userId: SessionUserId,
+): CreationJob {
+  const key = creationKey(userId, request.requestId);
+  const existing = running.get(key);
   if (existing) return existing;
 
   const listeners = new Set<(progress: Progress) => void>();
@@ -40,7 +48,7 @@ export function startCreation(request: CreateWorldRequest, deps: CreationDeps = 
 
   async function run(): Promise<string> {
     const db = deps.db ?? (await getDb());
-    const saved = await findCreatedWorld(request.requestId, db);
+    const saved = await findCreatedWorld(request.requestId, db, userId);
     if (saved) return saved;
 
     const report = (stage: Progress["stage"], title: string | null) => {
@@ -54,18 +62,18 @@ export function startCreation(request: CreateWorldRequest, deps: CreationDeps = 
       AbortSignal.timeout(TIME_LIMIT_MS),
     );
     report("saving", generated.world.title);
-    return saveWorld(request, generated, db);
+    return saveWorld(request, generated, db, userId);
   }
 
   const job: CreationJob = {
-    result: run().finally(() => running.delete(request.requestId)),
+    result: run().finally(() => running.delete(key)),
     watch(listener) {
       listeners.add(listener);
       if (latest) listener(latest);
       return () => listeners.delete(listener);
     },
   };
-  running.set(request.requestId, job);
+  running.set(key, job);
   return job;
 }
 

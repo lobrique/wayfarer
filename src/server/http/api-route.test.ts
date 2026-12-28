@@ -6,7 +6,11 @@ import { createSessionToken, SESSION_COOKIE } from "@/server/auth/session";
 import { ModelError } from "@/server/model/provider";
 import { ApiError, apiRoute, readJson, toApiErrorBody } from "./api-route";
 
-const config = { passcode: crypto.randomUUID(), secret: crypto.randomUUID().repeat(2) };
+const config = {
+  passcode: crypto.randomUUID(),
+  partnerPasscode: null,
+  secret: crypto.randomUUID().repeat(2),
+};
 const context = { params: Promise.resolve({ worldId: "w1" }) };
 
 async function request(body: string, signedIn = true) {
