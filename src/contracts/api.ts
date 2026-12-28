@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { playerInputSchema } from "./entities";
+import { apiErrorSchema } from "./errors";
 import { worldPresetSchema, worldSettingsSchema } from "./settings";
 
 /** Every JSON endpoint. AGENTS.md says which slice implements each one. */
 export const apiPaths = {
-  /** POST createWorldRequest -> createWorldResponse */
+  /** POST createWorldRequest -> stream of createWorldEvent */
   worlds: () => "/api/worlds",
   /** PATCH updateSettingsRequest -> worldSettings */
   settings: (worldId: string) => `/api/worlds/${worldId}/settings`,
@@ -29,8 +30,25 @@ export const createWorldRequestSchema = z.object({
 });
 export type CreateWorldRequest = z.infer<typeof createWorldRequestSchema>;
 
-export const createWorldResponseSchema = z.object({ worldId: z.uuid() });
-export type CreateWorldResponse = z.infer<typeof createWorldResponseSchema>;
+export const createWorldStageSchema = z.enum(["world", "opening", "choices", "saving"]);
+export type CreateWorldStage = z.infer<typeof createWorldStageSchema>;
+
+/**
+ * Creating a world takes several model calls, so the endpoint answers with
+ * newline-delimited JSON: progress*, then world_created or creation_failed.
+ * Errors found before streaming starts use a normal HTTP error status.
+ */
+export const createWorldEventSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("progress"),
+    stage: createWorldStageSchema,
+    /** Null until the world has a name. */
+    title: z.string().nullable(),
+  }),
+  z.object({ type: z.literal("world_created"), worldId: z.uuid() }),
+  z.object({ type: z.literal("creation_failed"), error: apiErrorSchema }),
+]);
+export type CreateWorldEvent = z.infer<typeof createWorldEventSchema>;
 
 export const updateSettingsRequestSchema = worldSettingsSchema.partial();
 export type UpdateSettingsRequest = z.infer<typeof updateSettingsRequestSchema>;

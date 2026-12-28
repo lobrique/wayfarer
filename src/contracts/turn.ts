@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { apiErrorSchema } from "./errors";
+import { JSON_LINES_CONTENT_TYPE, readJsonLines } from "./json-lines";
 import { rollResultSchema, sceneSchema } from "./scene";
 import { modelUsageTierSchema } from "./settings";
 import { worldSummarySchema } from "./world";
@@ -47,33 +48,17 @@ export const turnEventSchema = z.discriminatedUnion("type", [
 ]);
 export type TurnEvent = z.infer<typeof turnEventSchema>;
 
-export const TURN_STREAM_CONTENT_TYPE = "application/x-ndjson; charset=utf-8";
+export const TURN_STREAM_CONTENT_TYPE = JSON_LINES_CONTENT_TYPE;
 
 export function encodeTurnEvent(event: TurnEvent): string {
   return `${JSON.stringify(event)}\n`;
 }
 
 /** Reads a turn response body. Throws if a line is not a valid turn event. */
-export async function* readTurnEvents(
+export function readTurnEvents(
   body: ReadableStream<Uint8Array>,
 ): AsyncGenerator<TurnEvent, void, undefined> {
-  const reader = body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = done ? "" : (lines.pop() ?? "");
-      for (const line of lines) {
-        if (line.trim()) yield turnEventSchema.parse(JSON.parse(line));
-      }
-      if (done) return;
-    }
-  } finally {
-    await reader.cancel().catch(() => {});
-  }
+  return readJsonLines(body, turnEventSchema);
 }
 
 export const undoRequestSchema = z.object({
