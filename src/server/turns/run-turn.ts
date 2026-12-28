@@ -1,9 +1,10 @@
 import "server-only";
 import type { TurnEvent, TurnRequest } from "@/contracts";
 import { actionCheckSchema, sceneOutcomeSchema } from "@/contracts/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { worlds } from "@/db/schema";
+import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { getModelProvider, type ModelProvider, type ModelStreamEvent } from "@/server/model";
 import { rollForAction, type RollState } from "@/server/rules";
@@ -24,6 +25,7 @@ export interface RunTurnDeps {
 /** Runs model work for one turn and saves when complete. Throws on validation errors. */
 export async function runTurn(
   worldId: string,
+  userId: SessionUserId,
   request: TurnRequest,
   sink: TurnEventSink,
   signal: AbortSignal | undefined,
@@ -37,7 +39,7 @@ export async function runTurn(
     }
     const savedWorld = await deps.db.query.worlds.findFirst({
       columns: { worldBible: false },
-      where: eq(worlds.id, worldId),
+      where: and(eq(worlds.id, worldId), eq(worlds.userId, userId)),
     });
     if (!savedWorld) throw new ApiError("not_found", "That world no longer exists.");
     sink({
@@ -48,7 +50,7 @@ export async function runTurn(
     return;
   }
 
-  const ctx = await loadTurnContext(worldId, deps.db);
+  const ctx = await loadTurnContext(worldId, userId, deps.db);
   if (ctx.world.turnCount + 1 !== request.turnNumber) {
     throw new ApiError("stale_turn", "That turn has passed.");
   }

@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
-import { AppShell } from "@/components/app-shell";
+"use client";
+
+import { useState, type ReactNode } from "react";
 import type { PlayData } from "@/contracts";
+import type { ModelUsageTier } from "@/contracts";
+import { PlaySession } from "./play-session";
 
 /**
  * Mount point for slice 6. It owns the whole play screen, including the shell's
@@ -15,28 +18,22 @@ export function PlayView({
   backLink: ReactNode;
   drawer: ReactNode;
 }) {
+  const [modelUsageTier, setModelUsageTier] = useState<ModelUsageTier>(
+    data.settings.modelUsageTier,
+  );
+  const [deepScene, setDeepScene] = useState(false);
+  const sessionKey = data.world.turnCount;
+
   return (
-    <AppShell
-      header={
-        <>
-          {backLink}
-          <h1 className="min-w-0 flex-1 truncate font-serif text-lg font-semibold">
-            {data.world.title}
-          </h1>
-          {drawer}
-        </>
-      }
-    >
-      <div className="flex flex-col gap-8">
-        {data.scenes.map((scene) => (
-          <article
-            key={scene.id}
-            className="font-serif text-lg leading-relaxed whitespace-pre-line"
-          >
-            {scene.narrativeText}
-          </article>
-        ))}
-      </div>
-    </AppShell>
+    <PlaySession
+      key={sessionKey}
+      data={data}
+      backLink={backLink}
+      drawer={drawer}
+      modelUsageTier={modelUsageTier}
+      onModelUsageTierChange={setModelUsageTier}
+      deepScene={deepScene}
+      onDeepSceneChange={setDeepScene}
+    />
   );
 }

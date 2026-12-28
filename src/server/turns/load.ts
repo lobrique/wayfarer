@@ -1,5 +1,5 @@
 import "server-only";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Scene, TurnAction, WorldSettings } from "@/contracts";
 import type { WorldBible } from "@/contracts/server";
@@ -17,6 +17,7 @@ import {
   type SceneRow,
   type WorldRow,
 } from "@/db/schema";
+import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { toScene, toWorldSettings } from "@/server/world-data/views";
 
@@ -39,12 +40,16 @@ export interface TurnContext {
   recentScenes: Scene[];
 }
 
-/** Loads everything a turn needs. Throws `not_found` when the world is missing. */
-export async function loadTurnContext(worldId: string, db?: Db): Promise<TurnContext> {
+/** Loads everything a turn needs. Throws `not_found` when this user has no such world. */
+export async function loadTurnContext(
+  worldId: string,
+  userId: SessionUserId,
+  db?: Db,
+): Promise<TurnContext> {
   requireWorldId(worldId);
   const database = db ?? (await getDb());
   const row = await database.query.worlds.findFirst({
-    where: eq(worlds.id, worldId),
+    where: and(eq(worlds.id, worldId), eq(worlds.userId, userId)),
     with: {
       player: true,
       npcs: { orderBy: npcs.name },

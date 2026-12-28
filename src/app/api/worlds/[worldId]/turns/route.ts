@@ -4,9 +4,9 @@ import { streamTurn } from "@/server/turns/start-turn";
 
 export const maxDuration = 300;
 
-export const POST = apiRoute<{ worldId: string }>(async (request, { worldId }) => {
+export const POST = apiRoute<{ worldId: string }>(async (request, { worldId }, session) => {
   const body = await readJson(request, turnRequestSchema);
-  return new Response(streamTurn(worldId, body), {
+  return new Response(streamTurn(worldId, session.userId, body), {
     headers: { "content-type": TURN_STREAM_CONTENT_TYPE, "cache-control": "no-store" },
   });
 });

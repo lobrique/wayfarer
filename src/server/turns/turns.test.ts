@@ -45,7 +45,7 @@ describe("turn save and story edits", () => {
   beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
 
   it("does not overwrite a manual story save when a summary turn commits", async () => {
-    const ctx = await loadTurnContext(worldId, connection.db);
+    const ctx = await loadTurnContext(worldId, "primary", connection.db);
     const stateBefore = buildStateBefore(
       ctx.world,
       ctx.player,
@@ -92,7 +92,7 @@ describe("turn save and story edits", () => {
 
   it("still saves scene and state when the summary is skipped", async () => {
     const before = await connection.db.$count(scenes);
-    const ctx = await loadTurnContext(worldId, connection.db);
+    const ctx = await loadTurnContext(worldId, "primary", connection.db);
     const stateBefore = buildStateBefore(
       ctx.world,
       ctx.player,
@@ -134,7 +134,7 @@ describe("undo and story edits", () => {
   beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
 
   async function saveSummaryTurn() {
-    const ctx = await loadTurnContext(worldId, connection.db);
+    const ctx = await loadTurnContext(worldId, "primary", connection.db);
     const stateBefore = buildStateBefore(
       ctx.world,
       ctx.player,
@@ -175,7 +175,7 @@ describe("undo and story edits", () => {
       connection.db,
     );
 
-    const result = await undoTurn(worldId, 6, connection.db);
+    const result = await undoTurn(worldId, "primary", 6, connection.db);
     expect(result.world.turnCount).toBe(5);
     expect((await savedWorld())?.rollingSummary).toBe("Player notes after the turn.");
   });
@@ -184,13 +184,13 @@ describe("undo and story edits", () => {
     const { modelSummary } = await saveSummaryTurn();
     expect((await savedWorld())?.rollingSummary).toBe(modelSummary);
 
-    const result = await undoTurn(worldId, 6, connection.db);
+    const result = await undoTurn(worldId, "primary", 6, connection.db);
     expect(result.world.turnCount).toBe(5);
     expect((await savedWorld())?.rollingSummary).toBe(savedStory);
   });
 
   it("keeps a manual story edit when undoing a turn that did not write the summary", async () => {
-    const ctx = await loadTurnContext(worldId, connection.db);
+    const ctx = await loadTurnContext(worldId, "primary", connection.db);
     const stateBefore = buildStateBefore(
       ctx.world,
       ctx.player,
@@ -223,7 +223,7 @@ describe("undo and story edits", () => {
       { storySoFar: "My chronicle.", baseStorySoFar: savedStory },
       connection.db,
     );
-    await undoTurn(worldId, 6, connection.db);
+    await undoTurn(worldId, "primary", 6, connection.db);
     expect((await savedWorld())?.rollingSummary).toBe("My chronicle.");
   });
 });
@@ -237,7 +237,7 @@ describe("runTurn", () => {
 
   it("plays one turn end to end with the fake provider", async () => {
     const events: TurnEvent[] = [];
-    await runTurn(worldId, turnRequest(6), (event) => events.push(event), undefined, {
+    await runTurn(worldId, "primary", turnRequest(6), (event) => events.push(event), undefined, {
       db: connection.db,
       provider: createFakeModelProvider(),
     });
@@ -250,10 +250,13 @@ describe("runTurn", () => {
   it("returns the same scene for a repeated request id", async () => {
     const request = turnRequest(6);
     const provider = createFakeModelProvider();
-    await runTurn(worldId, request, () => {}, undefined, { db: connection.db, provider });
+    await runTurn(worldId, "primary", request, () => {}, undefined, {
+      db: connection.db,
+      provider,
+    });
     const countAfterFirst = await connection.db.$count(scenes);
     const events: unknown[] = [];
-    await runTurn(worldId, request, (event) => events.push(event), undefined, {
+    await runTurn(worldId, "primary", request, (event) => events.push(event), undefined, {
       db: connection.db,
       provider,
     });
@@ -270,7 +273,7 @@ describe("streamTurn", () => {
   beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
 
   it("streams valid turn events", async () => {
-    const stream = streamTurn(worldId, turnRequest(6), {
+    const stream = streamTurn(worldId, "primary", turnRequest(6), {
       db: connection.db,
       provider: createFakeModelProvider(),
     });
