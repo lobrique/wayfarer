@@ -38,8 +38,8 @@ export function WorldStep({ draft, onChange, errors }: StepProps) {
         </div>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Rules: {settings.tone || "your own tone"}, {labelOf(STRUCTURES, settings.structure)},{" "}
-          {labelOf(CONSEQUENCES, settings.consequences)} consequences, {DICE_SUMMARY[settings.rngFrequency]}.
-          Change any of them in Rules.
+          {labelOf(CONSEQUENCES, settings.consequences)} consequences,{" "}
+          {DICE_SUMMARY[settings.rngFrequency]}. Change any of them in Rules.
         </p>
       </fieldset>
 
