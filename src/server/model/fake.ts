@@ -38,6 +38,8 @@ const RISKY =
   /\b(sneak|steal|pick the lock|lockpick|fight|attack|bluff|lie|persuade|threaten|climb|chase)\b/i;
 const SPOKEN = /\b(ask|tell|say|talk|persuade|bluff|lie|threaten|greet)\b|["“]/i;
 
+const OPENING = /\bopening scene\b/i;
+
 const fakeWorld: GeneratedWorld = {
   title: "The Lantern Road",
   genre: "Frontier fantasy",
@@ -103,7 +105,9 @@ const defaultResponders: Record<ModelTask, FakeResponder> = {
 
   narration: (request) =>
     [
-      `You commit to it: ${lastUserMessage(request).slice(0, 200) || "you look around"}.`,
+      OPENING.test(lastUserMessage(request))
+        ? "You duck under the lintel at Harrow's Rest with an hour of road mud on your boots. The common room smells of onions and wet wool."
+        : `You commit to it: ${lastUserMessage(request).slice(0, 200) || "you look around"}.`,
       "Rain ticks against the shutters. Across the room a chair scrapes back, and the talk stops.",
       "The innkeeper sets down her cloth and waits to see what you do next.",
     ].join("\n\n"),
