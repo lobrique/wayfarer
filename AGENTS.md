@@ -27,6 +27,7 @@ Its full history is public too, so nothing private or personal goes in code, fix
 | Drivers    | `pg` for any `postgres://` URL, PGlite for `pglite:` URLs | `pg` supports the transactions turns need. PGlite is real Postgres in-process, for dev and tests. |
 | Validation | Zod 4                                                     | Also produces the JSON Schema for structured model output.                                        |
 | Session    | `jose`                                                    | Signed, expiring cookie.                                                                          |
+| Models     | Vercel AI SDK (`ai`, `@ai-sdk/*`)                         | One API over four providers. Only `src/server/model/router` imports it.                           |
 | Styling    | Tailwind CSS 4, `lucide-react`, Fontsource                | Theme tokens are CSS variables. Fonts are self-hosted.                                            |
 | Tests      | Vitest, Playwright                                        |                                                                                                   |
 
@@ -56,7 +57,9 @@ Each slice may add its own `e2e/<slice>.spec.ts`. Pages load data and pass it to
 
 **The gate.** `src/proxy.ts` covers every path except the allowlist in `src/server/auth/gate.ts`. Wrap every route handler in `apiRoute()`, and call `requireSession()` first in every page that loads data. Server actions are banned by lint because they can be posted to a public path.
 
-**Models.** Get a provider from `getModelProvider()` and describe the situation in `routing`. Never name a model. `generateObject` already validates and retries once. In tests, pass a `createFakeModelProvider({ task: responder })`.
+**Models.** Get a provider from `getModelProvider()` and describe the situation in `routing`. Never name a model. `generateObject` already validates and retries once. A 429 moves to the slot's backup model; if text was already streamed, a `reset` event comes first and the reader must drop it. Never attach an SDK error as a `cause`, because it holds the prompt. In tests, pass a `createFakeModelProvider({ task: responder })`.
+
+**Dice.** `rollForAction()` in `src/server/rules` is the only place a roll happens. Give it the action check, the world's frequency setting and the saved state. A model may name what helps, but only the saved state grants a modifier. List `modifierSources()` in the action check's prompt.
 
 **Styling.** Use the token classes (`bg-canvas`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `bg-accent`, `text-on-accent`, `text-danger`), never raw colours, so all three themes work. Touch targets are at least 44px. Story text uses `font-serif`.
 

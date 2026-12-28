@@ -23,9 +23,14 @@
     "db:seed": "tsx --conditions=react-server scripts/seed.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/groq": "^4.0.102",
+    "@ai-sdk/xai": "^5.0.70",
     "@fontsource-variable/instrument-sans": "^6.0.0",
     "@fontsource-variable/literata": "^6.0.1",
     "@vercel/functions": "^4.0.8",
+    "ai": "^7.1.21",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.1",
     "lucide-react": "^1.96.0",
