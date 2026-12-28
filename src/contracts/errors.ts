@@ -6,6 +6,8 @@ export const apiErrorCodeSchema = z.enum([
   "not_found",
   /** The client acted on a turn that is no longer the latest. Reload and try again. */
   "stale_turn",
+  /** The text being saved was based on a version that has since been replaced. */
+  "edit_conflict",
   "world_ended",
   /** Every model that could answer has used up its limit. See `retryAt`. */
   "model_rate_limited",

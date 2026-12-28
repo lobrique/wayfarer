@@ -47,7 +47,7 @@ Work inside your slice's directories. If you need a change elsewhere, keep it sm
 | 6 Play view           | `src/features/play`, `src/app/api/worlds/[worldId]/scenes`                                                                                                                                                                             |
 | 7 Launch              | `e2e` smoke tests, `public`, `src/app/manifest.ts`, icons, deployment                                                                                                                                                                  |
 
-Each slice may add its own `e2e/<slice>.spec.ts`. Pages load data and pass it to one component per slice: `Library`, `WorldCreator`, `PlayView` and `WorldDrawer`. Build inside those and the pages need no edits.
+Each slice may add its own `e2e/<slice>.spec.ts`. Tests run in parallel on one database, so a test that changes a world needs its own copy from `scripts/seed-e2e.ts`. Pages load data and pass it to one component per slice: `Library`, `WorldCreator`, `PlayView` and `WorldDrawer`. Build inside those and the pages need no edits.
 
 ## Rules
 
@@ -63,7 +63,7 @@ Each slice may add its own `e2e/<slice>.spec.ts`. Pages load data and pass it to
 
 **Styling.** Use the token classes (`bg-canvas`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `bg-accent`, `text-on-accent`, `text-danger`), never raw colours, so all three themes work. Touch targets are at least 44px. Story text uses `font-serif`.
 
-**Fresh data.** The server holds the only copy of world state. After a successful change, call `router.refresh()` so the play view and drawer both update.
+**Fresh data.** The server holds the only copy of world state. After a successful change, call `router.refresh()` so the play view and drawer both update. `openWorldDrawer(section?)` from `src/features/drawer/open-world-drawer.ts` opens the drawer from anywhere on the play page.
 
 ## Turn and state conventions
 

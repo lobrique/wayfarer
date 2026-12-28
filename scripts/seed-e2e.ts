@@ -1,0 +1,16 @@
+import "./env";
+import { connect, databaseUrl } from "@/db/client";
+import { copyWorldFixture } from "@/fixtures/copy";
+import { insertWorldFixture } from "@/fixtures/insert";
+import { pellsLanding } from "@/fixtures/pells-landing";
+
+// Playwright projects run at the same time on one database. Tests that change a
+// world use their project's own copy, so they cannot disturb each other or the
+// seeded world. e2e/drawer.spec.ts lists the paths.
+const COPIES = { 1: "Drawer test world, mobile", 2: "Drawer test world, desktop" };
+
+const connection = await connect(databaseUrl());
+for (const [n, title] of Object.entries(COPIES)) {
+  await insertWorldFixture(connection.db, copyWorldFixture(pellsLanding, Number(n), title));
+}
+await connection.close();

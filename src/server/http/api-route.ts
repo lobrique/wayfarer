@@ -11,6 +11,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   invalid_request: 400,
   not_found: 404,
   stale_turn: 409,
+  edit_conflict: 409,
   world_ended: 409,
   model_rate_limited: 503,
   model_unavailable: 503,
