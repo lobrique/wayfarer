@@ -1,0 +1,62 @@
+import "server-only";
+import { and, desc, eq } from "drizzle-orm";
+import { z } from "zod";
+import type { UndoResponse } from "@/contracts";
+import { getDb, type Db } from "@/db/client";
+import { players, scenes, worlds } from "@/db/schema";
+import { ApiError } from "@/server/http/api-route";
+import { toScene, toWorldSummary } from "@/server/world-data/views";
+import { restoreSnapshot } from "./restore";
+
+const worldNotFound = () => new ApiError("not_found", "That world no longer exists.");
+
+function requireWorldId(worldId: string): void {
+  if (!z.uuid().safeParse(worldId).success) throw worldNotFound();
+}
+
+/** Removes the latest turn and restores the snapshot from before it ran. */
+export async function undoTurn(
+  worldId: string,
+  turnNumber: number,
+  db?: Db,
+): Promise<UndoResponse> {
+  requireWorldId(worldId);
+  const database = db ?? (await getDb());
+
+  return database.transaction(async (tx) => {
+    const world = await tx.query.worlds.findFirst({ where: eq(worlds.id, worldId) });
+    if (!world) throw worldNotFound();
+    if (turnNumber !== world.turnCount || turnNumber < 1) {
+      throw new ApiError("stale_turn", "That turn has passed.");
+    }
+
+    const scene = await tx.query.scenes.findFirst({
+      where: and(eq(scenes.worldId, worldId), eq(scenes.turnNumber, turnNumber)),
+    });
+    if (!scene?.stateBefore) {
+      throw new ApiError("stale_turn", "That turn has passed.");
+    }
+
+    const player = await tx.query.players.findFirst({ where: eq(players.worldId, worldId) });
+    if (!player) throw worldNotFound();
+
+    const written = scene.stateDiff.rollingSummaryWritten;
+    const restoreSummary = written !== undefined && world.rollingSummary === written;
+
+    await restoreSnapshot(tx, worldId, player.id, scene.stateBefore, restoreSummary);
+    await tx.delete(scenes).where(eq(scenes.id, scene.id));
+
+    const [previous] = await tx.query.scenes.findMany({
+      where: eq(scenes.worldId, worldId),
+      orderBy: desc(scenes.turnNumber),
+      limit: 1,
+    });
+    if (!previous) throw new Error(`World ${worldId} lost its opening scene`);
+
+    const savedWorld = await tx.query.worlds.findFirst({
+      columns: { worldBible: false },
+      where: eq(worlds.id, worldId),
+    });
+    return { world: toWorldSummary(savedWorld!), scene: toScene(previous) };
+  });
+}

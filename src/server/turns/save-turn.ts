@@ -1,0 +1,143 @@
+import "server-only";
+import { eq } from "drizzle-orm";
+import type { Choice, RollResult } from "@/contracts";
+import type { StateDiff, WorldSnapshot } from "@/contracts/server";
+import type { Db } from "@/db/client";
+import {
+  factionsReputation,
+  inventoryItems,
+  npcs,
+  players,
+  scenes,
+  worlds,
+  type FactionRow,
+  type InventoryItemRow,
+  type NpcRow,
+} from "@/db/schema";
+import { ApiError } from "@/server/http/api-route";
+import { toScene, toWorldSummary } from "@/server/world-data/views";
+import { applyStateDiff } from "./apply-diff";
+import { captureSnapshot } from "./snapshot";
+
+export interface SaveTurnInput {
+  worldId: string;
+  playerId: string;
+  requestId: string;
+  turnNumber: number;
+  userAction: string;
+  roll: RollResult | null;
+  narrativeText: string;
+  choices: Choice[];
+  stateDiff: StateDiff;
+  stateBefore: WorldSnapshot;
+  modelUsed: string;
+  rollingSummaryAtStart: string;
+  rollingSummaryNext: string | null;
+  summaryChanged: boolean;
+}
+
+/** Saves one completed turn in a single transaction. */
+export async function saveTurn(input: SaveTurnInput, db: Db) {
+  try {
+    return await db.transaction(async (tx) => {
+      const world = await tx.query.worlds.findFirst({ where: eq(worlds.id, input.worldId) });
+      if (!world) throw new Error("world missing during save");
+      if (world.turnCount + 1 !== input.turnNumber) {
+        throw new ApiError("stale_turn", "That turn has passed.");
+      }
+
+      const [player, npcRows, inventory, factions] = await Promise.all([
+        tx.query.players.findFirst({ where: eq(players.worldId, input.worldId) }),
+        tx.query.npcs.findMany({ where: eq(npcs.worldId, input.worldId) }),
+        tx.query.inventoryItems.findMany({ where: eq(inventoryItems.worldId, input.worldId) }),
+        tx.query.factionsReputation.findMany({
+          where: eq(factionsReputation.worldId, input.worldId),
+        }),
+      ]);
+      if (!player) throw new Error("player missing during save");
+
+      const { storedDiff } = await applyStateDiff(
+        tx,
+        input.worldId,
+        player.id,
+        {
+          npcs: npcRows,
+          inventory,
+          factions,
+        },
+        input.stateDiff,
+      );
+
+      if (input.summaryChanged && input.rollingSummaryNext !== null) {
+        const [fresh] = await tx
+          .select({ rollingSummary: worlds.rollingSummary })
+          .from(worlds)
+          .where(eq(worlds.id, input.worldId));
+        if (fresh?.rollingSummary === input.rollingSummaryAtStart) {
+          await tx
+            .update(worlds)
+            .set({ rollingSummary: input.rollingSummaryNext })
+            .where(eq(worlds.id, input.worldId));
+          storedDiff.rollingSummaryWritten = input.rollingSummaryNext;
+        }
+      }
+
+      await tx
+        .update(worlds)
+        .set({ turnCount: input.turnNumber })
+        .where(eq(worlds.id, input.worldId));
+
+      const [sceneRow] = await tx
+        .insert(scenes)
+        .values({
+          worldId: input.worldId,
+          turnNumber: input.turnNumber,
+          requestId: input.requestId,
+          userAction: input.userAction,
+          rngResult: input.roll ?? undefined,
+          narrativeText: input.narrativeText,
+          choices: input.choices,
+          stateDiff: storedDiff,
+          stateBefore: input.stateBefore,
+          modelUsed: input.modelUsed,
+        })
+        .returning();
+
+      const savedWorld = await tx.query.worlds.findFirst({
+        columns: { worldBible: false },
+        where: eq(worlds.id, input.worldId),
+      });
+      return {
+        scene: toScene(sceneRow!),
+        world: toWorldSummary(savedWorld!),
+        summaryChanged: input.summaryChanged,
+      };
+    });
+  } catch (error) {
+    const existing = await db.query.scenes.findFirst({
+      where: eq(scenes.requestId, input.requestId),
+    });
+    if (existing) {
+      const savedWorld = await db.query.worlds.findFirst({
+        columns: { worldBible: false },
+        where: eq(worlds.id, input.worldId),
+      });
+      return {
+        scene: toScene(existing),
+        world: toWorldSummary(savedWorld!),
+        summaryChanged: false,
+      };
+    }
+    throw error;
+  }
+}
+
+export function buildStateBefore(
+  world: Parameters<typeof captureSnapshot>[0],
+  player: Parameters<typeof captureSnapshot>[1],
+  npcs: NpcRow[],
+  inventory: InventoryItemRow[],
+  factions: FactionRow[],
+): WorldSnapshot {
+  return captureSnapshot(world, player, npcs, inventory, factions);
+}

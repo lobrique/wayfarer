@@ -1,0 +1,181 @@
+import "server-only";
+import type { TurnEvent, TurnRequest } from "@/contracts";
+import { actionCheckSchema, sceneOutcomeSchema } from "@/contracts/server";
+import { eq } from "drizzle-orm";
+import type { Db } from "@/db/client";
+import { worlds } from "@/db/schema";
+import { ApiError } from "@/server/http/api-route";
+import { getModelProvider, type ModelProvider, type ModelStreamEvent } from "@/server/model";
+import { rollForAction, type RollState } from "@/server/rules";
+import type { RollDie } from "@/server/rules/dice";
+import { toScene, toWorldSummary } from "@/server/world-data/views";
+import { actionCheckPrompt, narrationPrompt, sceneOutcomePrompt, summaryPrompt } from "./prompts";
+import { describeUserAction, findSceneByRequestId, loadTurnContext } from "./load";
+import { buildStateBefore, saveTurn } from "./save-turn";
+
+export type TurnEventSink = (event: Exclude<TurnEvent, { type: "turn_failed" }>) => void;
+
+export interface RunTurnDeps {
+  db: Db;
+  provider?: ModelProvider;
+  rollDie?: RollDie;
+}
+
+/** Runs model work for one turn and saves when complete. Throws on validation errors. */
+export async function runTurn(
+  worldId: string,
+  request: TurnRequest,
+  sink: TurnEventSink,
+  signal: AbortSignal | undefined,
+  deps: RunTurnDeps,
+): Promise<void> {
+  const provider = deps.provider ?? getModelProvider();
+  const existing = await findSceneByRequestId(request.requestId, deps.db);
+  if (existing) {
+    if (existing.worldId !== worldId) {
+      throw new ApiError("invalid_request", "That request belongs to another world.");
+    }
+    const savedWorld = await deps.db.query.worlds.findFirst({
+      columns: { worldBible: false },
+      where: eq(worlds.id, worldId),
+    });
+    if (!savedWorld) throw new ApiError("not_found", "That world no longer exists.");
+    sink({
+      type: "turn_completed",
+      scene: toScene(existing),
+      world: toWorldSummary(savedWorld),
+    });
+    return;
+  }
+
+  const ctx = await loadTurnContext(worldId, deps.db);
+  if (ctx.world.turnCount + 1 !== request.turnNumber) {
+    throw new ApiError("stale_turn", "That turn has passed.");
+  }
+  if (ctx.world.endedAt) {
+    throw new ApiError("world_ended", "This story has ended.");
+  }
+
+  const usageTier = request.modelUsageTier ?? ctx.settings.modelUsageTier;
+  const rollingSummaryAtStart = ctx.world.rollingSummary;
+  const userAction = describeUserAction(request.action, ctx.latestScene);
+  const stateBefore = buildStateBefore(
+    ctx.world,
+    ctx.player,
+    ctx.npcs,
+    ctx.inventory,
+    ctx.factions,
+  );
+
+  sink({ type: "turn_started", requestId: request.requestId, turnNumber: request.turnNumber });
+
+  const checkPrompt = actionCheckPrompt(ctx, userAction, ctx.settings);
+  const { object: check } = await provider.generateObject({
+    task: "action_check",
+    routing: { usageTier },
+    system: checkPrompt.system,
+    messages: [{ role: "user", content: checkPrompt.user }],
+    schema: actionCheckSchema,
+    signal,
+  });
+
+  const rollState: RollState = {
+    player: ctx.player,
+    inventory: ctx.inventory,
+    npcs: ctx.npcs,
+    factions: ctx.factions,
+  };
+  const roll = rollForAction(
+    check,
+    { rngFrequency: ctx.settings.rngFrequency, state: rollState },
+    deps.rollDie,
+  );
+  if (roll) sink({ type: "roll", roll });
+
+  const narration = narrationPrompt(ctx, userAction, roll, ctx.settings);
+  const streamed = await readNarration(
+    provider.streamText({
+      task: "narration",
+      routing: {
+        usageTier,
+        deepScene: request.deepScene,
+        sceneKind: check.sceneKind,
+        isPivotal: check.isPivotal,
+      },
+      system: narration.system,
+      messages: [{ role: "user", content: narration.user }],
+      signal,
+    }),
+    sink,
+  );
+
+  const outcomePrompt = sceneOutcomePrompt(ctx, userAction, streamed.text, ctx.settings);
+  const { object: outcome } = await provider.generateObject({
+    task: "scene_outcome",
+    routing: { usageTier, sceneKind: check.sceneKind, isPivotal: check.isPivotal },
+    system: outcomePrompt.system,
+    messages: [{ role: "user", content: outcomePrompt.user }],
+    schema: sceneOutcomeSchema,
+    signal,
+  });
+
+  const choices = outcome.stateDiff.ending
+    ? []
+    : outcome.choices.map((choice, index) => ({ id: String(index + 1), ...choice }));
+
+  let rollingSummaryNext: string | null = null;
+  let summaryChanged = false;
+  if (request.turnNumber % 10 === 0) {
+    const prompt = summaryPrompt(ctx.world, ctx.bible, ctx.recentScenes, rollingSummaryAtStart);
+    const summary = await provider.generateText({
+      task: "summary",
+      routing: { usageTier },
+      system: prompt.system,
+      messages: [{ role: "user", content: prompt.user }],
+      signal,
+    });
+    rollingSummaryNext = summary.text.trim();
+    summaryChanged = rollingSummaryNext !== rollingSummaryAtStart;
+  }
+
+  const saved = await saveTurn(
+    {
+      worldId,
+      playerId: ctx.player.id,
+      requestId: request.requestId,
+      turnNumber: request.turnNumber,
+      userAction,
+      roll,
+      narrativeText: streamed.text,
+      choices,
+      stateDiff: outcome.stateDiff,
+      stateBefore,
+      modelUsed: streamed.modelId,
+      rollingSummaryAtStart,
+      rollingSummaryNext,
+      summaryChanged,
+    },
+    deps.db,
+  );
+
+  sink({ type: "turn_completed", scene: saved.scene, world: saved.world });
+}
+
+async function readNarration(
+  events: AsyncIterable<ModelStreamEvent>,
+  sink: TurnEventSink,
+): Promise<{ text: string; modelId: string }> {
+  let text = "";
+  for await (const event of events) {
+    if (event.type === "delta") {
+      text += event.text;
+      sink({ type: "narration_delta", text: event.text });
+    } else if (event.type === "reset") {
+      text = "";
+      sink({ type: "narration_reset" });
+    } else {
+      return { text, modelId: event.modelId };
+    }
+  }
+  throw new Error("narration stream ended without done");
+}

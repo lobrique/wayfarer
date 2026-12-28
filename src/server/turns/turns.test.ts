@@ -1,0 +1,280 @@
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { turnRequestSchema, readJsonLines, type TurnEvent, type TurnRequest } from "@/contracts";
+import { turnEventSchema } from "@/contracts/turn";
+import { emptyStateDiff } from "@/contracts/server";
+import type { DbConnection } from "@/db/client";
+import { scenes, worlds } from "@/db/schema";
+import { insertWorldFixture } from "@/fixtures/insert";
+import { pellsLanding } from "@/fixtures/pells-landing";
+import { createFakeModelProvider } from "@/server/model/fake";
+import { updateStory } from "@/server/settings/update-world";
+import { createTestDb } from "@/test/db";
+import { loadTurnContext } from "./load";
+import { runTurn } from "./run-turn";
+import { buildStateBefore, saveTurn } from "./save-turn";
+import { streamTurn } from "./start-turn";
+import { undoTurn } from "./undo";
+
+let connection: DbConnection;
+const worldId = pellsLanding.world.id;
+const savedStory = pellsLanding.world.rollingSummary;
+
+vi.mock("@/db/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/db/client")>()),
+  getDb: async () => connection.db,
+}));
+
+const turnRequest = (turnNumber: number): TurnRequest =>
+  turnRequestSchema.parse({
+    requestId: crypto.randomUUID(),
+    turnNumber,
+    action: { kind: "choice", choiceId: "1" },
+    deepScene: false,
+  });
+
+async function savedWorld() {
+  return connection.db.query.worlds.findFirst({ where: eq(worlds.id, worldId) });
+}
+
+describe("turn save and story edits", () => {
+  beforeAll(async () => {
+    connection = await createTestDb();
+  });
+  afterAll(() => connection.close());
+  beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
+
+  it("does not overwrite a manual story save when a summary turn commits", async () => {
+    const ctx = await loadTurnContext(worldId, connection.db);
+    const stateBefore = buildStateBefore(
+      ctx.world,
+      ctx.player,
+      ctx.npcs,
+      ctx.inventory,
+      ctx.factions,
+    );
+
+    await updateStory(
+      worldId,
+      { storySoFar: "Player edition.", baseStorySoFar: savedStory },
+      connection.db,
+    );
+
+    await saveTurn(
+      {
+        worldId,
+        playerId: ctx.player.id,
+        requestId: crypto.randomUUID(),
+        turnNumber: 6,
+        userAction: "Wait for answers.",
+        roll: null,
+        narrativeText: "You wait.",
+        choices: [{ id: "1", text: "Leave.", isRisky: false }],
+        stateDiff: emptyStateDiff(),
+        stateBefore,
+        modelUsed: "fake",
+        rollingSummaryAtStart: savedStory,
+        rollingSummaryNext: "Model compressed summary.",
+        summaryChanged: true,
+      },
+      connection.db,
+    );
+
+    const world = await savedWorld();
+    expect(world?.rollingSummary).toBe("Player edition.");
+    expect(world?.turnCount).toBe(6);
+    const scene = await connection.db.query.scenes.findFirst({
+      where: eq(scenes.turnNumber, 6),
+    });
+    expect(scene?.narrativeText).toBe("You wait.");
+    expect(scene?.stateDiff.rollingSummaryWritten).toBeUndefined();
+  });
+
+  it("still saves scene and state when the summary is skipped", async () => {
+    const before = await connection.db.$count(scenes);
+    const ctx = await loadTurnContext(worldId, connection.db);
+    const stateBefore = buildStateBefore(
+      ctx.world,
+      ctx.player,
+      ctx.npcs,
+      ctx.inventory,
+      ctx.factions,
+    );
+
+    await saveTurn(
+      {
+        worldId,
+        playerId: ctx.player.id,
+        requestId: crypto.randomUUID(),
+        turnNumber: 6,
+        userAction: "Look around.",
+        roll: null,
+        narrativeText: "You look.",
+        choices: [{ id: "1", text: "Go.", isRisky: false }],
+        stateDiff: { ...emptyStateDiff(), location: "The Upper Sluice" },
+        stateBefore,
+        modelUsed: "fake",
+        rollingSummaryAtStart: savedStory,
+        rollingSummaryNext: "New model summary.",
+        summaryChanged: true,
+      },
+      connection.db,
+    );
+
+    expect(await connection.db.$count(scenes)).toBe(before + 1);
+    expect((await savedWorld())?.currentLocation).toBe("The Upper Sluice");
+  });
+});
+
+describe("undo and story edits", () => {
+  beforeAll(async () => {
+    connection = await createTestDb();
+  });
+  afterAll(() => connection.close());
+  beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
+
+  async function saveSummaryTurn() {
+    const ctx = await loadTurnContext(worldId, connection.db);
+    const stateBefore = buildStateBefore(
+      ctx.world,
+      ctx.player,
+      ctx.npcs,
+      ctx.inventory,
+      ctx.factions,
+    );
+    const modelSummary = "Compressed by the model.";
+    await saveTurn(
+      {
+        worldId,
+        playerId: ctx.player.id,
+        requestId: crypto.randomUUID(),
+        turnNumber: 6,
+        userAction: "Take the path upstream.",
+        roll: null,
+        narrativeText: "You climb.",
+        choices: [{ id: "1", text: "Rest.", isRisky: false }],
+        stateDiff: emptyStateDiff(),
+        stateBefore,
+        modelUsed: "fake",
+        rollingSummaryAtStart: savedStory,
+        rollingSummaryNext: modelSummary,
+        summaryChanged: true,
+      },
+      connection.db,
+    );
+    return { modelSummary, stateBefore };
+  }
+
+  it("keeps a manual story edit when undoing a turn that wrote the summary", async () => {
+    const { modelSummary } = await saveSummaryTurn();
+    expect((await savedWorld())?.rollingSummary).toBe(modelSummary);
+
+    await updateStory(
+      worldId,
+      { storySoFar: "Player notes after the turn.", baseStorySoFar: modelSummary },
+      connection.db,
+    );
+
+    const result = await undoTurn(worldId, 6, connection.db);
+    expect(result.world.turnCount).toBe(5);
+    expect((await savedWorld())?.rollingSummary).toBe("Player notes after the turn.");
+  });
+
+  it("restores the summary from state_before when undoing and nothing edited it since", async () => {
+    const { modelSummary } = await saveSummaryTurn();
+    expect((await savedWorld())?.rollingSummary).toBe(modelSummary);
+
+    const result = await undoTurn(worldId, 6, connection.db);
+    expect(result.world.turnCount).toBe(5);
+    expect((await savedWorld())?.rollingSummary).toBe(savedStory);
+  });
+
+  it("keeps a manual story edit when undoing a turn that did not write the summary", async () => {
+    const ctx = await loadTurnContext(worldId, connection.db);
+    const stateBefore = buildStateBefore(
+      ctx.world,
+      ctx.player,
+      ctx.npcs,
+      ctx.inventory,
+      ctx.factions,
+    );
+    await saveTurn(
+      {
+        worldId,
+        playerId: ctx.player.id,
+        requestId: crypto.randomUUID(),
+        turnNumber: 6,
+        userAction: "Wait.",
+        roll: null,
+        narrativeText: "You wait.",
+        choices: [{ id: "1", text: "Leave.", isRisky: false }],
+        stateDiff: emptyStateDiff(),
+        stateBefore,
+        modelUsed: "fake",
+        rollingSummaryAtStart: savedStory,
+        rollingSummaryNext: null,
+        summaryChanged: false,
+      },
+      connection.db,
+    );
+
+    await updateStory(
+      worldId,
+      { storySoFar: "My chronicle.", baseStorySoFar: savedStory },
+      connection.db,
+    );
+    await undoTurn(worldId, 6, connection.db);
+    expect((await savedWorld())?.rollingSummary).toBe("My chronicle.");
+  });
+});
+
+describe("runTurn", () => {
+  beforeAll(async () => {
+    connection = await createTestDb();
+  });
+  afterAll(() => connection.close());
+  beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
+
+  it("plays one turn end to end with the fake provider", async () => {
+    const events: TurnEvent[] = [];
+    await runTurn(worldId, turnRequest(6), (event) => events.push(event), undefined, {
+      db: connection.db,
+      provider: createFakeModelProvider(),
+    });
+    const types = events.map((event) => event.type);
+    expect(types).toContain("turn_started");
+    expect(types).toContain("turn_completed");
+    expect((await savedWorld())?.turnCount).toBe(6);
+  });
+
+  it("returns the same scene for a repeated request id", async () => {
+    const request = turnRequest(6);
+    const provider = createFakeModelProvider();
+    await runTurn(worldId, request, () => {}, undefined, { db: connection.db, provider });
+    const countAfterFirst = await connection.db.$count(scenes);
+    const events: unknown[] = [];
+    await runTurn(worldId, request, (event) => events.push(event), undefined, {
+      db: connection.db,
+      provider,
+    });
+    expect(await connection.db.$count(scenes)).toBe(countAfterFirst);
+    expect(events.at(-1)).toMatchObject({ type: "turn_completed" });
+  });
+});
+
+describe("streamTurn", () => {
+  beforeAll(async () => {
+    connection = await createTestDb();
+  });
+  afterAll(() => connection.close());
+  beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
+
+  it("streams valid turn events", async () => {
+    const stream = streamTurn(worldId, turnRequest(6), {
+      db: connection.db,
+      provider: createFakeModelProvider(),
+    });
+    const events = await Array.fromAsync(readJsonLines(stream, turnEventSchema));
+    expect(events.at(-1)?.type).toBe("turn_completed");
+  });
+});
