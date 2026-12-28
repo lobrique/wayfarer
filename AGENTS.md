@@ -20,16 +20,16 @@ Its full history is public too, so nothing private or personal goes in code, fix
 
 ## Libraries
 
-| Need       | Choice                                                    | Why                                                                                               |
-| ---------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Framework  | Next.js 16 App Router, React 19                           | Its docs ship in `node_modules/next/dist/docs/`; check them, because APIs changed in 16.          |
-| Database   | Drizzle ORM and drizzle-kit                               | Typed SQL with plain, reviewable migration files.                                                 |
-| Drivers    | `pg` for any `postgres://` URL, PGlite for `pglite:` URLs | `pg` supports the transactions turns need. PGlite is real Postgres in-process, for dev and tests. |
-| Validation | Zod 4                                                     | Also produces the JSON Schema for structured model output.                                        |
-| Session    | `jose`                                                    | Signed, expiring cookie.                                                                          |
-| Models     | Vercel AI SDK (`ai`, `@ai-sdk/*`)                         | One API over four providers. Only `src/server/model/router` imports it.                           |
-| Styling    | Tailwind CSS 4, `lucide-react`, Fontsource                | Theme tokens are CSS variables. Fonts are self-hosted.                                            |
-| Tests      | Vitest, Playwright                                        |                                                                                                   |
+| Need       | Choice                                                    | Why                                                                                                                               |
+| ---------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Framework  | Next.js 16 App Router, React 19                           | Its docs ship in `node_modules/next/dist/docs/`; check them, because APIs changed in 16.                                          |
+| Database   | Drizzle ORM and drizzle-kit                               | Typed SQL with plain, reviewable migration files.                                                                                 |
+| Drivers    | `pg` for any `postgres://` URL, PGlite for `pglite:` URLs | `pg` supports the transactions turns need. PGlite is real Postgres in-process, for dev and tests.                                 |
+| Validation | Zod 4                                                     | Also produces the JSON Schema for structured model output.                                                                        |
+| Session    | `jose`                                                    | Signed, expiring cookie.                                                                                                          |
+| Models     | Vercel AI SDK (`ai`, `@ai-sdk/*`)                         | One API over four hosted providers. Only `src/server/model/router` imports the SDK. Ollama is a local HTTP client in that folder. |
+| Styling    | Tailwind CSS 4, `lucide-react`, Fontsource                | Theme tokens are CSS variables. Fonts are self-hosted.                                                                            |
+| Tests      | Vitest, Playwright                                        |                                                                                                                                   |
 
 TypeScript stays below 6.1 and ESLint on 9 until `eslint-config-next` supports newer versions.
 
@@ -57,7 +57,7 @@ Each slice may add its own `e2e/<slice>.spec.ts`. Tests run in parallel on one d
 
 **The gate.** `src/proxy.ts` covers every path except the allowlist in `src/server/auth/gate.ts`. Wrap every route handler in `apiRoute()`, and call `requireSession()` first in every page that loads data. Server actions are banned by lint because they can be posted to a public path.
 
-**Models.** Get a provider from `getModelProvider()` and describe the situation in `routing`. Never name a model. `generateObject` already validates and retries once. A 429, 503 or 529 moves to the slot's backup model; if text was already streamed, a `reset` event comes first and the reader must drop it. When every model is rate limited, the error is `rate_limited` with a `retryAt` if known; `toApiErrorBody()` passes both to the client. Never attach an SDK error as a `cause`, because it holds the prompt. In tests, pass a `createFakeModelProvider({ task: responder })`.
+**Models.** Get a provider from `getModelProvider()` and describe the situation in `routing`. Never name a model. `generateObject` already validates and retries once. A 429, 503 or 529 moves to the slot's backup model; if text was already streamed, a `reset` event comes first and the reader must drop it. When every model is rate limited, the error is `rate_limited` with a `retryAt` if known; `toApiErrorBody()` passes both to the client. Never attach an SDK error as a `cause`, because it holds the prompt. In tests, pass a `createFakeModelProvider({ task: responder })`. `MODEL_PROVIDER=ollama` uses a local Ollama server (`OLLAMA_MODEL_FAST`, with the other slots falling back to it). Outside production the default stays `fake`.
 
 **Dice.** `rollForAction()` in `src/server/rules` is the only place a roll happens. Give it the action check, the world's frequency setting and the saved state. A model may name what helps, but only the saved state grants a modifier. List `modifierSources()` in the action check's prompt.
 
