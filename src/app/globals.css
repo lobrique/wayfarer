@@ -71,6 +71,12 @@
   }
 }
 
+/* Keeps content clear of the notch when a phone is on its side. */
+@utility px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
 @utility btn-primary {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-medium text-on-accent;
 }
