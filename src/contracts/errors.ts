@@ -7,6 +7,7 @@ export const apiErrorCodeSchema = z.enum([
   /** The client acted on a turn that is no longer the latest. Reload and try again. */
   "stale_turn",
   "world_ended",
+  /** Every model that could answer has used up its limit. See `retryAt`. */
   "model_rate_limited",
   "model_unavailable",
   "internal",
@@ -18,6 +19,8 @@ export const apiErrorSchema = z.object({
   /** Safe to show to the player. */
   message: z.string(),
   retryable: z.boolean(),
+  /** When a `model_rate_limited` request can work again, if the provider says. */
+  retryAt: z.iso.datetime().optional(),
 });
 export type ApiErrorBody = z.infer<typeof apiErrorSchema>;
 
