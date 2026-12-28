@@ -22,11 +22,10 @@ export function PlayView({
     data.settings.modelUsageTier,
   );
   const [deepScene, setDeepScene] = useState(false);
-  const sessionKey = data.world.turnCount;
 
   return (
     <PlaySession
-      key={sessionKey}
+      key={data.world.id}
       data={data}
       backLink={backLink}
       drawer={drawer}

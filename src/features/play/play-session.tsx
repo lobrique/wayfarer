@@ -53,6 +53,18 @@ export function PlaySession({
   const [error, setError] = useState<ApiErrorBody | null>(null);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
 
+  // A refresh after this tab's own turn brings nothing new, and must not disturb what the
+  // player is typing. Only a turn or undo from elsewhere replaces what is shown.
+  const [loaded, setLoaded] = useState(data);
+  if (data !== loaded) {
+    setLoaded(data);
+    if (!busy && data.world.turnCount !== world.turnCount) {
+      setScenes(data.scenes);
+      setWorld(data.world);
+      setHasEarlier(data.hasEarlier);
+    }
+  }
+
   const latestScene = scenes.at(-1);
   const ended = world.ending !== null;
   const footerChoices = ended || busy || pending ? [] : (latestScene?.choices ?? []);
