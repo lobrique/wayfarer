@@ -1,5 +1,16 @@
 import type { NextConfig } from "next";
 
+/** Hostnames only — no scheme or port. Comma-separated in ALLOWED_DEV_ORIGINS. */
+function allowedDevOriginsFromEnv(): string[] | undefined {
+  const raw = process.env.ALLOWED_DEV_ORIGINS?.trim();
+  if (!raw) return undefined;
+  const origins = raw
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return origins.length > 0 ? origins : undefined;
+}
+
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -8,6 +19,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: allowedDevOriginsFromEnv(),
   poweredByHeader: false,
   // AGENTS.md is written by hand; stop `next dev` from adding its own sections.
   agentRules: false,

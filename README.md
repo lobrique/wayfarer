@@ -13,6 +13,8 @@ pnpm db:seed                 # optional: adds a sample world
 pnpm dev
 ```
 
+To try the app on a phone over Wi‑Fi, run `pnpm dev -- --hostname 0.0.0.0`, open `http://<your-lan-ip>:3000`, and set `ALLOWED_DEV_ORIGINS` in `.env.local` to that hostname (see `.env.example`). Without it, Next.js blocks dev JavaScript from the LAN IP and pages such as **New world** can look stuck on a loading skeleton even though `localhost` on your computer works.
+
 Stories are canned until you add a model key. To use real models for free:
 
 1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey), in a project without billing.
