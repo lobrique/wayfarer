@@ -42,6 +42,11 @@ export const stateDiffSchema = z.object({
   ),
   /** Set when the story is over, for example death in a Hardcore world. */
   ending: z.object({ reason: z.string().min(1) }).nullable(),
+  /**
+   * Set by the server when this turn replaced `rolling_summary`. Used on undo so a
+   * later manual edit is not wiped. Never set by the model.
+   */
+  rollingSummaryWritten: z.string().optional(),
 });
 export type StateDiff = z.infer<typeof stateDiffSchema>;
 
