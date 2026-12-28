@@ -88,8 +88,10 @@ export interface ModelProvider {
 }
 
 export type ModelErrorCode =
-  /** 429 from the chosen model and from its backup. */
+  /** 429 from the chosen model and from its backup, if it has one. See `retryAt`. */
   | "rate_limited"
+  /** Too busy (503 or 529), and the backup could not answer either. */
+  | "overloaded"
   /** Still malformed after the retry. */
   | "invalid_output"
   /** The model declined to answer. */
@@ -102,12 +104,15 @@ export type ModelErrorCode =
 
 export class ModelError extends Error {
   override readonly name = "ModelError";
+  /** When a `rate_limited` request can work again, if the provider says. */
+  readonly retryAt?: Date;
 
   constructor(
     readonly code: ModelErrorCode,
     message: string,
-    options?: ErrorOptions,
+    options?: ErrorOptions & { retryAt?: Date },
   ) {
     super(message, options);
+    this.retryAt = options?.retryAt;
   }
 }
