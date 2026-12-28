@@ -40,7 +40,7 @@ Work inside your slice's directories. If you need a change elsewhere, keep it sm
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 Foundation (shared) | `src/contracts`, `src/db`, `drizzle`, `src/server/auth`, `src/server/http`, `src/server/world-data`, `src/server/model/{provider,fake,index}.ts`, `src/components`, `src/fixtures`, `src/test`, `src/proxy.ts`, the pages in `src/app` |
 | 2 Dice and router     | `src/server/rules`, `src/server/model/router`, and the marked line in `src/server/model/index.ts`                                                                                                                                      |
-| 3 Library and creator | `src/features/library`, `src/features/creator`, `src/server/creation`, `src/app/api/worlds/route.ts`                                                                                                                                   |
+| 3 Library and creator | `src/features/library`, `src/features/creator`, `src/server/creation`, `src/app/api/worlds/route.ts`, `src/app/(app)/(library)`                                                                                                        |
 | 4 Drawer and settings | `src/features/drawer`, `src/server/settings`, `src/app/api/worlds/[worldId]/{settings,story}`                                                                                                                                          |
 | 5 Turn engine         | `src/server/turns`, `src/app/api/worlds/[worldId]/{turns,undo}`                                                                                                                                                                        |
 | 6 Play view           | `src/features/play`, `src/app/api/worlds/[worldId]/scenes`                                                                                                                                                                             |
@@ -65,6 +65,7 @@ Each slice may add its own `e2e/<slice>.spec.ts`. Pages load data and pass it to
 ## Turn and state conventions
 
 - The opening scene is turn 0, with no `user_action` and no `state_before`. Its `request_id` is the create-world request's id.
+- Every scene uses the standing orders in `gameMasterPrompt()` (`src/server/creation/game-master.ts`). The opening's prompts also leave out the hidden plot and secret facts, so it cannot give them away.
 - `worlds.turn_count` equals the latest scene's `turn_number`. A turn request names the turn it will create. If that is not `turn_count + 1`, answer `stale_turn`.
 - `scenes.request_id` is unique. When a request id already exists, return the saved scene.
 - Save a turn in one transaction: the scene, the state changes and the world row.
