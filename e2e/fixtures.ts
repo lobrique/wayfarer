@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Cookie } from "@playwright/test";
 
 /** The seeded world from src/fixtures/pells-landing.ts. */
 export const SEEDED_WORLD = {
@@ -12,12 +12,28 @@ export const passcode = () => process.env.E2E_PASSCODE!;
 /**
  * Each test gets its own client address, so wrong guesses in one test cannot
  * throttle another. Use `signedIn` for tests that start past the gate.
+ *
+ * Each worker unlocks once and its tests share that session, because the app
+ * limits unlocks per hour across all addresses.
  */
-export const test = base.extend<{ signedIn: void }>({
+export const test = base.extend<{ signedIn: void }, { sessionCookies: Cookie[] }>({
   extraHTTPHeaders: async ({}, use) => use({ "x-real-ip": randomUUID() }),
-  signedIn: async ({ page }, use) => {
-    const response = await page.request.post("/api/unlock", { form: { passcode: passcode() } });
-    expect(new URL(response.url()).pathname).toBe("/");
+  sessionCookies: [
+    async ({ playwright }, use, { project }) => {
+      const request = await playwright.request.newContext({
+        baseURL: project.use.baseURL,
+        extraHTTPHeaders: { "x-real-ip": randomUUID() },
+      });
+      const response = await request.post("/api/unlock", { form: { passcode: passcode() } });
+      expect(new URL(response.url()).pathname).toBe("/");
+      const { cookies } = await request.storageState();
+      await request.dispose();
+      await use(cookies);
+    },
+    { scope: "worker" },
+  ],
+  signedIn: async ({ context, sessionCookies }, use) => {
+    await context.addCookies(sessionCookies);
     await use();
   },
 });

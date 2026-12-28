@@ -30,7 +30,7 @@ export default defineConfig({
   // Both serve the production build, so run `pnpm build` first.
   webServer: [
     {
-      command: `pnpm db:migrate && pnpm db:seed && pnpm start --port ${PORT}`,
+      command: `pnpm db:migrate && pnpm db:seed && pnpm exec tsx --conditions=react-server scripts/seed-e2e.ts && pnpm start --port ${PORT}`,
       url: `http://localhost:${PORT}/unlock`,
       env,
     },
