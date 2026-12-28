@@ -61,6 +61,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - name: The deployment migration can run twice
+        env:
+          DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
+        run: pnpm db:migrate:deploy && pnpm db:migrate:deploy
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
