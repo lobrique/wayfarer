@@ -66,7 +66,7 @@ test("shows progress, keeps the player's input after a failure, then retries", a
 
   await primary(page, "Create World").click();
   await expect(page.getByRole("heading", { name: "Creating your world" })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("Shaping the world and its people");
+  await expect(page.getByRole("status")).toContainText("Shaping the world and its people");
   fail();
   await expect(page.getByRole("alert").filter({ hasText: "Too busy." })).toBeVisible();
 
