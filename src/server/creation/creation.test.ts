@@ -99,7 +99,7 @@ describe("creating a world", () => {
       character: {
         name: input.character.name,
         bio: input.character.bio,
-        pronouns: "they/them",
+        pronouns: "he/him",
         currentStatus: "Road-weary but unhurt",
       },
     });

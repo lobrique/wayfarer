@@ -156,8 +156,8 @@ export const characters = pgTable(
     worldId: worldId(),
     name: text("name").notNull(),
     bio: text("bio").notNull().default(""),
-    /** Preset value such as "they/them", or a custom pronoun string. */
-    pronouns: text("pronouns").notNull().default("they/them"),
+    /** Preset value such as "he/him", or a custom pronoun string. */
+    pronouns: text("pronouns").notNull().default("he/him"),
     goal: text("goal").notNull().default(""),
     fear: text("fear").notNull().default(""),
     fortunePoints: integer("fortune_points").notNull().default(0),
