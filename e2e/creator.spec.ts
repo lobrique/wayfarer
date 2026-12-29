@@ -11,9 +11,8 @@ async function fillInWorld(page: Page) {
   await page.getByText("Cyberpunk Noir").click();
   await primary(page, "Next: Character").click();
   await page.getByLabel("Name").fill("Ansel Birch");
-  await page.getByRole("button", { name: "Observant" }).click();
-  await page.getByLabel("Add your own trait").fill("Tone-Deaf");
-  await page.getByLabel("Add your own trait").press("Enter");
+  await page.getByRole("button", { name: /^Observant/ }).click();
+  await page.getByRole("button", { name: /^Stubborn/ }).click();
   await primary(page, "Next: Rules").click();
 }
 
@@ -74,7 +73,7 @@ test("shows progress, keeps the player's input after a failure, then retries", a
   await expect(page.getByRole("radio", { name: "Cyberpunk Noir" })).toBeChecked();
   await page.getByRole("button", { name: "Character", exact: true }).click();
   await expect(page.getByLabel("Name")).toHaveValue("Ansel Birch");
-  await expect(page.getByRole("button", { name: "Tone-Deaf" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: /^Stubborn/ })).toHaveAttribute(
     "aria-pressed",
     "true",
   );

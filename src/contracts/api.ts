@@ -7,6 +7,8 @@ import { mechanicsModeSchema, worldPresetSchema, worldSettingsSchema } from "./s
 export const apiPaths = {
   /** POST createWorldRequest -> stream of createWorldEvent */
   worlds: () => "/api/worlds",
+  /** POST generateCustomTraitRequest -> generatedCustomTrait */
+  customTrait: () => "/api/traits/custom",
   /** PATCH updateSettingsRequest -> worldSettings */
   settings: (worldId: string) => `/api/worlds/${worldId}/settings`,
   /** PUT updateStoryRequest -> updateStoryResponse, or `edit_conflict` */

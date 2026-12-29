@@ -17,9 +17,11 @@ import {
   toRequest,
 } from "./draft";
 import { PRESETS, presetSettings } from "./options";
+import { poolTraitByName } from "./trait-pools";
+import { TEST_TRAITS } from "./test-traits";
 
 const completeDraft = () =>
-  editDraft(newDraft(), { name: "Ansel Birch", traits: ["Observant", "Stubborn"] });
+  editDraft(newDraft(), { name: "Ansel Birch", traits: [...TEST_TRAITS] });
 
 describe("presets", () => {
   it("cover every preset with valid settings", () => {
@@ -69,11 +71,12 @@ describe("draft", () => {
     expect(editDraft(draft, { name: "Wren" }).requestId).not.toBe(draft.requestId);
   });
 
-  it("allows three traits and ignores case when removing one", () => {
-    const three = toggleTrait(completeDraft(), " Warm ");
-    expect(three.traits).toEqual(["Observant", "Stubborn", "Warm"]);
-    expect(toggleTrait(three, "Restless").traits).toHaveLength(3);
-    expect(toggleTrait(three, "warm").traits).toEqual(["Observant", "Stubborn"]);
+  it("allows three traits and ignores duplicates when removing one", () => {
+    const warm = poolTraitByName("Warm");
+    expect(warm).toBeDefined();
+    const three = toggleTrait(completeDraft(), warm!);
+    expect(three.traits).toHaveLength(3);
+    expect(toggleTrait(three, warm!).traits).toHaveLength(2);
   });
 
   it("lists what is missing in screen order", () => {

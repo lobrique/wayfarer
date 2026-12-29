@@ -14,6 +14,7 @@ const TABLE: Row[] = [
   ["action_check", {}, "fast", "fast", "fast"],
   ["scene_outcome", {}, "fast", "fast", "fast"],
   ["summary", {}, "fast", "fast", "fast"],
+  ["custom_trait", {}, "fast", "fast", "fast"],
   ["world_bible", EVERY_HINT, "world", "world", "world"],
   ["action_check", EVERY_HINT, "fast", "fast", "fast"],
   ["scene_outcome", EVERY_HINT, "fast", "fast", "fast"],

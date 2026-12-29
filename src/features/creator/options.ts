@@ -155,13 +155,6 @@ export const presetSettings = (preset: WorldPreset): WorldSettings => ({
   ...presetOption(preset).settings,
 });
 
-const COMMON_TRAITS = ["Observant", "Silver-Tongued", "Heavy-Handed", "Light-Fingered", "Stubborn"];
-
-export const suggestedTraits = (preset: WorldPreset): string[] => [
-  ...presetOption(preset).traits,
-  ...COMMON_TRAITS,
-];
-
 export const STRUCTURES: readonly Option<Structure>[] = [
   {
     value: "open_sandbox",

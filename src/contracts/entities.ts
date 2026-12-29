@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { characterTraitsInputSchema, type CharacterTraitEntry } from "./traits";
 
 /** Relationship and reputation scores both run from -10 to +10. */
 export const SCORE_MIN = -10;
@@ -21,7 +22,7 @@ export const DEFAULT_PRONOUNS = { kind: "preset", value: "they/them" } as const 
 const characterNameSchema = z.string().trim().min(1).max(40);
 const characterBackgroundSchema = z.string().trim().max(500);
 
-export const characterTraitInputSchema = z.array(z.string().trim().min(1).max(40)).min(2).max(3);
+export const characterTraitInputSchema = characterTraitsInputSchema;
 
 export const characterInputSchema = z.object({
   name: characterNameSchema,
@@ -31,12 +32,16 @@ export const characterInputSchema = z.object({
   fear: characterBackgroundSchema.optional().default(""),
   traits: characterTraitInputSchema,
 });
+
+export type { CharacterTraitEntry };
 export type CharacterInput = z.infer<typeof characterInputSchema>;
 
-export const characterSchema = characterInputSchema.extend({
+/** Saved world view: trait names only until play UI shows modifiers in C3. */
+export const characterSchema = characterInputSchema.omit({ traits: true }).extend({
   id: z.uuid(),
   currentStatus: z.string(),
   fortunePoints: z.number().int().nonnegative(),
+  traits: z.array(z.string().trim().min(1).max(40)),
 });
 export type Character = z.infer<typeof characterSchema>;
 
