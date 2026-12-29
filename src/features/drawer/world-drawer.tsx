@@ -258,6 +258,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
                 <SettingsSection
                   editor={settings}
                   preset={data.world.preset}
+                  centralConflict={data.world.centralConflict}
                   modelUsageMeter={data.modelUsageMeter}
                 />
               )}

@@ -59,6 +59,8 @@ export const createWorldRequestSchema = z.object({
   premiseMode: premiseModeSchema,
   /** Set when premiseMode is pick_three; omitted otherwise. */
   premiseHookType: premiseHookTypeSchema.nullable().optional(),
+  /** Player-facing tension the opening scenes should honor. */
+  centralConflict: z.string().trim().min(1).max(240),
   settings: worldSettingsSchema,
 });
 export type CreateWorldRequest = z.infer<typeof createWorldRequestSchema>;
@@ -107,6 +109,7 @@ export const updateSettingsRequestSchema = worldSettingsSchema
     turnLengthAdaptive: z.boolean(),
     tapToRoll: z.boolean(),
     toneCustom: worldSettingsSchema.shape.toneCustom,
+    magicTechLevel: z.number().int().min(0).max(100),
   })
   .partial();
 export type UpdateSettingsRequest = z.infer<typeof updateSettingsRequestSchema>;

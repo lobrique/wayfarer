@@ -53,7 +53,7 @@ Rules:
 - Return JSON only.${
       triple
         ? `
-- Return exactly three distinct options with different hookType values and short labels.`
+- Return exactly three distinct options. Each needs hookType, label, premise, and centralConflict (one sentence).`
         : `
 - Return one surprise premise with centralConflict (one sentence) and hookType.`
     }`,

@@ -44,6 +44,7 @@ export function toWorldSummary(row: WorldRowForClient): WorldSummary {
         ? { endedAt: row.endedAt.toISOString(), reason: row.endedReason }
         : null,
     bannerSeed: row.bannerSeed,
+    centralConflict: row.centralConflict,
     storyMode: row.storyMode,
     lastTeaser: row.lastTeaser,
     lastPlayedAt: row.lastPlayedAt.toISOString(),
@@ -67,6 +68,7 @@ export function toWorldSettings(row: WorldRowForClient): WorldSettings {
     heatLevel: row.heatLevel,
     romancePacing: row.romancePacing,
     loveInterestMode: row.loveInterestMode,
+    magicTechLevel: row.magicTechLevel,
   };
 }
 

@@ -34,10 +34,13 @@ function worldBrief(ctx: TurnContext, now: Date = new Date()): string {
     ctx.latestScene.createdAt,
     now,
   );
+  const conflictLine = world.centralConflict.trim()
+    ? `Central conflict: ${world.centralConflict.trim()}\n`
+    : "";
   return `World: ${world.title} (${world.genre})
 Location: ${world.currentLocation}, ${world.currentTimeLabel}
 Premise: ${bible.premise}
-Setting: ${bible.setting}
+${conflictLine}Setting: ${bible.setting}
 Rules:
 ${bible.rules.map((rule) => `- ${rule}`).join("\n")}
 

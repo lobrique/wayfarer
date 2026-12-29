@@ -61,6 +61,7 @@ export async function saveWorld(
           preset: request.preset,
           genre: world.genre,
           ...settings,
+          centralConflict: request.centralConflict,
           worldBible: world.bible,
           currentLocation: world.currentLocation,
           currentTimeLabel: world.currentTimeLabel,

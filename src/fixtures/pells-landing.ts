@@ -513,6 +513,8 @@ export const pellsLanding: WorldFixture = {
     heatLevel: "fade_to_black",
     romancePacing: "steady",
     loveInterestMode: "single",
+    magicTechLevel: 22,
+    centralConflict: "The river is vanishing and nobody official will admit why.",
     worldBible: {
       premise:
         "A surveyor arrives at a river landing whose river is disappearing, and nobody official will admit it.",

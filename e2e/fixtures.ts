@@ -26,6 +26,7 @@ export const worldRequest = () => {
     openingPremise: "A quiet inn waits where the charter road bends into the rain.",
     premiseMode: "surprise",
     premiseHookType: null,
+    centralConflict: "The inn keeps secrets the charter road was meant to bypass.",
     settings: {
       tone: "Grounded & Literary",
       structure: "open_sandbox",
@@ -36,6 +37,7 @@ export const worldRequest = () => {
       rngFrequency: "key_moments",
       tapToRoll: false,
       modelUsageStop: "balanced",
+      magicTechLevel: 30,
     },
   };
 };

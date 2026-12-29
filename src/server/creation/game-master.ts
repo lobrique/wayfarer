@@ -10,6 +10,7 @@ import type {
   Structure,
   WorldSettings,
 } from "@/contracts";
+import { describeMagicTechLevel } from "@/contracts/magic-tech";
 
 const STRUCTURE: Record<Structure, string> = {
   open_sandbox: "Open sandbox. There is no main plot. The world reacts to what the player pursues.",
@@ -84,6 +85,7 @@ export function describeSettings(settings: WorldSettings): string {
     `Consequences: ${CONSEQUENCES[settings.consequences]}`,
     `Turn length: ${TURN_LENGTH[settings.turnLength]}${settings.turnLengthAdaptive ? " Adaptive pacing may stretch or shorten turns when the moment calls for it." : ""}`,
     `Dice: ${DICE[settings.rngFrequency]}`,
+    `Magic / technology: ${describeMagicTechLevel(settings.magicTechLevel)}`,
     describeRomanceSettings(settings),
   ];
   if (settings.tapToRoll) {

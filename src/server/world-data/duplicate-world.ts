@@ -98,6 +98,8 @@ export async function duplicateWorld(
           heatLevel: source.heatLevel,
           romancePacing: source.romancePacing,
           loveInterestMode: source.loveInterestMode,
+          magicTechLevel: source.magicTechLevel,
+          centralConflict: source.centralConflict,
           worldBible: source.worldBible,
           currentLocation: source.currentLocation,
           currentTimeLabel: source.currentTimeLabel,

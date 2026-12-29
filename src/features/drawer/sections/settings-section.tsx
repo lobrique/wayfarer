@@ -14,6 +14,7 @@ import {
   isRuleChangedFromPreset,
   resetRulesPatch,
 } from "@/features/rules/preset-diff";
+import { MagicTechSlider } from "@/features/rules/magic-tech-slider";
 import { TonePreviewField } from "@/features/rules/tone-preview-field";
 import { ModelUsageMeter as ModelUsageBudgetMeter } from "../model-usage-meter";
 import { ModelUsageSlider } from "../model-usage-slider";
@@ -45,10 +46,12 @@ const STATUS_TEXT = {
 export function SettingsSection({
   editor,
   preset,
+  centralConflict,
   modelUsageMeter,
 }: {
   editor: SettingsEditor;
   preset: WorldPreset;
+  centralConflict: string;
   modelUsageMeter: ModelUsageMeter;
 }) {
   const { settings, save, savePatch } = editor;
@@ -90,6 +93,13 @@ export function SettingsSection({
       )}
 
       <div className="mt-5 space-y-7">
+        {centralConflict.trim() && (
+          <ReadOnlySettingCard
+            title="Central conflict"
+            description="The tension you set when this world began."
+            value={centralConflict.trim()}
+          />
+        )}
         <ReadOnlyStoryMode settings={settings} />
         <div>
           <ModelUsageSlider
@@ -123,6 +133,13 @@ export function SettingsSection({
         >
           {failure("tone")}
         </ToneField>
+        <MagicTechSlider
+          id="drawer-magic-tech"
+          value={settings.magicTechLevel}
+          changed={changed("magicTechLevel")}
+          onChange={(level) => save("magicTechLevel", level)}
+        />
+        {failure("magicTechLevel")}
         <OptionGroup
           name="structure"
           options={STRUCTURE}

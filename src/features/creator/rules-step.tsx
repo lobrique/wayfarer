@@ -8,6 +8,7 @@ import {
 import { ChangedMarker } from "@/features/rules/changed-marker";
 import { CONSEQUENCE_DETAIL_ROWS } from "@/features/rules/consequence-details";
 import { hasChangedRules, isRuleChangedFromPreset } from "@/features/rules/preset-diff";
+import { MagicTechSlider } from "@/features/rules/magic-tech-slider";
 import { TonePreviewField } from "@/features/rules/tone-preview-field";
 import { changeSettings, resetRulesToPreset } from "./draft";
 import { FieldError, INPUT, OptionGroup } from "./fields";
@@ -85,6 +86,13 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
         )}
         <TonePreviewField preset={preset} tone={settings.tone} disabled={!settings.tone.trim()} />
       </div>
+
+      <MagicTechSlider
+        id="field-magic-tech"
+        value={settings.magicTechLevel}
+        changed={changed("magicTechLevel")}
+        onChange={(magicTechLevel) => onChange(changeSettings(draft, { magicTechLevel }))}
+      />
 
       <OptionGroup
         legend="Structure"

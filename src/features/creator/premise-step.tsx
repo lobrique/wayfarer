@@ -1,7 +1,7 @@
 "use client";
 
 import type { PremiseOption, PremiseMode } from "@/contracts";
-import { Shuffle } from "lucide-react";
+import { Dices, Shuffle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   acceptPremise,
@@ -13,6 +13,7 @@ import {
 } from "./draft";
 import { FieldError, INPUT, OptionGroup } from "./fields";
 import type { Option } from "./options";
+import { rollForItPremise } from "./premise-rolls";
 import { requestPremisePolish, requestPremisePreview } from "./request-premise";
 import type { StepProps } from "./world-creator";
 
@@ -28,6 +29,11 @@ const PREMISE_MODES: readonly Option<PremiseMode>[] = [
     label: "Pick From Three",
     description: "Three distinct angles; choose the one that pulls you in.",
   },
+  {
+    value: "roll_for_it",
+    label: "Roll For It",
+    description: "Table rolls mix preset, structure, and hook—no model call.",
+  },
 ];
 
 export function PremiseStep({ draft, onChange, errors }: StepProps) {
@@ -38,6 +44,7 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
     centralConflict: string;
   } | null>(null);
   const [tripleOptions, setTripleOptions] = useState<PremiseOption[] | null>(null);
+  const [rolled, setRolled] = useState<ReturnType<typeof rollForItPremise> | null>(null);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(
@@ -52,6 +59,7 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
   function resetPreview() {
     setSinglePreview(null);
     setTripleOptions(null);
+    setRolled(null);
     setApiError(null);
   }
 
@@ -122,6 +130,26 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
     }
   }
 
+  function rollTables() {
+    setRolled(
+      rollForItPremise(
+        draft.preset,
+        draft.settings.structure,
+        draft.premisePreviewSeed,
+        draft.name,
+      ),
+    );
+    setApiError(null);
+  }
+
+  function rerollTables() {
+    const next = bumpPremiseSeed(draft);
+    onChange(next);
+    setRolled(
+      rollForItPremise(next.preset, next.settings.structure, next.premisePreviewSeed, next.name),
+    );
+  }
+
   async function polish() {
     const body = premisePolishRequest(draft);
     if (!body) return;
@@ -150,8 +178,9 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
       />
 
       <p className="text-sm text-muted">
-        Preview uses the quick free model and does not spend your Model Usage budget. Finalize a
-        premise here before the world is generated.
+        Preview uses the quick free model and does not spend your Model Usage budget. Roll For It
+        uses local tables only. Finalize a premise and central conflict before the world is
+        generated.
       </p>
 
       {mode === "own" && (
@@ -189,7 +218,9 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
           active={draft.premise}
           preview={singlePreview}
           onReveal={() => void fetchPreview("single")}
-          onAccept={(premise) => onChange(acceptPremise(draft, premise, null))}
+          onAccept={(premise, centralConflict) =>
+            onChange(acceptPremise(draft, premise, null, centralConflict))
+          }
           onReroll={() => void reroll()}
         />
       )}
@@ -201,8 +232,24 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
           selectedPremise={draft.premise}
           selectedHook={draft.premiseHookType}
           onDeal={() => void fetchPreview("triple")}
-          onPick={(option) => onChange(acceptPremise(draft, option.premise, option.hookType))}
+          onPick={(option) =>
+            onChange(acceptPremise(draft, option.premise, option.hookType, option.centralConflict))
+          }
           onReroll={() => void reroll()}
+        />
+      )}
+
+      {mode === "roll_for_it" && (
+        <RollForItPanel
+          busy={busy}
+          rolled={rolled}
+          active={draft.premise}
+          confirmed={confirmed}
+          onRoll={rollTables}
+          onAccept={(premise, hookType, centralConflict) =>
+            onChange(acceptPremise(draft, premise, hookType, centralConflict))
+          }
+          onReroll={rerollTables}
         />
       )}
 
@@ -213,11 +260,51 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
         </p>
       )}
 
+      {(draft.premise.trim() || mode === "own") && (
+        <CentralConflictField
+          value={draft.centralConflict}
+          error={errors.centralConflict}
+          onChange={(centralConflict) => onChange(editDraft(draft, { centralConflict }))}
+        />
+      )}
+
       {errors.premise && mode !== "own" && (
         <FieldError id="error-premise">{errors.premise}</FieldError>
       )}
       {apiError && <FieldError id="premise-api-error">{apiError}</FieldError>}
     </>
+  );
+}
+
+function CentralConflictField({
+  value,
+  error,
+  onChange,
+}: {
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="mt-2">
+      <label htmlFor="field-central-conflict" className="font-medium">
+        Central conflict
+      </label>
+      <p className="text-sm text-muted">
+        One sentence the opening should push on—visible in settings after you create the world.
+      </p>
+      <input
+        id="field-central-conflict"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? "error-central-conflict" : undefined}
+        maxLength={240}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="Duty and desire want the same weekend."
+        className={`${INPUT} mt-2 h-12`}
+      />
+      {error && <FieldError id="error-central-conflict">{error}</FieldError>}
+    </div>
   );
 }
 
@@ -235,7 +322,7 @@ function SurprisePanel({
   active: string;
   preview: { premise: string; centralConflict: string } | null;
   onReveal: () => void;
-  onAccept: (premise: string) => void;
+  onAccept: (premise: string, centralConflict: string) => void;
   onReroll: () => void;
 }) {
   return (
@@ -254,7 +341,7 @@ function SurprisePanel({
             <button
               type="button"
               disabled={busy}
-              onClick={() => onAccept(preview.premise)}
+              onClick={() => onAccept(preview.premise, preview.centralConflict)}
               className="btn-primary min-h-12 flex-1"
             >
               {active === preview.premise && confirmed ? "Using this premise" : "Use this premise"}
@@ -267,6 +354,61 @@ function SurprisePanel({
             >
               <Shuffle aria-hidden className="size-4" />
               Try another
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function RollForItPanel({
+  busy,
+  rolled,
+  active,
+  confirmed,
+  onRoll,
+  onAccept,
+  onReroll,
+}: {
+  busy: boolean;
+  rolled: ReturnType<typeof rollForItPremise> | null;
+  active: string;
+  confirmed: boolean;
+  onRoll: () => void;
+  onAccept: (premise: string, hookType: PremiseOption["hookType"], centralConflict: string) => void;
+  onReroll: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      {!rolled ? (
+        <button type="button" disabled={busy} onClick={onRoll} className="btn-primary min-h-12">
+          Roll premise tables
+        </button>
+      ) : (
+        <>
+          <div className="rounded-lg border border-line bg-surface p-4">
+            <p className="font-serif text-lg font-medium">{rolled.label}</p>
+            <p className="mt-2 prose-story text-sm leading-relaxed">{rolled.premise}</p>
+            <p className="mt-3 text-xs text-muted">Central tension: {rolled.centralConflict}</p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onAccept(rolled.premise, rolled.hookType, rolled.centralConflict)}
+              className="btn-primary min-h-12 flex-1"
+            >
+              {active === rolled.premise && confirmed ? "Using this roll" : "Use this roll"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onReroll}
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium"
+            >
+              <Dices aria-hidden className="size-4" />
+              Roll again
             </button>
           </div>
         </>
@@ -320,6 +462,7 @@ function PickThreePanel({
             />
             <span className="font-serif text-lg font-medium">{option.label}</span>
             <span className="text-sm leading-relaxed text-muted">{option.premise}</span>
+            <span className="text-xs text-muted">Central tension: {option.centralConflict}</span>
           </label>
         );
       })}

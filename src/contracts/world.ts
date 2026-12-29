@@ -27,6 +27,8 @@ export const worldSummarySchema = z.object({
   bannerSeed: z.number().int().positive(),
   /** One-line library hook; updated after each saved turn. */
   lastTeaser: z.string(),
+  /** Opening tension set during world creation. */
+  centralConflict: z.string(),
   storyMode: storyModeSchema,
   /** When the player last took a turn (or created the world). */
   lastPlayedAt: z.iso.datetime(),

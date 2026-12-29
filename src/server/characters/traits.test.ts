@@ -14,6 +14,7 @@ describe("assertValidCharacterTraits", () => {
     character: { name: "Ansel Birch", bio: "", traits: [...TEST_TRAITS] },
     openingPremise: null,
     premiseMode: "surprise",
+    centralConflict: "Ordinary days hide a sharper tension.",
     settings: {
       tone: "Grounded & Literary",
       structure: "open_sandbox",
@@ -24,6 +25,7 @@ describe("assertValidCharacterTraits", () => {
       tapToRoll: false,
       modelUsageStop: "balanced",
       toneCustom: null,
+      magicTechLevel: 50,
     },
   });
 

@@ -48,6 +48,7 @@ const draftSchema = z.object({
   premiseMode: premiseModeSchema,
   premise: z.string(),
   premiseHookType: premiseHookTypeSchema.nullable(),
+  centralConflict: z.string(),
   premisePreviewSeed: z.number().int().nonnegative(),
   /** Tone may be blank while the player types their own. */
   settings: worldSettingsSchema.extend({ tone: z.string() }),
@@ -75,6 +76,7 @@ export const newDraft = (): Draft => {
     premiseMode: "surprise",
     premise: "",
     premiseHookType: null,
+    centralConflict: "",
     premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
     settings: presetSettings(STARTING_PRESET),
     changedSettings: [],
@@ -184,7 +186,16 @@ export function poolTraitsInDraft(draft: Draft): PoolTrait[] {
 
 export type Step = "world" | "story" | "character" | "rules" | "premise";
 export type Field =
-  "premise" | "title" | "name" | "traits" | "tone" | "pronouns" | "goal" | "fear" | "bio";
+  | "premise"
+  | "centralConflict"
+  | "title"
+  | "name"
+  | "traits"
+  | "tone"
+  | "pronouns"
+  | "goal"
+  | "fear"
+  | "bio";
 export interface Problem {
   step: Step;
   field: Field;
@@ -206,6 +217,13 @@ export function findProblems(draft: Draft): Problem[] {
       step: "premise",
       field: "premise",
       message: "Generate a premise and pick one to continue.",
+    });
+  }
+  if (draft.premise.trim() && !draft.centralConflict.trim()) {
+    problems.push({
+      step: "premise",
+      field: "centralConflict",
+      message: "Name the central conflict this opening should push on.",
     });
   }
   if (!draft.title.trim()) {
@@ -246,7 +264,11 @@ export function toRequest(draft: Draft): CreateWorldRequest {
     },
     openingPremise: draft.premise.trim() || null,
     premiseMode: draft.premiseMode,
-    premiseHookType: draft.premiseMode === "pick_three" ? draft.premiseHookType : null,
+    premiseHookType:
+      draft.premiseMode === "pick_three" || draft.premiseMode === "roll_for_it"
+        ? draft.premiseHookType
+        : null,
+    centralConflict: draft.centralConflict.trim(),
     settings: draft.settings,
   });
 }
@@ -255,7 +277,12 @@ export function setPremiseMode(draft: Draft, mode: PremiseMode): Draft {
   const cleared =
     mode === draft.premiseMode
       ? draft
-      : editDraft(draft, { premiseMode: mode, premise: "", premiseHookType: null });
+      : editDraft(draft, {
+          premiseMode: mode,
+          premise: "",
+          premiseHookType: null,
+          centralConflict: "",
+        });
   return mode === "own" ? cleared : bumpPremiseSeed(cleared);
 }
 
@@ -267,8 +294,13 @@ export function acceptPremise(
   draft: Draft,
   premise: string,
   hookType: PremiseHookType | null,
+  centralConflict?: string,
 ): Draft {
-  return editDraft(draft, { premise: premise.trim(), premiseHookType: hookType });
+  return editDraft(draft, {
+    premise: premise.trim(),
+    premiseHookType: hookType,
+    ...(centralConflict !== undefined ? { centralConflict: centralConflict.trim() } : {}),
+  });
 }
 
 export function premisePreviewRequest(
