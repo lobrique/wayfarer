@@ -1,8 +1,47 @@
 "use client";
 
+import { RotateCcw } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import type { Choice, ModelUsageTier } from "@/contracts";
 import { PlayControls } from "./play-controls";
+
+export function PlayEndedFooter({
+  canUndo,
+  onUndo,
+  busy,
+  errorMessage,
+}: {
+  canUndo: boolean;
+  onUndo: () => void;
+  busy: boolean;
+  errorMessage: string | null;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      {canUndo && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onUndo}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm disabled:opacity-50"
+        >
+          <RotateCcw className="size-4 shrink-0" aria-hidden />
+          Undo last turn
+        </button>
+      )}
+      <p className="text-center text-xs text-muted">
+        {canUndo
+          ? "Undo the last turn, or start a new world from your library."
+          : "Start a new world from your library when you are ready."}
+      </p>
+      {errorMessage && (
+        <p role="alert" className="text-sm text-danger">
+          {errorMessage}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export function PlayFooter({
   choices,
