@@ -17,8 +17,10 @@ import {
   type WorldPreset,
   type WorldSettings,
   EMPTY_BRANCH_WORLD,
+  EMPTY_CAST_SCOPE,
   EMPTY_INSPIRED_BY,
   branchWorldInputSchema,
+  castScopeInputSchema,
   inspiredByInputSchema,
 } from "@/contracts";
 import { randomRequestId } from "@/random-request-id";
@@ -60,6 +62,7 @@ const draftSchema = z.object({
   changedSettings: z.array(worldSettingsSchema.keyof()),
   inspiredBy: inspiredByInputSchema,
   branchWorld: branchWorldInputSchema,
+  castScope: castScopeInputSchema,
 });
 export type Draft = z.infer<typeof draftSchema>;
 
@@ -96,6 +99,7 @@ export const newDraft = (): Draft => {
     changedSettings: [],
     inspiredBy: { ...EMPTY_INSPIRED_BY },
     branchWorld: { ...EMPTY_BRANCH_WORLD },
+    castScope: { ...EMPTY_CAST_SCOPE },
   };
 };
 
@@ -109,7 +113,11 @@ export function romanceGuidedDraftHasProgress(draft: Draft): boolean {
     draft.premiseMode !== "surprise" ||
     draft.inspiredBy.tropes.length > 0 ||
     draft.inspiredBy.note.trim() !== "" ||
-    draft.branchWorld.mode === "fork"
+    draft.branchWorld.mode === "fork" ||
+    draft.castScope.castSize !== EMPTY_CAST_SCOPE.castSize ||
+    draft.castScope.pov !== EMPTY_CAST_SCOPE.pov ||
+    draft.castScope.scope !== EMPTY_CAST_SCOPE.scope ||
+    draft.castScope.note.trim() !== ""
   );
 }
 
@@ -136,6 +144,7 @@ export const newRomanceGuidedDraft = (): Draft => {
     changedSettings: [],
     inspiredBy: { ...EMPTY_INSPIRED_BY },
     branchWorld: { ...EMPTY_BRANCH_WORLD },
+    castScope: { ...EMPTY_CAST_SCOPE },
   };
 };
 
@@ -241,7 +250,14 @@ export function poolTraitsInDraft(draft: Draft): PoolTrait[] {
 }
 
 export type Step =
-  "inspired_by" | "branch_world" | "world" | "story" | "character" | "rules" | "premise";
+  | "inspired_by"
+  | "branch_world"
+  | "cast_scope"
+  | "world"
+  | "story"
+  | "character"
+  | "rules"
+  | "premise";
 export type Field =
   | "premise"
   | "centralConflict"
@@ -256,7 +272,8 @@ export type Field =
   | "inspiredByNote"
   | "branchWorldSource"
   | "branchWorldWhatIf"
-  | "branchWorldNote";
+  | "branchWorldNote"
+  | "castScopeNote";
 export interface Problem {
   step: Step;
   field: Field;
@@ -353,6 +370,7 @@ export function toRequest(draft: Draft): CreateWorldRequest {
     settings: draft.settings,
     inspiredBy: draft.inspiredBy,
     branchWorld: draft.branchWorld,
+    castScope: draft.castScope,
   });
 }
 
@@ -406,6 +424,7 @@ export function premisePreviewRequest(
         ? draft.inspiredBy
         : undefined,
     branchWorld: draft.branchWorld.mode === "fork" ? draft.branchWorld : undefined,
+    castScope: draft.castScope,
   };
 }
 
@@ -433,6 +452,7 @@ export function loadDraft(storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.class
         ...saved.data,
         inspiredBy: saved.data.inspiredBy ?? { ...EMPTY_INSPIRED_BY },
         branchWorld: saved.data.branchWorld ?? { ...EMPTY_BRANCH_WORLD },
+        castScope: saved.data.castScope ?? { ...EMPTY_CAST_SCOPE },
       });
     }
     const legacy = legacyDraftSchema.safeParse(raw);
@@ -446,6 +466,7 @@ export function loadDraft(storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.class
         premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
         inspiredBy: EMPTY_INSPIRED_BY,
         branchWorld: EMPTY_BRANCH_WORLD,
+        castScope: EMPTY_CAST_SCOPE,
       });
       if (migrated.success) return migrated.data;
     }
