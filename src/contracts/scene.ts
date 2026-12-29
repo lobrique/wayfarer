@@ -22,7 +22,7 @@ export const rollModifierSchema = z.object({
   source: z.enum(["trait", "item", "npc", "faction"]),
   /** What granted it, as shown in the roll pill, for example "Silver-Tongued". */
   label: z.string().min(1),
-  value: z.union([z.literal(-1), z.literal(1), z.literal(2)]),
+  value: z.union([z.literal(-2), z.literal(-1), z.literal(1), z.literal(2)]),
 });
 export type RollModifier = z.infer<typeof rollModifierSchema>;
 

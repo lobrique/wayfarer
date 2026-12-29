@@ -10,14 +10,14 @@ const TIER_LABEL: Record<OutcomeTier, string> = {
 
 function formatModifier(mod: RollModifier): string {
   const sign = mod.value > 0 ? "+" : "";
-  return `${sign}${mod.value} (${mod.label})`;
+  return `${mod.label} (${sign}${mod.value})`;
 }
 
-/** One line for the inline roll pill, for example `d20: 14 + 2 (Silver-Tongued) = 16 vs DC 16 · Clean Success`. */
+/** One line for the inline roll pill, for example `d20 (14) + Silver-Tongued (+2) = 16 vs DC 16 · Clean Success`. */
 export function formatRollLine(roll: RollResult): string {
   const modPart =
-    roll.modifiers.length > 0 ? ` ${roll.modifiers.map(formatModifier).join(" ")}` : "";
-  return `d20: ${roll.d20}${modPart} = ${roll.total} vs DC ${roll.dc} · ${TIER_LABEL[roll.tier]}`;
+    roll.modifiers.length > 0 ? ` + ${roll.modifiers.map(formatModifier).join(" + ")}` : "";
+  return `d20 (${roll.d20})${modPart} = ${roll.total} vs DC ${roll.dc} · ${TIER_LABEL[roll.tier]}`;
 }
 
 function formatDelta(delta: number): string {

@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { choiceSchema, difficultyClassSchema } from "../scene";
+import { rollTagSchema } from "../traits";
 import { stateDiffSchema } from "./state";
 import { newFactionSchema, newItemSchema, newNpcSchema, worldBibleSchema } from "./world-bible";
 
@@ -31,7 +32,10 @@ export const actionCheckSchema = z.object({
       dc: difficultyClassSchema,
       /** High stakes or clearly risky. `key_moments` worlds roll only for these. */
       isKeyMoment: z.boolean(),
-      trait: z.string().nullable(),
+      /** Which roll tag this check uses; trait modifiers match this tag only. */
+      rollTag: rollTagSchema,
+      /** Trait names from the modifier list that apply to this roll; may be empty. */
+      traits: z.array(z.string().min(1)).max(3),
       item: z.string().nullable(),
       npc: z.string().nullable(),
       faction: z.string().nullable(),

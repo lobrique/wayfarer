@@ -3,8 +3,15 @@ import type { RngFrequency, RollResult } from "@/contracts";
 import type { ActionCheck } from "@/contracts/server";
 import { outcomeTier, rollD20, type RollDie } from "./dice";
 import { rollModifiers, type RollRequest, type RollState } from "./modifiers";
+import type { FortuneLedger } from "./trait-modifiers";
 
-export { modifierSources, type ModifierSources, type RollState } from "./modifiers";
+export {
+  modifierSources,
+  type ModifierSources,
+  type RollState,
+  type TraitModifierSource,
+} from "./modifiers";
+export { TRAIT_MODIFIER_CAP } from "./trait-modifiers";
 
 /** The roll to make, or null when the world's setting says the action simply happens. */
 export function gateRoll(check: ActionCheck, frequency: RngFrequency): RollRequest | null {
@@ -25,13 +32,14 @@ export function gateRoll(check: ActionCheck, frequency: RngFrequency): RollReque
  */
 export function rollForAction(
   check: ActionCheck,
-  world: { rngFrequency: RngFrequency; state: RollState },
+  world: { rngFrequency: RngFrequency; state: RollState; fortune?: FortuneLedger },
   rollDie: RollDie = rollD20,
 ): RollResult | null {
   const roll = gateRoll(check, world.rngFrequency);
   if (!roll) return null;
   const d20 = rollDie();
-  const modifiers = rollModifiers(roll, world.state);
+  const fortune = world.fortune ?? { points: 0, spent: 0 };
+  const modifiers = rollModifiers(roll, world.state, fortune);
   const total = modifiers.reduce((sum, modifier) => sum + modifier.value, d20);
   return {
     attempt: roll.attempt,

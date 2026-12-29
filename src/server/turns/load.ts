@@ -35,7 +35,6 @@ export interface TurnContext {
   settings: WorldSettings;
   bible: WorldBible;
   character: CharacterRow;
-  /** Trait names for rolls and Game Master context until C3 reads full trait rows. */
   traitNames: string[];
   traitRows: CharacterTraitRow[];
   npcs: NpcRow[];

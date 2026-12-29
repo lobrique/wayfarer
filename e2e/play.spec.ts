@@ -27,7 +27,7 @@ test.describe("reading the seeded world", () => {
   });
 
   test("shows a roll pill on an earlier turn", async ({ page }) => {
-    await expect(page.getByText(/d20: 14 \+2 \(Silver-Tongued\)/)).toBeVisible();
+    await expect(page.getByText(/d20 \(14\) \+ Silver-Tongued \(\+2\)/)).toBeVisible();
   });
 });
 

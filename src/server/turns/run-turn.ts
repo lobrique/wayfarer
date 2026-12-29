@@ -7,7 +7,10 @@ import { worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { getModelProvider, type ModelProvider, type ModelStreamEvent } from "@/server/model";
+import { flawFortunePool, fortuneBalanceForTurn } from "@/server/characters/fortune";
+import { traitsForRolls } from "@/server/characters/traits";
 import { rollForAction, type RollState } from "@/server/rules";
+import type { FortuneLedger } from "@/server/rules/trait-modifiers";
 import type { RollDie } from "@/server/rules/dice";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
 import { actionCheckPrompt, narrationPrompt, sceneOutcomePrompt, summaryPrompt } from "./prompts";
@@ -81,15 +84,23 @@ export async function runTurn(
     signal,
   });
 
+  const flawPool = flawFortunePool(ctx.traitRows);
+  const fortunePoints = fortuneBalanceForTurn(
+    ctx.character.fortunePoints,
+    flawPool,
+    ctx.latestScene.createdAt,
+    new Date(),
+  );
+  const fortuneLedger: FortuneLedger = { points: fortunePoints, spent: 0 };
   const rollState: RollState = {
-    character: { traits: ctx.traitNames },
+    character: { traits: traitsForRolls(ctx.traitRows) },
     inventory: ctx.inventory,
     npcs: ctx.npcs,
     factions: ctx.factions,
   };
   const roll = rollForAction(
     check,
-    { rngFrequency: ctx.settings.rngFrequency, state: rollState },
+    { rngFrequency: ctx.settings.rngFrequency, state: rollState, fortune: fortuneLedger },
     deps.rollDie,
   );
   if (roll) sink({ type: "roll", roll });
@@ -156,6 +167,7 @@ export async function runTurn(
       rollingSummaryAtStart,
       rollingSummaryNext,
       summaryChanged,
+      fortunePointsAfter: fortuneLedger.points,
     },
     deps.db,
   );

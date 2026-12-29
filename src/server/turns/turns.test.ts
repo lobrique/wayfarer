@@ -70,6 +70,7 @@ describe("placeholder story endings", () => {
         rollingSummaryAtStart: savedStory,
         rollingSummaryNext: null,
         summaryChanged: false,
+        fortunePointsAfter: ctx.character.fortunePoints,
       },
       connection.db,
     );
@@ -120,6 +121,7 @@ describe("turn save and story edits", () => {
         rollingSummaryAtStart: savedStory,
         rollingSummaryNext: "Model compressed summary.",
         summaryChanged: true,
+        fortunePointsAfter: ctx.character.fortunePoints,
       },
       connection.db,
     );
@@ -161,6 +163,7 @@ describe("turn save and story edits", () => {
         rollingSummaryAtStart: savedStory,
         rollingSummaryNext: "New model summary.",
         summaryChanged: true,
+        fortunePointsAfter: ctx.character.fortunePoints,
       },
       connection.db,
     );
@@ -203,6 +206,7 @@ describe("undo and story edits", () => {
         rollingSummaryAtStart: savedStory,
         rollingSummaryNext: modelSummary,
         summaryChanged: true,
+        fortunePointsAfter: ctx.character.fortunePoints,
       },
       connection.db,
     );
@@ -259,6 +263,7 @@ describe("undo and story edits", () => {
         rollingSummaryAtStart: savedStory,
         rollingSummaryNext: null,
         summaryChanged: false,
+        fortunePointsAfter: ctx.character.fortunePoints,
       },
       connection.db,
     );

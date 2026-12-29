@@ -34,6 +34,7 @@ export interface SaveTurnInput {
   rollingSummaryAtStart: string;
   rollingSummaryNext: string | null;
   summaryChanged: boolean;
+  fortunePointsAfter: number;
 }
 
 /** Saves one completed turn in a single transaction. */
@@ -86,6 +87,11 @@ export async function saveTurn(input: SaveTurnInput, db: Db) {
         .update(worlds)
         .set({ turnCount: input.turnNumber })
         .where(eq(worlds.id, input.worldId));
+
+      await tx
+        .update(characters)
+        .set({ fortunePoints: input.fortunePointsAfter })
+        .where(eq(characters.id, input.characterId));
 
       const [sceneRow] = await tx
         .insert(scenes)

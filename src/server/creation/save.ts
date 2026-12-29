@@ -6,6 +6,7 @@ import type { Db } from "@/db/client";
 import { characters, factionsReputation, inventoryItems, npcs, scenes, worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
 import { encodePronouns } from "@/server/characters/pronouns";
+import { flawFortunePool } from "@/server/characters/fortune";
 import { insertCharacterTraits } from "@/server/characters/traits";
 import type { NewWorld } from "./generate";
 
@@ -63,6 +64,7 @@ export async function saveWorld(
             pronouns: encodePronouns(input.pronouns),
             goal: input.goal,
             fear: input.fear,
+            fortunePoints: flawFortunePool(input.traits.map((trait) => ({ type: trait.type }))),
             currentStatus: world.playerStatus,
           }),
         )

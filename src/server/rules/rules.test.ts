@@ -10,7 +10,8 @@ const roll = (overrides: Partial<RollRequest> = {}): RollRequest => ({
   attempt: "Slip past the watchman",
   dc: 13,
   isKeyMoment: true,
-  trait: null,
+  rollTag: "stealth",
+  traits: [],
   item: null,
   npc: null,
   faction: null,
@@ -24,7 +25,12 @@ const check = (request: RollRequest | null): ActionCheck => ({
 });
 
 const state: RollState = {
-  character: { traits: ["Observant", "Silver-Tongued"] },
+  character: {
+    traits: [
+      { name: "Observant", type: "strength", rollTags: ["perception"], modifier: 2 },
+      { name: "Silver-Tongued", type: "strength", rollTags: ["persuasion"], modifier: 2 },
+    ],
+  },
   inventory: [
     { name: "Brass Key", isKeyItem: true },
     { name: "Hooded Lamp", isKeyItem: false },
@@ -87,9 +93,10 @@ describe("gateRoll", () => {
 });
 
 describe("rollModifiers", () => {
-  it("applies traits, key items and reputation from saved state, under their saved names", () => {
+  it("applies cited traits for the roll tag, key items and reputation", () => {
     const cited = roll({
-      trait: " silver-tongued ",
+      rollTag: "persuasion",
+      traits: [" silver-tongued "],
       item: "BRASS KEY",
       npc: "mara pell",
       faction: "river toll office",
@@ -103,14 +110,17 @@ describe("rollModifiers", () => {
   });
 
   it("applies a penalty for a hostile NPC and a bonus for a friendly faction", () => {
-    expect(rollModifiers(roll({ npc: "Aldous Venn", faction: "Docks" }), state)).toEqual([
+    expect(
+      rollModifiers(roll({ npc: "Aldous Venn", faction: "Docks", rollTag: "force" }), state),
+    ).toEqual([
       { source: "npc", label: "Aldous Venn", value: -1 },
       { source: "faction", label: "Docks", value: 1 },
     ]);
   });
 
   it.each([
-    ["a trait the player lacks", { trait: "Invincible" }],
+    ["a trait the player lacks", { traits: ["Invincible"], rollTag: "force" as const }],
+    ["a trait on the wrong tag", { traits: ["Observant"], rollTag: "persuasion" as const }],
     ["an item the player does not carry", { item: "Vorpal Sword" }],
     ["an item that is not a key item", { item: "Hooded Lamp" }],
     ["an unknown NPC", { npc: "The King" }],
@@ -118,14 +128,16 @@ describe("rollModifiers", () => {
     ["a neutral NPC", { npc: "Dunstan Orr" }],
     ["an unknown faction", { faction: "The Moon" }],
     ["a neutral faction", { faction: "Harvest Court" }],
-    ["a name filed under the wrong source", { trait: "Brass Key", item: "Observant" }],
   ])("ignores %s", (_, cited) => {
     expect(rollModifiers(roll(cited), state)).toEqual([]);
   });
 
-  it("offers the classifier only names that can count", () => {
+  it("offers the classifier trait names and roll tags", () => {
     expect(modifierSources(state)).toEqual({
-      traits: ["Observant", "Silver-Tongued"],
+      traits: [
+        { name: "Observant", rollTags: ["perception"] },
+        { name: "Silver-Tongued", rollTags: ["persuasion"] },
+      ],
       items: ["Brass Key"],
       npcs: ["Mara Pell", "Aldous Venn", "Dunstan Orr"],
       factions: ["Docks", "River Toll Office", "Harvest Court"],
@@ -134,10 +146,14 @@ describe("rollModifiers", () => {
 });
 
 describe("rollForAction", () => {
-  const world = { rngFrequency: "frequent", state } as const;
+  const world = { rngFrequency: "frequent" as const, state };
 
   it("builds a result the contract accepts", () => {
-    const result = rollForAction(check(roll({ trait: "Observant", dc: 16 })), world, () => 14);
+    const result = rollForAction(
+      check(roll({ traits: ["Observant"], rollTag: "perception", dc: 16 })),
+      world,
+      () => 14,
+    );
     expect(rollResultSchema.parse(result)).toEqual({
       attempt: "Slip past the watchman",
       d20: 14,
@@ -150,7 +166,8 @@ describe("rollForAction", () => {
 
   it("keeps a natural 1 a critical failure when modifiers would clear the DC", () => {
     const cited = roll({
-      trait: "Observant",
+      traits: ["Observant"],
+      rollTag: "perception",
       item: "Brass Key",
       npc: "Mara Pell",
       faction: "Docks",
@@ -171,9 +188,14 @@ describe("rollForAction", () => {
 
   it("accepts database rows as state", () => {
     const { characterTraits, inventory, npcs, factions } = pellsLanding;
-    const traits = characterTraits.map((trait) => trait.name);
+    const traits = characterTraits.map((trait) => ({
+      name: trait.name,
+      type: trait.type,
+      rollTags: trait.rollTags,
+      modifier: trait.modifier,
+    }));
     const result = rollForAction(
-      check(roll({ item: "Brass Key", npc: "Mara Pell" })),
+      check(roll({ item: "Brass Key", npc: "Mara Pell", rollTag: "stealth" })),
       { rngFrequency: "key_moments", state: { character: { traits }, inventory, npcs, factions } },
       () => 10,
     );
