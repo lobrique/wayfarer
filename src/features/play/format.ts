@@ -41,9 +41,7 @@ export function filterStateChangesForDisplay(changes: StateChange[]): StateChang
 function shouldDisplayStateChange(change: StateChange): boolean {
   switch (change.kind) {
     case "npc_met":
-      return (
-        !isPlaceholderStateText(change.name) && !isPlaceholderStateText(change.role)
-      );
+      return !isPlaceholderStateText(change.name) && !isPlaceholderStateText(change.role);
     case "relationship":
       return (
         !isPlaceholderStateText(change.name) &&
@@ -53,9 +51,7 @@ function shouldDisplayStateChange(change: StateChange): boolean {
     case "item_lost":
       return !isPlaceholderStateText(change.name);
     case "faction_met":
-      return (
-        !isPlaceholderStateText(change.name) && !isPlaceholderStateText(change.label)
-      );
+      return !isPlaceholderStateText(change.name) && !isPlaceholderStateText(change.label);
     case "reputation":
       return (
         !isPlaceholderStateText(change.name) &&

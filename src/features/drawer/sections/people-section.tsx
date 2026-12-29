@@ -3,13 +3,7 @@ import { namesMatch, useScrollToHighlight } from "../highlight-row";
 import { ScoreMeter } from "../score-meter";
 import { EmptyNote, SectionHeading, Tag } from "./section-parts";
 
-export function PeopleSection({
-  npcs,
-  highlightName,
-}: {
-  npcs: Npc[];
-  highlightName?: string;
-}) {
+export function PeopleSection({ npcs, highlightName }: { npcs: Npc[]; highlightName?: string }) {
   const listRef = useScrollToHighlight(highlightName, npcs.length);
   return (
     <>

@@ -9,9 +9,7 @@ export const DRAWER_SECTIONS = [
 export type DrawerSection = (typeof DRAWER_SECTIONS)[number];
 
 /** Event detail: a section id (legacy) or section plus an optional row name to highlight. */
-export type OpenWorldDrawerDetail =
-  | DrawerSection
-  | { section?: DrawerSection; highlight?: string };
+export type OpenWorldDrawerDetail = DrawerSection | { section?: DrawerSection; highlight?: string };
 
 export type OpenWorldDrawerRequest = {
   section?: DrawerSection;
@@ -43,9 +41,7 @@ export function openWorldDrawer(section?: DrawerSection, highlight?: string): vo
   window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail }));
 }
 
-export function onOpenWorldDrawer(
-  open: (request: OpenWorldDrawerRequest) => void,
-): () => void {
+export function onOpenWorldDrawer(open: (request: OpenWorldDrawerRequest) => void): () => void {
   const listener = (event: Event) =>
     open(parseOpenWorldDrawerDetail((event as CustomEvent<OpenWorldDrawerDetail>).detail));
   window.addEventListener(OPEN_EVENT, listener);
