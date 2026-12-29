@@ -60,6 +60,16 @@ export const TONE_PRESETS = [
   "Cozy & Relaxed",
 ] as const;
 
+export type TonePreset = (typeof TONE_PRESETS)[number];
+
+/** Static copy for the Rules tone picker (no model call). */
+export const TONE_PRESET_DESCRIPTIONS: Record<TonePreset, string> = {
+  "Grounded & Literary": "Specific, restrained prose; feeling through detail, not melodrama.",
+  "Gritty & Noir": "Morally gray stakes, sharp edges, and consequences that stick.",
+  "Pulpy & Cinematic": "Bold beats, vivid action, and scenes that feel larger than life.",
+  "Cozy & Relaxed": "Gentle pacing, low pressure, and room to breathe between turns.",
+};
+
 export function isPresetTone(tone: string): boolean {
   return (TONE_PRESETS as readonly string[]).includes(tone);
 }

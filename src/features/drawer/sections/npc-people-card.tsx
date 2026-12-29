@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Faction, Npc } from "@/contracts";
+import { npcAffinityBandClass } from "../npc-affinity-band";
 import { npcColorClass } from "@/features/play/npc-color-class";
 import { namesMatch } from "../highlight-row";
 import { meterAxisLabel } from "../npc-meter-label";
@@ -18,11 +19,12 @@ export function NpcPeopleCard({
 }) {
   const faction = resolveNpcFactionStanding(npc, factions);
   const tint = npcColorClass(npc);
+  const affinityBand = npcAffinityBandClass(npc.relationshipScore);
 
   return (
     <li
       data-highlight={highlighted ? "true" : undefined}
-      className="rounded-xl border border-line bg-canvas p-4 data-[highlight=true]:ring-2 data-[highlight=true]:ring-accent motion-reduce:transition-none"
+      className={`rounded-xl border border-line bg-canvas p-4 data-[highlight=true]:ring-2 data-[highlight=true]:ring-accent motion-reduce:transition-none${affinityBand ? ` ${affinityBand}` : ""}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
