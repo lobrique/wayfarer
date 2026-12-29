@@ -1,4 +1,11 @@
 @import "tailwindcss";
+
+/* Wayfarer is mobile-portrait first; play layout uses this for the 60/40 story/footer split. */
+@custom-variant portrait-play {
+  @media (max-width: 480px) and (orientation: portrait) {
+    @slot;
+  }
+}
 @import "@fontsource-variable/source-sans-3";
 @import "@fontsource-variable/source-serif-4";
 @import "@fontsource-variable/source-serif-4/wght-italic.css";

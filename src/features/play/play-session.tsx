@@ -5,9 +5,15 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import type { ApiErrorBody, Choice, PlayData, RollResult, Scene, TurnAction } from "@/contracts";
 import { randomRequestId } from "@/random-request-id";
 import type { ModelUsageStop } from "@/contracts";
-import { AppShell } from "@/components/app-shell";
 import { loadEarlierScenes } from "./load-scenes";
+import {
+  OpeningCard,
+  persistOpeningCardDismissed,
+  readOpeningCardDismissed,
+} from "./opening-card";
 import { PlayEndedFooter, PlayFooter } from "./play-footer";
+import { PlayHeader } from "./play-header";
+import { PlayShell } from "./play-shell";
 import { SceneArticle } from "./scene-article";
 import { submitTurn } from "./submit-turn";
 import { pendingSceneStatus, shouldBufferNarration } from "./tap-to-roll";
@@ -58,7 +64,16 @@ export function PlaySession({
   const [error, setError] = useState<ApiErrorBody | null>(null);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
   const [undoAvailable, setUndoAvailable] = useState(data.undoAvailable);
+  const [footerExpanded, setFooterExpanded] = useState(true);
+  const [openingDismissed, setOpeningDismissed] = useState(() =>
+    readOpeningCardDismissed(data.world.id),
+  );
   const tapToRoll = data.settings.tapToRoll;
+
+  const dismissOpeningCard = useCallback(() => {
+    persistOpeningCardDismissed(worldId);
+    setOpeningDismissed(true);
+  }, [worldId]);
 
   useEffect(() => {
     rollRevealedRef.current = rollRevealed;
@@ -230,14 +245,15 @@ export function PlaySession({
     }
   };
 
+  const showOpeningCard = world.turnCount === 0 && !openingDismissed && !ended;
+
   return (
-    <AppShell
+    <PlayShell
+      footerExpanded={footerExpanded}
       header={
         <>
           {backLink}
-          <h1 className="min-w-0 flex-1 truncate font-serif text-lg font-semibold">
-            {world.title}
-          </h1>
+          <PlayHeader world={world} />
           {drawer}
         </>
       }
@@ -252,6 +268,8 @@ export function PlaySession({
         ) : (
           <PlayFooter
             choices={footerChoices}
+            storyMode={world.storyMode}
+            rngFrequency={data.settings.rngFrequency}
             modelUsageStop={modelUsageStop}
             onModelUsageStopChange={onModelUsageStopChange}
             deepScene={deepScene}
@@ -262,11 +280,13 @@ export function PlaySession({
             onFreeform={(text) => void runTurn({ kind: "freeform", text })}
             busy={busy}
             error={error}
+            onFooterExpandedChange={setFooterExpanded}
           />
         )
       }
     >
       <div className="flex flex-col gap-8">
+        {showOpeningCard && <OpeningCard world={world} onDismiss={dismissOpeningCard} />}
         {ended && (
           <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted">
             This story has ended: {world.ending!.reason}
@@ -317,6 +337,6 @@ export function PlaySession({
         )}
         <div ref={scrollEnd} />
       </div>
-    </AppShell>
+    </PlayShell>
   );
 }

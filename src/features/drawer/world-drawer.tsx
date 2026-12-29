@@ -278,7 +278,7 @@ function Tabs({
   onSelect,
 }: {
   id: string;
-  sections: DrawerSection[];
+  sections: readonly DrawerSection[];
   selected: DrawerSection;
   selectedRef: React.RefObject<HTMLButtonElement | null>;
   hasUnsavedStory: boolean;
