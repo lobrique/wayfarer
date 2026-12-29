@@ -12,6 +12,18 @@ const PRESETS: Record<WorldPreset, string> = {
     "Deep-Space Drift: an ageing ship or station a long way from help, where air, fuel and trust run short.",
   modern_slice_of_life:
     "Modern Slice-of-Life: a present-day place with everyday stakes such as work, neighbours, family and rent.",
+  starlight_academy:
+    "Starlight Academy: a hilltop boarding school of traditions, cliques, midnight study halls, and rumors under a wide night sky. Romance is possible but never the only plot.",
+  rose_hall_university:
+    "Rose Hall University: an ivy campus of old roses, polite rivalries, faculty secrets, and feelings expressed in careful gestures.",
+  arcane_collegium:
+    "Arcane Collegium: a magic university where exams, rituals, and rival circles test competence and loyalty. Wonders are costly but everyday.",
+  fake_dating_semester:
+    "Fake Dating Semester: one term at a school or college where two people pretend to be a couple for pragmatic reasons—and feelings complicate the act.",
+  shogun_academy:
+    "Shogun Academy: a disciplined training academy of honor codes, ranked duels, mentors, and restraint that barely hides desire.",
+  academy_of_houses:
+    "Academy of Houses: a school split into rival houses with shared rituals, tournaments, dances, and shifting alliances.",
   custom: "Blank canvas: no template. Take genre and setting from the premise.",
 };
 
