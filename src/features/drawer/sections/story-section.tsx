@@ -47,9 +47,7 @@ export function StorySection({
           {editor.hasSaved && "Saved. The next turn will use it."}
         </p>
         {saved ? (
-          <p className="prose-story mt-3 break-words whitespace-pre-line">
-            {saved}
-          </p>
+          <p className="mt-3 prose-story break-words whitespace-pre-line">{saved}</p>
         ) : (
           <EmptyNote>
             Nothing here yet. A summary builds up as you play, and you can write your own.
@@ -101,10 +99,7 @@ export function StorySection({
           <p className="mt-1 text-sm text-muted">
             Your edits are still below. Copy over anything you want to keep from the newer version:
           </p>
-          <p
-            data-testid="newer-story"
-            className="prose-story mt-2 break-words whitespace-pre-line"
-          >
+          <p data-testid="newer-story" className="mt-2 prose-story break-words whitespace-pre-line">
             {saved || "It is empty."}
           </p>
         </div>
@@ -130,7 +125,7 @@ export function StorySection({
         readOnly={isSaving}
         rows={14}
         onChange={(event) => editor.change(event.target.value)}
-        className="prose-story mt-2 field-sizing-content min-h-64 w-full resize-none rounded-lg border border-muted bg-canvas p-3"
+        className="mt-2 field-sizing-content min-h-64 w-full resize-none rounded-lg border border-muted bg-canvas p-3 prose-story"
       />
     </form>
   );

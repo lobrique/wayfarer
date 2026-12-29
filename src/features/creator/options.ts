@@ -60,7 +60,8 @@ export const PRESETS: readonly PresetOption[] = [
   {
     value: "starlight_academy",
     label: "Starlight Academy",
-    description: "A hilltop boarding school where exams, rumors, and the night sky compete for attention.",
+    description:
+      "A hilltop boarding school where exams, rumors, and the night sky compete for attention.",
     settings: {
       mechanicsMode: "narrative_only",
       tone: "Grounded & Literary",
@@ -112,7 +113,8 @@ export const PRESETS: readonly PresetOption[] = [
   {
     value: "shogun_academy",
     label: "Shogun Academy",
-    description: "A disciplined academy where duty, rivalry, and quiet longing share the courtyard.",
+    description:
+      "A disciplined academy where duty, rivalry, and quiet longing share the courtyard.",
     settings: {
       mechanicsMode: "narrative_only",
       tone: "Grounded & Literary",
@@ -125,7 +127,8 @@ export const PRESETS: readonly PresetOption[] = [
   {
     value: "academy_of_houses",
     label: "Academy of Houses",
-    description: "Rival dormitories, shared traditions, and dances where allegiances get complicated.",
+    description:
+      "Rival dormitories, shared traditions, and dances where allegiances get complicated.",
     settings: {
       mechanicsMode: "narrative_only",
       tone: "Pulpy & Cinematic",

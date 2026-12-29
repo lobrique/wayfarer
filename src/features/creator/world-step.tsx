@@ -96,10 +96,7 @@ function PresetCard({
         onChange={() => onSelect(value)}
         className="sr-only"
       />
-      <PresetScene
-        preset={value}
-        className="h-24 w-full shrink-0 sm:h-auto sm:w-24 @max-sm:max-h-28"
-      />
+      <PresetScene preset={value} className="h-24 w-full shrink-0 sm:h-auto sm:w-24" />
       <span className="flex min-h-0 flex-col justify-center px-3 py-3 sm:min-h-20 sm:py-2">
         <span className="font-serif text-lg leading-tight font-medium">{label}</span>
         <span className="mt-0.5 text-sm leading-snug text-muted">{description}</span>
