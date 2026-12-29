@@ -26,7 +26,7 @@ export function WorldStep({ draft, onChange, errors }: StepProps) {
     <>
       <fieldset>
         <legend className="mb-2 font-medium">World preset</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {PRESETS.map((preset) => (
             <PresetCard
               key={preset.value}
@@ -87,7 +87,7 @@ function PresetCard({
   onSelect: (value: WorldPreset) => void;
 }) {
   return (
-    <label className={`${CHOICE} flex items-stretch overflow-hidden`}>
+    <label className={`${CHOICE} flex flex-col overflow-hidden sm:flex-row sm:items-stretch`}>
       <input
         type="radio"
         name="preset"
@@ -96,8 +96,11 @@ function PresetCard({
         onChange={() => onSelect(value)}
         className="sr-only"
       />
-      <PresetScene preset={value} className="w-24 shrink-0" />
-      <span className="flex min-h-20 flex-col justify-center px-3 py-2">
+      <PresetScene
+        preset={value}
+        className="h-24 w-full shrink-0 sm:h-auto sm:w-24 @max-sm:max-h-28"
+      />
+      <span className="flex min-h-0 flex-col justify-center px-3 py-3 sm:min-h-20 sm:py-2">
         <span className="font-serif text-lg leading-tight font-medium">{label}</span>
         <span className="mt-0.5 text-sm leading-snug text-muted">{description}</span>
       </span>

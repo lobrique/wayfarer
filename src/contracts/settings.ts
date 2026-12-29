@@ -5,6 +5,12 @@ export const worldPresetSchema = z.enum([
   "cyberpunk_noir",
   "deep_space_drift",
   "modern_slice_of_life",
+  "starlight_academy",
+  "rose_hall_university",
+  "arcane_collegium",
+  "fake_dating_semester",
+  "shogun_academy",
+  "academy_of_houses",
   "custom",
 ]);
 export type WorldPreset = z.infer<typeof worldPresetSchema>;

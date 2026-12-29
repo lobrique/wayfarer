@@ -15,6 +15,13 @@
       "when": 1798450433601,
       "tag": "0001_partner_library",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798527479505,
+      "tag": "0002_romance_presets",
+      "breakpoints": true
     }
   ]
 }
