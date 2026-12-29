@@ -72,6 +72,7 @@ describe("placeholder story endings", () => {
         rollingSummaryNext: null,
         summaryChanged: false,
         fortunePointsAfter: ctx.character.fortunePoints,
+        lastTeaser: "You continue.",
       },
       connection.db,
     );
@@ -123,6 +124,7 @@ describe("turn save and story edits", () => {
         rollingSummaryNext: "Model compressed summary.",
         summaryChanged: true,
         fortunePointsAfter: ctx.character.fortunePoints,
+        lastTeaser: "You wait.",
       },
       connection.db,
     );
@@ -165,6 +167,7 @@ describe("turn save and story edits", () => {
         rollingSummaryNext: "New model summary.",
         summaryChanged: true,
         fortunePointsAfter: ctx.character.fortunePoints,
+        lastTeaser: "You look.",
       },
       connection.db,
     );
@@ -208,6 +211,7 @@ describe("undo and story edits", () => {
         rollingSummaryNext: modelSummary,
         summaryChanged: true,
         fortunePointsAfter: ctx.character.fortunePoints,
+        lastTeaser: "You climb.",
       },
       connection.db,
     );
@@ -265,6 +269,7 @@ describe("undo and story edits", () => {
         rollingSummaryNext: null,
         summaryChanged: false,
         fortunePointsAfter: ctx.character.fortunePoints,
+        lastTeaser: "You wait.",
       },
       connection.db,
     );
@@ -297,6 +302,8 @@ describe("runTurn", () => {
     expect(types).toContain("turn_started");
     expect(types).toContain("turn_completed");
     expect((await savedWorld())?.turnCount).toBe(6);
+    const world = await savedWorld();
+    expect(world?.lastTeaser.length).toBeGreaterThan(0);
   });
 
   it("emits roll before narration when tap to roll is enabled", async () => {

@@ -22,6 +22,7 @@ import { ownedActiveWorld } from "@/server/world-data/scope";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
 import { actionCheckPrompt, narrationPrompt, sceneOutcomePrompt, summaryPrompt } from "./prompts";
 import { describeUserAction, findSceneByRequestId, loadTurnContext } from "./load";
+import { resolveLastTeaser } from "./last-teaser";
 import { buildStateBefore, saveTurn } from "./save-turn";
 
 export type TurnEventSink = (event: Exclude<TurnEvent, { type: "turn_failed" }>) => void;
@@ -175,6 +176,15 @@ export async function runTurn(
     summaryChanged = rollingSummaryNext !== rollingSummaryAtStart;
   }
 
+  const lastTeaser = await resolveLastTeaser(
+    streamed.text,
+    streamed.modelId,
+    provider,
+    userId,
+    deps.db,
+    signal,
+  );
+
   const saved = await saveTurn(
     {
       worldId,
@@ -192,6 +202,7 @@ export async function runTurn(
       rollingSummaryNext,
       summaryChanged,
       fortunePointsAfter: fortuneLedger.points,
+      lastTeaser,
     },
     deps.db,
   );

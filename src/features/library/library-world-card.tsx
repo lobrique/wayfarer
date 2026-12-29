@@ -1,28 +1,33 @@
 "use client";
 
-import { BookOpen, MapPin, Play, Trash2 } from "lucide-react";
+import { ChevronRight, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import type { WorldSummary } from "@/contracts";
+import { useMemo, useRef, useState } from "react";
+import type { LibraryWorldSummary } from "@/contracts";
+import { formatRelativeTime } from "@/lib/format-relative-time";
 import { WorldBanner } from "./world-banner";
 import { PlayerErrorAlert } from "@/features/player-error-alert";
 import { DeleteWorldDialog } from "./delete-world-dialog";
 import { DeleteWorldError, requestDeleteWorld } from "./delete-world";
 
-function turnsLabel(turnCount: number): string {
-  if (turnCount === 0) return "Just begun";
-  return turnCount === 1 ? "1 turn" : `${turnCount} turns`;
+function teaserLine(world: LibraryWorldSummary): string {
+  if (world.lastTeaser.trim()) return world.lastTeaser;
+  if (world.turnCount === 0) return "Your story begins at the first scene.";
+  return "Pick up where you left off.";
 }
 
-export function LibraryWorldCard({ world }: { world: WorldSummary }) {
+export function LibraryWorldCard({ world }: { world: LibraryWorldSummary }) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<DeleteWorldError | null>(null);
 
   const action = world.ending ? "Read" : "Resume";
-  const ActionIcon = world.ending ? BookOpen : Play;
+  const playedLabel = useMemo(
+    () => formatRelativeTime(new Date(world.lastPlayedAt)),
+    [world.lastPlayedAt],
+  );
 
   const confirmDelete = () => {
     setError(null);
@@ -47,8 +52,42 @@ export function LibraryWorldCard({ world }: { world: WorldSummary }) {
   };
 
   return (
-    <li className="relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface hover:border-accent">
-      <WorldBanner preset={world.preset} bannerSeed={world.bannerSeed} className="h-20 w-full" />
+    <li className="relative">
+      <Link
+        href={`/worlds/${world.id}`}
+        aria-label={`${action} ${world.title}`}
+        className="group flex min-h-44 flex-col overflow-hidden rounded-xl border border-line bg-surface hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <WorldBanner preset={world.preset} bannerSeed={world.bannerSeed} className="h-20 w-full" />
+        <div className="flex flex-1 flex-col p-4">
+          <div className="flex flex-wrap gap-2 text-xs font-medium">
+            <span className="rounded-full border border-line px-2.5 py-1 text-muted">
+              {world.genre}
+            </span>
+            {world.ending ? (
+              <span className="rounded-full border border-danger px-2.5 py-1 text-danger">
+                Ended
+              </span>
+            ) : null}
+          </div>
+          <h2 className="mt-3 pe-10 font-serif text-xl leading-snug font-medium wrap-anywhere">
+            {world.title}
+          </h2>
+          {world.characterName ? (
+            <p className="mt-1 text-sm text-muted">as {world.characterName}</p>
+          ) : null}
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
+            {teaserLine(world)}
+          </p>
+          <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-sm text-muted">
+            <span>{playedLabel}</span>
+            <span className="text-foreground inline-flex items-center gap-1 font-medium group-hover:text-accent">
+              {action}
+              <ChevronRight aria-hidden className="size-4" />
+            </span>
+          </div>
+        </div>
+      </Link>
       <button
         type="button"
         disabled={busy}
@@ -58,43 +97,13 @@ export function LibraryWorldCard({ world }: { world: WorldSummary }) {
       >
         <Trash2 aria-hidden className="size-4" />
       </button>
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex flex-wrap gap-2 text-xs font-medium">
-          <span className="rounded-full border border-line px-2.5 py-1 text-muted">
-            {world.genre}
-          </span>
-          {world.ending && (
-            <span className="rounded-full border border-danger px-2.5 py-1 text-danger">Ended</span>
-          )}
+      {error ? (
+        <div className="absolute inset-x-4 bottom-4 z-20">
+          <PlayerErrorAlert
+            error={{ code: error.code ?? "internal", message: error.message, retryable: true }}
+          />
         </div>
-        <h2 className="mt-3 pe-10 font-serif text-xl leading-snug font-medium wrap-anywhere">
-          {world.title}
-        </h2>
-        <p className="mt-1.5 flex gap-1.5 text-sm text-muted">
-          <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span className="min-w-0 wrap-anywhere">
-            {world.currentLocation} · {world.currentTimeLabel}
-          </span>
-        </p>
-        {error ? (
-          <div className="mt-3">
-            <PlayerErrorAlert
-              error={{ code: error.code ?? "internal", message: error.message, retryable: true }}
-            />
-          </div>
-        ) : null}
-        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-          <span className="text-sm text-muted">{turnsLabel(world.turnCount)}</span>
-          <Link
-            href={`/worlds/${world.id}`}
-            aria-label={`${action} ${world.title}`}
-            className="relative z-10 btn-primary after:absolute after:inset-0"
-          >
-            <ActionIcon aria-hidden className="size-4" />
-            {action}
-          </Link>
-        </div>
-      </div>
+      ) : null}
       <DeleteWorldDialog
         ref={dialogRef}
         title={world.title}

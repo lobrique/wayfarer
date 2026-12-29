@@ -26,6 +26,8 @@ describe("client-facing world data", () => {
     const play = await loadPlayData(worldId, "primary", db);
     const drawer = await loadDrawerData(worldId, "primary", db);
     expect(libraryDataSchema.parse(library)).toEqual(library);
+    expect(library.worlds[0]?.characterName).toBe("Ines Corrow");
+    expect(library.worlds[0]?.lastPlayedAt).toBeTruthy();
     expect(playDataSchema.parse(play)).toEqual(play);
     expect(drawerDataSchema.parse(drawer)).toEqual(drawer);
   });

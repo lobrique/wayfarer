@@ -44,6 +44,8 @@ export function toWorldSummary(row: WorldRowForClient): WorldSummary {
         ? { endedAt: row.endedAt.toISOString(), reason: row.endedReason }
         : null,
     bannerSeed: row.bannerSeed,
+    lastTeaser: row.lastTeaser,
+    lastPlayedAt: row.lastPlayedAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
 }

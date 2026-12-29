@@ -6,6 +6,7 @@ import {
   type GeneratedWorld,
   type SceneOutcome,
 } from "@/contracts/server";
+import { teaserFromFirstSentence } from "@/lib/teaser-from-narrative";
 import {
   ModelError,
   type ModelObjectRequest,
@@ -132,6 +133,8 @@ const defaultResponders: Record<ModelTask, FakeResponder> = {
 
   summary: () =>
     "You reached Harrow's Rest on foot and drew attention in the common room before the first night was out.",
+
+  library_teaser: (request) => teaserFromFirstSentence(lastUserMessage(request)),
 
   custom_trait: (request) => {
     const type = /Trait type: (strength|flaw)/.exec(lastUserMessage(request))?.[1] ?? "strength";
