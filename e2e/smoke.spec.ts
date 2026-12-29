@@ -120,6 +120,7 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await closeDrawer();
 
   // Undo takes back the turn, but not what the player wrote or set.
+  await page.getByRole("button", { name: "Turn options" }).click();
   await page.getByRole("button", { name: "Undo last turn" }).click();
   await expect(scenes).toHaveCount(2);
   await page.reload();
