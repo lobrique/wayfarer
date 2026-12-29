@@ -1,6 +1,7 @@
 import "server-only";
 import type { z } from "zod";
 import type { Choice, CreateWorldRequest, CreateWorldStage } from "@/contracts";
+import { modelUsageTierFromStop } from "@/contracts/settings";
 import {
   generatedWorldSchema,
   hiddenPlotSchema,
@@ -43,7 +44,7 @@ export async function generateWorld(
   signal?: AbortSignal,
 ): Promise<NewWorld> {
   const { settings } = request;
-  const routing = { usageTier: settings.modelUsageTier };
+  const routing = { usageTier: modelUsageTierFromStop(settings.modelUsageStop) };
 
   onProgress("world", null);
   const world = tidy(
@@ -94,7 +95,7 @@ async function askForWorld(
     request.settings.structure === "open_sandbox" ? populatedWorldSchema : plottedWorldSchema;
   const { object } = await provider.generateObject({
     task: "world_bible",
-    routing: { usageTier: request.settings.modelUsageTier },
+    routing: { usageTier: modelUsageTierFromStop(request.settings.modelUsageStop) },
     system: prompt.system,
     messages: [{ role: "user", content: prompt.user }],
     schema,

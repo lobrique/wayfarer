@@ -110,6 +110,7 @@ describe("creating a world", () => {
       genre: "Frontier fantasy",
       preset: input.preset,
       ...input.settings,
+      toneCustom: "Wry",
       turnCount: 0,
       endedAt: null,
       character: {
@@ -140,7 +141,7 @@ describe("creating a world", () => {
 
   it("follows the Game Master rules and this world's settings in the opening", async () => {
     const provider = createFakeModelProvider();
-    await create(request({}, { pacing: "novel", consequences: "hardcore" }), provider).result;
+    await create(request({}, { turnLength: "novel", consequences: "hardcore" }), provider).result;
     const narration = provider.calls.find((call) => call.task === "narration")!;
     expect(narration.system).toContain("second-person present tense");
     expect(narration.system).toContain("Never control the player's choices");

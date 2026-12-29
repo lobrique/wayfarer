@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ApiErrorBody, Choice, PlayData, RollResult, TurnAction } from "@/contracts";
 import { randomRequestId } from "@/random-request-id";
-import type { ModelUsageTier } from "@/contracts";
+import type { ModelUsageStop } from "@/contracts";
 import { AppShell } from "@/components/app-shell";
 import { loadEarlierScenes } from "./load-scenes";
 import { PlayEndedFooter, PlayFooter } from "./play-footer";
@@ -29,16 +29,16 @@ export function PlaySession({
   data,
   backLink,
   drawer,
-  modelUsageTier,
-  onModelUsageTierChange,
+  modelUsageStop,
+  onModelUsageStopChange,
   deepScene,
   onDeepSceneChange,
 }: {
   data: PlayData;
   backLink: ReactNode;
   drawer: ReactNode;
-  modelUsageTier: ModelUsageTier;
-  onModelUsageTierChange: (tier: ModelUsageTier) => void;
+  modelUsageStop: ModelUsageStop;
+  onModelUsageStopChange: (stop: ModelUsageStop) => void;
   deepScene: boolean;
   onDeepSceneChange: (on: boolean) => void;
 }) {
@@ -96,8 +96,8 @@ export function PlaySession({
             requestId,
             turnNumber,
             action,
-            modelUsageTier:
-              modelUsageTier === data.settings.modelUsageTier ? undefined : modelUsageTier,
+            modelUsageStop:
+              modelUsageStop === data.settings.modelUsageStop ? undefined : modelUsageStop,
             deepScene,
           },
           (event) => {
@@ -138,8 +138,8 @@ export function PlaySession({
       latestScene,
       world.turnCount,
       worldId,
-      modelUsageTier,
-      data.settings.modelUsageTier,
+      modelUsageStop,
+      data.settings.modelUsageStop,
       deepScene,
       router,
       showError,
@@ -202,8 +202,8 @@ export function PlaySession({
         ) : (
           <PlayFooter
             choices={footerChoices}
-            modelUsageTier={modelUsageTier}
-            onModelUsageTierChange={onModelUsageTierChange}
+            modelUsageStop={modelUsageStop}
+            onModelUsageStopChange={onModelUsageStopChange}
             deepScene={deepScene}
             onDeepSceneChange={onDeepSceneChange}
             canUndo={world.turnCount > 0}

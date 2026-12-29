@@ -49,11 +49,14 @@ export function toWorldSummary(row: WorldRowForClient): WorldSummary {
 export function toWorldSettings(row: WorldRowForClient): WorldSettings {
   return {
     tone: row.tone,
+    toneCustom: row.toneCustom ?? null,
     structure: row.structure,
     consequences: row.consequences,
-    pacing: row.pacing,
+    turnLength: row.turnLength,
+    turnLengthAdaptive: row.turnLengthAdaptive,
     rngFrequency: row.rngFrequency,
-    modelUsageTier: row.modelUsageTier,
+    tapToRoll: row.tapToRoll,
+    modelUsageStop: row.modelUsageStop,
     mechanicsMode: row.mechanicsMode,
     heatLevel: row.heatLevel,
     romancePacing: row.romancePacing,

@@ -7,7 +7,7 @@ import {
   HEAT_LEVEL,
   LOVE_INTEREST_MODE,
   MODEL_USAGE,
-  PACING,
+  TURN_LENGTH,
   RNG_FREQUENCY,
   ROMANCE_PACING,
   SETTING_NAMES,
@@ -42,11 +42,11 @@ export function SettingsSection({ editor }: { editor: SettingsEditor }) {
       <div className="mt-5 space-y-7">
         <div>
           <ModelUsageSlider
-            value={settings.modelUsageTier}
-            onChange={(tier) => save("modelUsageTier", tier)}
+            value={settings.modelUsageStop}
+            onChange={(stop) => save("modelUsageStop", stop)}
           />
-          <p className="text-sm text-muted">{MODEL_USAGE[settings.modelUsageTier].description}</p>
-          {failure("modelUsageTier")}
+          <p className="text-sm text-muted">{MODEL_USAGE[settings.modelUsageStop].description}</p>
+          {failure("modelUsageStop")}
         </div>
         <OptionGroup
           name="rngFrequency"
@@ -73,11 +73,11 @@ export function SettingsSection({ editor }: { editor: SettingsEditor }) {
           failure={failure("consequences")}
         />
         <OptionGroup
-          name="pacing"
-          options={PACING}
+          name="turnLength"
+          options={TURN_LENGTH}
           settings={settings}
           onChange={save}
-          failure={failure("pacing")}
+          failure={failure("turnLength")}
         />
         <p className="text-sm text-muted">
           Romance is for adults 18+. Intimacy stays within the heat level you pick.
@@ -113,7 +113,7 @@ function OptionGroup<
     | "rngFrequency"
     | "structure"
     | "consequences"
-    | "pacing"
+    | "turnLength"
     | "heatLevel"
     | "romancePacing"
     | "loveInterestMode",

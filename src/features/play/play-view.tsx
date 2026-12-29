@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { PlayData } from "@/contracts";
-import type { ModelUsageTier } from "@/contracts";
+import type { ModelUsageStop } from "@/contracts";
 import { PlaySession } from "./play-session";
 
 /**
@@ -18,8 +18,8 @@ export function PlayView({
   backLink: ReactNode;
   drawer: ReactNode;
 }) {
-  const [modelUsageTier, setModelUsageTier] = useState<ModelUsageTier>(
-    data.settings.modelUsageTier,
+  const [modelUsageStop, setModelUsageStop] = useState<ModelUsageStop>(
+    data.settings.modelUsageStop,
   );
   const [deepScene, setDeepScene] = useState(false);
 
@@ -29,8 +29,8 @@ export function PlayView({
       data={data}
       backLink={backLink}
       drawer={drawer}
-      modelUsageTier={modelUsageTier}
-      onModelUsageTierChange={setModelUsageTier}
+      modelUsageStop={modelUsageStop}
+      onModelUsageStopChange={setModelUsageStop}
       deepScene={deepScene}
       onDeepSceneChange={setDeepScene}
     />

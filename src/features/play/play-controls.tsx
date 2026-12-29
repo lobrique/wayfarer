@@ -2,21 +2,21 @@
 
 import { RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useId, useState } from "react";
-import type { ModelUsageTier } from "@/contracts";
+import type { ModelUsageStop } from "@/contracts";
 import { ModelUsageSlider } from "@/features/drawer/model-usage-slider";
 import { MODEL_USAGE } from "@/features/drawer/setting-options";
 
 export function PlayControls({
-  modelUsageTier,
-  onModelUsageTierChange,
+  modelUsageStop,
+  onModelUsageStopChange,
   deepScene,
   onDeepSceneChange,
   canUndo,
   onUndo,
   disabled,
 }: {
-  modelUsageTier: ModelUsageTier;
-  onModelUsageTierChange: (tier: ModelUsageTier) => void;
+  modelUsageStop: ModelUsageStop;
+  onModelUsageStopChange: (stop: ModelUsageStop) => void;
   deepScene: boolean;
   onDeepSceneChange: (on: boolean) => void;
   canUndo: boolean;
@@ -26,7 +26,7 @@ export function PlayControls({
   const panelId = useId();
   const [open, setOpen] = useState(false);
 
-  const summaryParts = [MODEL_USAGE[modelUsageTier].label];
+  const summaryParts = [MODEL_USAGE[modelUsageStop].label];
   if (deepScene) summaryParts.push("Deep Scene");
 
   return (
@@ -51,8 +51,8 @@ export function PlayControls({
           className="mt-2 flex flex-col gap-3 rounded-lg border border-line bg-surface px-3 py-3"
         >
           <ModelUsageSlider
-            value={modelUsageTier}
-            onChange={onModelUsageTierChange}
+            value={modelUsageStop}
+            onChange={onModelUsageStopChange}
             disabled={disabled}
           />
           <div className="flex flex-wrap gap-2">

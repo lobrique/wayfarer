@@ -3,7 +3,7 @@ import type {
   Consequences,
   HeatLevel,
   LoveInterestMode,
-  Pacing,
+  TurnLength,
   RomancePacing,
   RngFrequency,
   Structure,
@@ -24,7 +24,7 @@ const CONSEQUENCES: Record<Consequences, string> = {
   hardcore: "Hardcore. Mistakes can be permanent, and the player character can die.",
 };
 
-const PACING: Record<Pacing, string> = {
+const TURN_LENGTH: Record<TurnLength, string> = {
   snappy: "Snappy. Write 2 to 3 short paragraphs.",
   novel: "Novel. Write 4 to 6 paragraphs.",
 };
@@ -68,14 +68,18 @@ export function describeRomanceSettings(settings: WorldSettings): string {
 }
 
 export function describeSettings(settings: WorldSettings): string {
-  return [
+  const lines = [
     `Tone: ${settings.tone}`,
     `Structure: ${STRUCTURE[settings.structure]}`,
     `Consequences: ${CONSEQUENCES[settings.consequences]}`,
-    `Pacing: ${PACING[settings.pacing]}`,
+    `Turn length: ${TURN_LENGTH[settings.turnLength]}${settings.turnLengthAdaptive ? " Adaptive pacing may stretch or shorten turns when the moment calls for it." : ""}`,
     `Dice: ${DICE[settings.rngFrequency]}`,
     describeRomanceSettings(settings),
-  ].join("\n");
+  ];
+  if (settings.tapToRoll) {
+    lines.splice(4, 0, "Tap to Roll: enabled. Rolls are decided before narration streams.");
+  }
+  return lines.join("\n");
 }
 
 /** The Game Master's standing orders for one world, used for every scene. */

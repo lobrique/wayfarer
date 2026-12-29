@@ -178,11 +178,14 @@ test.describe("changing a world", () => {
 
   const reset = {
     tone: "Grounded & Literary",
+    toneCustom: null,
     structure: "sandbox_with_plot",
     consequences: "realistic",
-    pacing: "snappy",
+    turnLength: "snappy",
+    turnLengthAdaptive: false,
     rngFrequency: "key_moments",
-    modelUsageTier: 2,
+    tapToRoll: false,
+    modelUsageStop: "balanced",
   };
 
   test("saves every setting right away", async ({ page }) => {

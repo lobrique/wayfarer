@@ -36,6 +36,13 @@
       "when": 1798531249465,
       "tag": "0004_romance_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798535000000,
+      "tag": "0005_rules_r1",
+      "breakpoints": true
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 import { RotateCcw } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
-import type { Choice, ModelUsageTier } from "@/contracts";
+import type { Choice, ModelUsageStop } from "@/contracts";
 import { PlayControls } from "./play-controls";
 
 export function PlayEndedFooter({
@@ -45,8 +45,8 @@ export function PlayEndedFooter({
 
 export function PlayFooter({
   choices,
-  modelUsageTier,
-  onModelUsageTierChange,
+  modelUsageStop,
+  onModelUsageStopChange,
   deepScene,
   onDeepSceneChange,
   canUndo,
@@ -57,8 +57,8 @@ export function PlayFooter({
   errorMessage,
 }: {
   choices: Choice[];
-  modelUsageTier: ModelUsageTier;
-  onModelUsageTierChange: (tier: ModelUsageTier) => void;
+  modelUsageStop: ModelUsageStop;
+  onModelUsageStopChange: (stop: ModelUsageStop) => void;
   deepScene: boolean;
   onDeepSceneChange: (on: boolean) => void;
   canUndo: boolean;
@@ -82,8 +82,8 @@ export function PlayFooter({
   return (
     <div className="flex flex-col gap-3">
       <PlayControls
-        modelUsageTier={modelUsageTier}
-        onModelUsageTierChange={onModelUsageTierChange}
+        modelUsageStop={modelUsageStop}
+        onModelUsageStopChange={onModelUsageStopChange}
         deepScene={deepScene}
         onDeepSceneChange={onDeepSceneChange}
         canUndo={canUndo}

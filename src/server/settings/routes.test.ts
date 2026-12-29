@@ -80,9 +80,12 @@ describe("PATCH settings", () => {
       tone: "Dry and unhurried",
       structure: "open_sandbox",
       consequences: "hardcore",
-      pacing: "novel",
+      turnLength: "novel",
+      turnLengthAdaptive: true,
       rngFrequency: "off",
-      modelUsageTier: 3,
+      tapToRoll: true,
+      modelUsageStop: "rich" as const,
+      toneCustom: "Dry and unhurried",
       mechanicsMode: "narrative_only" as const,
       heatLevel: "steamy" as const,
       romancePacing: "slow_burn" as const,
@@ -93,7 +96,7 @@ describe("PATCH settings", () => {
     expect(await savedWorld()).toMatchObject(settings);
   });
 
-  it.each([{ modelUsageTier: 4 }, { rngFrequency: "always" }, { tone: "  " }])(
+  it.each([{ modelUsageStop: "ultra" }, { rngFrequency: "always" }, { tone: "  " }])(
     "refuses %j",
     async (patch) => {
       const response = await call(PATCH, patch);
@@ -103,8 +106,13 @@ describe("PATCH settings", () => {
   );
 
   it("ignores fields that are not settings", async () => {
-    await call(PATCH, { pacing: "novel", rollingSummary: "Gone.", turnCount: 0, worldBible: {} });
-    expect(await savedWorld()).toEqual({ ...pellsLanding.world, pacing: "novel" });
+    await call(PATCH, {
+      turnLength: "novel",
+      rollingSummary: "Gone.",
+      turnCount: 0,
+      worldBible: {},
+    });
+    expect(await savedWorld()).toEqual({ ...pellsLanding.world, turnLength: "novel" });
   });
 });
 
@@ -149,7 +157,7 @@ describe("PUT story", () => {
 });
 
 describe.each([
-  ["settings", PATCH, { pacing: "novel" }],
+  ["settings", PATCH, { turnLength: "novel" }],
   ["story", PUT, { storySoFar: "Mine.", baseStorySoFar: savedStory }],
 ] as const)("%s route", (_name, route, body) => {
   it("needs a session", async () => {
@@ -173,7 +181,7 @@ describe.each([
 });
 
 it("sends exactly the contract fields, so nothing hidden can ride along", async () => {
-  const settings = await (await call(PATCH, { pacing: "novel" })).json();
+  const settings = await (await call(PATCH, { turnLength: "novel" })).json();
   expect(Object.keys(settings).sort()).toEqual(Object.keys(worldSettingsSchema.shape).sort());
 
   const story = await call(PUT, { storySoFar: "Mine.", baseStorySoFar: savedStory });
