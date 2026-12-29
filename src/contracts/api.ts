@@ -11,6 +11,7 @@ import {
   worldSettingsSchema,
 } from "./settings";
 import { branchWorldInputSchema } from "./branch-world";
+import { castScopeInputSchema } from "./cast-scope";
 import { inspiredByInputSchema } from "./inspired-by";
 import { premiseHookTypeSchema, premiseModeSchema } from "./premise";
 
@@ -71,6 +72,13 @@ export const createWorldRequestSchema = z.object({
     mode: "fresh",
     sourceWorldId: null,
     whatIf: null,
+    note: "",
+  }),
+  /** Ensemble size, POV, and roam from guided romance; defaults suit classic create. */
+  castScope: castScopeInputSchema.default({
+    castSize: "balanced",
+    pov: "you_led",
+    scope: "campus",
     note: "",
   }),
 });

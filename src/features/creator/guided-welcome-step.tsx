@@ -16,6 +16,7 @@ export function GuidedWelcomeStep() {
         <ol className="mt-2 list-decimal pl-5 text-sm leading-relaxed text-muted">
           <li>Optionally pick fiction trope shapes for tone (no real titles).</li>
           <li>Start fresh or branch a saved academy into a what-if term.</li>
+          <li>Set cast size, POV, and how far scenes roam.</li>
           <li>Choose one of six academy presets and a library title.</li>
           <li>Confirm story mode and relationship rules.</li>
           <li>Cast yourself with traits from the preset pool.</li>

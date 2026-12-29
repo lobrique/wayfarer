@@ -1,6 +1,6 @@
 import "server-only";
 import type { CreateWorldRequest, WorldPreset } from "@/contracts";
-import { describeInspiredBy } from "@/contracts";
+import { castScopeNpcRange, describeCastScope, describeInspiredBy } from "@/contracts";
 import type { GeneratedWorld } from "@/contracts/server";
 import { encodePronouns } from "@/server/characters/pronouns";
 import { describeSettings, gameMasterPrompt } from "./game-master";
@@ -50,6 +50,7 @@ const PLOT_RULES = {
 } as const;
 
 export function worldPrompt(request: CreateWorldRequest, branchWorldLine: string | null = null) {
+  const npcRange = castScopeNpcRange(request.castScope.castSize);
   return {
     system: `You design worlds for Wayfarer, a second-person interactive story game. Invent one world, ready for its opening scene.
 
@@ -60,7 +61,7 @@ What to return:
 - currentLocation: a place from bible.locations. currentTimeLabel: a day and time of day, for example "Day 1, dusk".
 - playerStatus: the player character's physical condition or circumstances, in a few words.
 - bible: premise, setting, 3 to 6 hard rules and 3 to 6 locations.
-- npcs: 2 to 4 people the player character already knows or will meet in the opening scene. role is their job and how they come across, for example "Ferry captain, dry and unhurried". Give each at least one secret fact holding their agenda.
+- npcs: ${npcRange.min} to ${npcRange.max} people the player character already knows or will meet in the opening scene. role is their job and how they come across, for example "Ferry captain, dry and unhurried". Give each at least one secret fact holding their agenda.
 - inventory: 2 to 5 things the player character plausibly carries. factions: 1 to 3 groups with a stake in this place.
 - Every name is unique within its list, and no NPC shares the player character's name.
 - Scores run from -10 to +10. Strangers and unknown groups start at 0.
@@ -86,7 +87,9 @@ ${
 Central conflict (player-visible; weave into bible.rules and opening pressure, do not spoil hiddenPlot):
 ${request.centralConflict}${
       describeInspiredBy(request.inspiredBy) ? `\n\n${describeInspiredBy(request.inspiredBy)}` : ""
-    }${branchWorldLine ? `\n\n${branchWorldLine}` : ""}`,
+    }${branchWorldLine ? `\n\n${branchWorldLine}` : ""}${
+      describeCastScope(request.castScope) ? `\n\n${describeCastScope(request.castScope)}` : ""
+    }`,
   };
 }
 

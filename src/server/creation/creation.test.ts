@@ -165,6 +165,27 @@ describe("creating a world", () => {
     expect(user).toContain("frost on the chapel");
   });
 
+  it("passes guided romance cast and scope into world generation", async () => {
+    const provider = createFakeModelProvider();
+    await create(
+      request({
+        castScope: {
+          castSize: "tight",
+          pov: "dual_heartbeat",
+          scope: "one_corner",
+          note: "rival dorm across the frozen pond",
+        },
+      }),
+      provider,
+    ).result;
+    const worldCall = provider.calls.find((call) => call.task === "world_bible")!;
+    const user = worldCall.messages[0]!.content as string;
+    expect(user).toContain("Cast & scope");
+    expect(user).toContain("Tight cast");
+    expect(user).toContain("frozen pond");
+    expect(worldCall.system).toContain("2 to 3 people");
+  });
+
   it("passes guided romance inspired-by tones into world generation", async () => {
     const provider = createFakeModelProvider();
     await create(
