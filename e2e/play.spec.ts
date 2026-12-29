@@ -26,6 +26,39 @@ test.describe("reading the seeded world", () => {
     await expect(page.getByRole("button", { name: /survey the wall/ })).toHaveCount(0);
   });
 
+  test.describe("mobile play polish (WAY-37 P3)", () => {
+    test.beforeEach(({}, testInfo) => {
+      test.skip(testInfo.project.name !== "mobile", "mobile portrait layout only");
+    });
+
+    test("shows header status and opening card at turn zero", async ({ page }) => {
+      await page.goto("/worlds/a0000000-0005-4000-8000-000000000001");
+      await expect(page.getByTestId("play-header-status")).toContainText("Pell's Landing");
+      await expect(page.getByTestId("play-header-status")).toContainText("Opening scene");
+      await expect(page.getByTestId("play-opening-card")).toBeVisible();
+      await page.getByRole("button", { name: "Start reading" }).click();
+      await expect(page.getByTestId("play-opening-card")).toHaveCount(0);
+    });
+
+    test("marks risky choices with dice hints when adventure dice are on", async ({ page }) => {
+      await page.goto(SEEDED_WORLD.path);
+      const risky = page.getByRole("button", {
+        name: /Risky choice, may roll dice: Hold up your chain/,
+      });
+      await expect(risky).toBeVisible();
+    });
+
+    test("collapses the choice footer for more reading space", async ({ page }) => {
+      await page.goto(SEEDED_WORLD.path);
+      const choice = page.getByRole("button", { name: /Ask him who pays him/ });
+      await expect(choice).toBeVisible();
+      await page.getByTestId("play-footer-toggle").click();
+      await expect(choice).toBeHidden();
+      await page.getByTestId("play-footer-toggle").click();
+      await expect(choice).toBeVisible();
+    });
+  });
+
   test("shows a roll pill on an earlier turn", async ({ page }) => {
     await expect(page.getByText(/d20 \(14\) \+ Silver-Tongued \(\+2\)/)).toBeVisible();
   });

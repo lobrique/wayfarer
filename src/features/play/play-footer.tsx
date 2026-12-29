@@ -2,8 +2,10 @@
 
 import { RotateCcw } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
-import type { ApiErrorBody, Choice, ModelUsageStop } from "@/contracts";
+import type { ApiErrorBody, Choice, ModelUsageStop, RngFrequency, StoryMode } from "@/contracts";
 import { PlayerErrorAlert } from "@/features/player-error-alert";
+import { ChoiceButtons } from "./choice-buttons";
+import { CollapsiblePlayFooter } from "./collapsible-play-footer";
 import { PlayControls } from "./play-controls";
 
 export function PlayEndedFooter({
@@ -42,6 +44,8 @@ export function PlayEndedFooter({
 
 export function PlayFooter({
   choices,
+  storyMode,
+  rngFrequency,
   modelUsageStop,
   onModelUsageStopChange,
   deepScene,
@@ -52,8 +56,11 @@ export function PlayFooter({
   onFreeform,
   busy,
   error,
+  onFooterExpandedChange,
 }: {
   choices: Choice[];
+  storyMode: StoryMode;
+  rngFrequency: RngFrequency;
   modelUsageStop: ModelUsageStop;
   onModelUsageStopChange: (stop: ModelUsageStop) => void;
   deepScene: boolean;
@@ -64,6 +71,7 @@ export function PlayFooter({
   onFreeform: (text: string) => void;
   busy: boolean;
   error: ApiErrorBody | null;
+  onFooterExpandedChange?: (expanded: boolean) => void;
 }) {
   const inputId = useId();
   const [freeform, setFreeform] = useState("");
@@ -77,7 +85,11 @@ export function PlayFooter({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <CollapsiblePlayFooter
+      choiceCount={choices.length}
+      busy={busy}
+      onExpandedChange={onFooterExpandedChange}
+    >
       <PlayControls
         modelUsageStop={modelUsageStop}
         onModelUsageStopChange={onModelUsageStopChange}
@@ -88,27 +100,13 @@ export function PlayFooter({
         disabled={busy}
       />
       {error && <PlayerErrorAlert error={error} />}
-      {choices.length > 0 && (
-        <ul className="flex flex-col gap-2" aria-label="Choices">
-          {choices.map((choice) => (
-            <li key={choice.id}>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => onChoice(choice.id)}
-                className="min-h-11 w-full rounded-lg border border-line bg-surface px-4 py-3 text-left text-sm leading-snug disabled:opacity-50"
-              >
-                {choice.isRisky && (
-                  <span className="me-1.5 text-muted" aria-label="Risky">
-                    🎲
-                  </span>
-                )}
-                {choice.text}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ChoiceButtons
+        choices={choices}
+        storyMode={storyMode}
+        rngFrequency={rngFrequency}
+        disabled={busy}
+        onChoice={onChoice}
+      />
       {choices.length > 0 && (
         <form onSubmit={submitFreeform} className="flex flex-col gap-2">
           <label htmlFor={inputId} className="text-sm text-muted">
@@ -135,6 +133,6 @@ export function PlayFooter({
           </div>
         </form>
       )}
-    </div>
+    </CollapsiblePlayFooter>
   );
 }
