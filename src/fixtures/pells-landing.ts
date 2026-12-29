@@ -582,6 +582,7 @@ export const pellsLanding: WorldFixture = {
       "Sister Quill": 2,
     };
     const isMara = npc.name === "Mara Pell";
+    const isDunstan = npc.name === "Dunstan Orr";
     return {
       ...npc,
       coreTraits: null,
@@ -591,8 +592,11 @@ export const pellsLanding: WorldFixture = {
       whoSummary: isMara
         ? "Ferry-keeper at Pell's Landing; the river is her family's business."
         : `${npc.role}.`,
-      inScene: false,
+      inScene: isMara,
       isLoveInterest: isMara,
+      affectionScore: isMara ? 4 : 0,
+      jealousyScore: isMara ? 1 : 0,
+      factionName: isMara ? "Docks" : isDunstan ? "River Toll Office" : null,
     };
   }),
   inventory: withWorld(current.inventory),

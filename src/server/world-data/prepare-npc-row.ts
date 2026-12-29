@@ -8,6 +8,9 @@ export interface PreparedNpcInsert extends NewNpc {
   whoSummary: string;
   isLoveInterest: boolean;
   inScene: boolean;
+  affectionScore: number;
+  jealousyScore: number;
+  factionName: string | null;
 }
 
 export function prepareNpcForInsert(
@@ -24,6 +27,9 @@ export function prepareNpcForInsert(
     colorIndex,
     whoSummary,
     inScene: false,
+    affectionScore: 0,
+    jealousyScore: 0,
+    factionName: null,
   };
 }
 

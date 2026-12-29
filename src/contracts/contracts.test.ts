@@ -89,6 +89,9 @@ describe("client contracts", () => {
       whoSummary: "Ferry-keeper at the landing.",
       inScene: true,
       isLoveInterest: true,
+      affectionScore: 2,
+      jealousyScore: 0,
+      factionName: "Docks",
     };
     expect(clientContracts.npcSchema.parse(npc)).toMatchObject({
       coreTraits: null,

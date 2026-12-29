@@ -60,6 +60,9 @@ export async function restoreSnapshot(
             whoSummary: row.whoSummary ?? null,
             inScene: row.inScene ?? false,
             isLoveInterest: row.isLoveInterest ?? false,
+            affectionScore: row.affectionScore ?? 0,
+            jealousyScore: row.jealousyScore ?? 0,
+            factionName: row.factionName ?? null,
           },
         });
     }

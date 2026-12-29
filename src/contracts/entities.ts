@@ -67,6 +67,10 @@ export const npcSchema = z.object({
   whoSummary: z.string().nullable().default(null),
   inScene: z.boolean(),
   isLoveInterest: z.boolean(),
+  affectionScore: scoreSchema,
+  jealousyScore: scoreSchema,
+  /** When set, links this NPC to a faction for standing on the People card. */
+  factionName: z.string().nullable(),
 });
 export type Npc = z.infer<typeof npcSchema>;
 

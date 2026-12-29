@@ -29,15 +29,21 @@ test.describe("reading the seeded world", () => {
     await expect(panel.getByText("The Upper Sluice")).toBeVisible();
   });
 
-  test("shows people with relationship meters", async ({ page }) => {
+  test("shows people with trust, affection, and jealousy meters", async ({ page }) => {
     const panel = await openDrawer(page, "People");
-    const meter = panel.getByRole("meter", { name: "Relationship with Mara Pell" });
-    await expect(meter).toHaveAttribute("aria-valuemin", "-10");
-    await expect(meter).toHaveAttribute("aria-valuemax", "10");
-    await expect(meter).toHaveAttribute("aria-valuenow", "3");
-    await expect(meter).toHaveAttribute("aria-valuetext", "+3, Trusting");
+    await expect(panel.getByRole("heading", { name: "In this scene" })).toBeVisible();
+    await expect(panel.getByText("Love interest")).toBeVisible();
+    const trust = panel.getByRole("meter", { name: "Trust with Mara Pell" });
+    await expect(trust).toHaveAttribute("aria-valuemin", "-10");
+    await expect(trust).toHaveAttribute("aria-valuemax", "10");
+    await expect(trust).toHaveAttribute("aria-valuenow", "3");
+    await expect(trust).toHaveAttribute("aria-valuetext", "+3, Trusting");
+    await expect(panel.getByRole("meter", { name: "Affection for Mara Pell" })).toHaveAttribute(
+      "aria-valuenow",
+      "4",
+    );
     await expect(panel.getByText("You took the brass key from the toll boathouse.")).toBeVisible();
-    await expect(panel.getByRole("meter")).toHaveCount(3);
+    await expect(panel.getByRole("meter")).toHaveCount(9);
   });
 
   test("shows the inventory under You", async ({ page }) => {
@@ -66,7 +72,7 @@ test.describe("reading the seeded world", () => {
 
     await page.keyboard.press("ArrowRight");
     await expect(tab("People")).toBeFocused();
-    await expect(drawer(page).getByRole("meter")).toHaveCount(3);
+    await expect(drawer(page).getByRole("meter")).toHaveCount(9);
     await page.keyboard.press("End");
     await expect(tab("Settings")).toBeFocused();
     await page.keyboard.press("ArrowRight");
@@ -328,7 +334,7 @@ test.describe("changing a world", () => {
     });
     await page.reload();
     const panel = await openDrawer(page, "People");
-    await expect(panel.getByRole("meter")).toHaveCount(3);
+    await expect(panel.getByRole("meter")).toHaveCount(9);
     await drawer(page).getByRole("tab", { name: "Settings" }).click();
     const refreshed = page.waitForResponse((response) => response.url().includes("_rsc"));
     await panel.getByRole("slider", { name: "Model usage" }).press("Home");

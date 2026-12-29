@@ -81,6 +81,14 @@ export async function applyStateDiff(
     if (!row) continue;
     const { score, applied } = applyScoreDelta(row.relationshipScore, update.relationshipDelta);
     storedDiff.npcsUpdated[index] = { ...update, relationshipDelta: applied };
+    /**
+     * v1 affection sync: when trust moves for a love-interest NPC, affection moves the same
+     * amount so romance-focused worlds stay coherent without extra model fields.
+     */
+    const affection = row.isLoveInterest
+      ? applyScoreDelta(row.affectionScore, applied)
+      : { score: row.affectionScore, applied: 0 };
+    const jealousy = { score: row.jealousyScore, applied: 0 };
 
     const knownFacts = [...row.knownFacts];
     for (const fact of update.factsLearned) {
@@ -97,6 +105,8 @@ export async function applyStateDiff(
         knownFacts,
         isActive: update.isActive ?? row.isActive,
         whoSummary: update.whoSummary ?? row.whoSummary,
+        affectionScore: affection.score,
+        jealousyScore: jealousy.score,
       })
       .where(eq(npcs.id, row.id))
       .returning();

@@ -167,6 +167,9 @@ export async function duplicateWorld(
               whoSummary: npc.whoSummary,
               inScene: false,
               isLoveInterest: npc.isLoveInterest,
+              affectionScore: npc.affectionScore,
+              jealousyScore: npc.jealousyScore,
+              factionName: npc.factionName,
             };
           }),
         );

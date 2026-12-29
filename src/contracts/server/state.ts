@@ -101,6 +101,9 @@ export const worldSnapshotSchema = z.object({
       whoSummary: z.string().nullable().optional(),
       inScene: z.boolean().optional(),
       isLoveInterest: z.boolean().optional(),
+      affectionScore: scoreSchema.optional(),
+      jealousyScore: scoreSchema.optional(),
+      factionName: z.string().nullable().optional(),
     }),
   ),
   inventory: z.array(

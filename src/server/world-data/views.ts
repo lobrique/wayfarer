@@ -101,6 +101,9 @@ export function toNpc(row: NpcRow): Npc {
     whoSummary: row.whoSummary,
     inScene: row.inScene,
     isLoveInterest: row.isLoveInterest,
+    affectionScore: row.affectionScore,
+    jealousyScore: row.jealousyScore,
+    factionName: row.factionName,
   };
 }
 

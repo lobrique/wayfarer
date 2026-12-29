@@ -237,7 +237,11 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
                 />
               )}
               {section === "people" && (
-                <PeopleSection npcs={data.npcs} highlightName={rowHighlight} />
+                <PeopleSection
+                  npcs={data.npcs}
+                  factions={data.factions}
+                  highlightName={rowHighlight}
+                />
               )}
               {section === "settings" && (
                 <SettingsSection
