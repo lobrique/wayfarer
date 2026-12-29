@@ -142,8 +142,6 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
 
   const failedSettings = Object.keys(settings.failures) as SettingName[];
 
-  const tabSections = useMemo(() => [...DRAWER_SECTIONS], []);
-
   return (
     <>
       <button
@@ -215,7 +213,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
             </div>
             <Tabs
               id={id}
-              sections={tabSections}
+              sections={DRAWER_SECTIONS}
               selected={section}
               selectedRef={activeTab}
               hasUnsavedStory={story.isDirty}
