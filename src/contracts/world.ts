@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { factionSchema, inventoryItemSchema, npcSchema, playerSchema } from "./entities";
+import { characterSchema, factionSchema, inventoryItemSchema, npcSchema } from "./entities";
 import { sceneSchema } from "./scene";
 import { worldPresetSchema, worldSettingsSchema } from "./settings";
 
@@ -47,7 +47,7 @@ export type PlayData = z.infer<typeof playDataSchema>;
 
 export const drawerDataSchema = z.object({
   world: worldSummarySchema,
-  player: playerSchema,
+  character: characterSchema,
   npcs: z.array(npcSchema),
   inventory: z.array(inventoryItemSchema),
   factions: z.array(factionSchema),

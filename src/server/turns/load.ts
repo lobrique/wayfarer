@@ -13,12 +13,14 @@ import {
   type FactionRow,
   type InventoryItemRow,
   type NpcRow,
-  type PlayerRow,
+  type CharacterRow,
+  type CharacterTraitRow,
   type SceneRow,
   type WorldRow,
 } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
+import { traitNamesFromRows } from "@/server/characters/traits";
 import { toScene, toWorldSettings } from "@/server/world-data/views";
 
 const RECENT_SCENES = 7;
@@ -32,7 +34,10 @@ export interface TurnContext {
   world: WorldRow;
   settings: WorldSettings;
   bible: WorldBible;
-  player: PlayerRow;
+  character: CharacterRow;
+  /** Trait names for rolls and Game Master context until C3 reads full trait rows. */
+  traitNames: string[];
+  traitRows: CharacterTraitRow[];
   npcs: NpcRow[];
   inventory: InventoryItemRow[];
   factions: FactionRow[];
@@ -51,13 +56,13 @@ export async function loadTurnContext(
   const row = await database.query.worlds.findFirst({
     where: and(eq(worlds.id, worldId), eq(worlds.userId, userId)),
     with: {
-      player: true,
+      character: { with: { traits: true } },
       npcs: { orderBy: npcs.name },
       inventory: { orderBy: inventoryItems.name },
       factions: { orderBy: factionsReputation.name },
     },
   });
-  if (!row?.player) throw worldNotFound();
+  if (!row?.character) throw worldNotFound();
 
   const sceneRows = await database.query.scenes.findMany({
     where: eq(scenes.worldId, worldId),
@@ -72,12 +77,16 @@ export async function loadTurnContext(
     .reverse()
     .map((scene) => toScene(scene));
 
-  const { player, npcs: npcRows, inventory, factions, worldBible } = row;
+  const { character, npcs: npcRows, inventory, factions, worldBible } = row;
+  const { traits: traitRows, ...characterRow } = character;
+  const traitNames = traitNamesFromRows(traitRows);
   return {
     world: row,
     settings: toWorldSettings(row),
     bible: worldBible,
-    player,
+    character: characterRow,
+    traitNames,
+    traitRows,
     npcs: npcRows,
     inventory,
     factions,

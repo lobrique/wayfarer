@@ -3,8 +3,10 @@ import { eq } from "drizzle-orm";
 import type { CreateWorldRequest } from "@/contracts";
 import { emptyStateDiff } from "@/contracts/server";
 import type { Db } from "@/db/client";
-import { factionsReputation, inventoryItems, npcs, players, scenes, worlds } from "@/db/schema";
+import { characters, factionsReputation, inventoryItems, npcs, scenes, worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
+import { encodePronouns } from "@/server/characters/pronouns";
+import { insertCharacterTraits } from "@/server/characters/traits";
 import type { NewWorld } from "./generate";
 
 /** The world an earlier attempt at this request made for this user, if there is one. */
@@ -50,10 +52,23 @@ export async function saveWorld(
         .returning({ id: worlds.id });
       const worldId = row!.id;
       const inWorld = <T>(entry: T) => ({ ...entry, worldId });
+      const { character: input } = request;
 
-      await tx
-        .insert(players)
-        .values(inWorld({ ...request.player, currentStatus: world.playerStatus }));
+      const [characterRow] = await tx
+        .insert(characters)
+        .values(
+          inWorld({
+            name: input.name,
+            bio: input.bio,
+            pronouns: encodePronouns(input.pronouns),
+            goal: input.goal,
+            fear: input.fear,
+            currentStatus: world.playerStatus,
+          }),
+        )
+        .returning({ id: characters.id });
+      await insertCharacterTraits(tx, characterRow!.id, input.traits);
+
       await tx.insert(npcs).values(world.npcs.map(inWorld));
       await tx.insert(inventoryItems).values(world.inventory.map(inWorld));
       await tx.insert(factionsReputation).values(world.factions.map(inWorld));

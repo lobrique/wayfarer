@@ -1,11 +1,11 @@
 import "server-only";
 import type { WorldSnapshot } from "@/contracts/server";
-import type { FactionRow, InventoryItemRow, NpcRow, PlayerRow, WorldRow } from "@/db/schema";
+import type { CharacterRow, FactionRow, InventoryItemRow, NpcRow, WorldRow } from "@/db/schema";
 
 /** Captures undo state from loaded rows. Settings and the World Bible are not included. */
 export function captureSnapshot(
   world: WorldRow,
-  player: PlayerRow,
+  character: CharacterRow,
   npcs: NpcRow[],
   inventory: InventoryItemRow[],
   factions: FactionRow[],
@@ -19,7 +19,7 @@ export function captureSnapshot(
       endedAt: world.endedAt?.toISOString() ?? null,
       endedReason: world.endedReason,
     },
-    player: { currentStatus: player.currentStatus },
+    player: { currentStatus: character.currentStatus },
     npcs: npcs.map((npc) => ({
       id: npc.id,
       name: npc.name,

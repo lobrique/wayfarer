@@ -1,23 +1,29 @@
 import type { ReactNode } from "react";
-import type { Player, WorldSummary } from "@/contracts";
+import type { Character, WorldSummary } from "@/contracts";
 import { SectionHeading, Tag } from "./section-parts";
 
-export function CharacterSection({ player, world }: { player: Player; world: WorldSummary }) {
+export function CharacterSection({
+  character,
+  world,
+}: {
+  character: Character;
+  world: WorldSummary;
+}) {
   return (
     <>
-      <SectionHeading>{player.name}</SectionHeading>
-      {player.bio && <p className="prose-story mt-2">{player.bio}</p>}
+      <SectionHeading>{character.name}</SectionHeading>
+      {character.bio && <p className="mt-2 prose-story">{character.bio}</p>}
       <dl className="mt-5 space-y-4">
         <Detail term="Traits">
           <ul className="mt-1 flex flex-wrap gap-2">
-            {player.traits.map((trait) => (
+            {character.traits.map((trait) => (
               <li key={trait} className="flex">
                 <Tag>{trait}</Tag>
               </li>
             ))}
           </ul>
         </Detail>
-        {player.currentStatus && <Detail term="Condition">{player.currentStatus}</Detail>}
+        {character.currentStatus && <Detail term="Condition">{character.currentStatus}</Detail>}
         <Detail term="Where">{world.currentLocation}</Detail>
         <Detail term="When">{world.currentTimeLabel}</Detail>
         <Detail term="Turns taken">{world.turnCount}</Detail>

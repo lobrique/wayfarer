@@ -6,7 +6,7 @@ import {
   factionsReputation,
   inventoryItems,
   npcs,
-  players,
+  characters,
   worlds,
   type FactionRow,
   type InventoryItemRow,
@@ -32,7 +32,7 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export async function applyStateDiff(
   tx: Tx,
   worldId: string,
-  playerId: string,
+  characterId: string,
   snapshot: {
     npcs: NpcRow[];
     inventory: InventoryItemRow[];
@@ -50,9 +50,9 @@ export async function applyStateDiff(
   }
   if (diff.playerStatus) {
     await tx
-      .update(players)
+      .update(characters)
       .set({ currentStatus: diff.playerStatus })
-      .where(eq(players.id, playerId));
+      .where(eq(characters.id, characterId));
   }
 
   let npcRows = [...snapshot.npcs];

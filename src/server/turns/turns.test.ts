@@ -48,7 +48,7 @@ describe("placeholder story endings", () => {
     const ctx = await loadTurnContext(worldId, "primary", connection.db);
     const stateBefore = buildStateBefore(
       ctx.world,
-      ctx.player,
+      ctx.character,
       ctx.npcs,
       ctx.inventory,
       ctx.factions,
@@ -57,7 +57,7 @@ describe("placeholder story endings", () => {
     const { world } = await saveTurn(
       {
         worldId,
-        playerId: ctx.player.id,
+        characterId: ctx.character.id,
         requestId: crypto.randomUUID(),
         turnNumber: 6,
         userAction: "Press on.",
@@ -91,7 +91,7 @@ describe("turn save and story edits", () => {
     const ctx = await loadTurnContext(worldId, "primary", connection.db);
     const stateBefore = buildStateBefore(
       ctx.world,
-      ctx.player,
+      ctx.character,
       ctx.npcs,
       ctx.inventory,
       ctx.factions,
@@ -107,7 +107,7 @@ describe("turn save and story edits", () => {
     await saveTurn(
       {
         worldId,
-        playerId: ctx.player.id,
+        characterId: ctx.character.id,
         requestId: crypto.randomUUID(),
         turnNumber: 6,
         userAction: "Wait for answers.",
@@ -139,7 +139,7 @@ describe("turn save and story edits", () => {
     const ctx = await loadTurnContext(worldId, "primary", connection.db);
     const stateBefore = buildStateBefore(
       ctx.world,
-      ctx.player,
+      ctx.character,
       ctx.npcs,
       ctx.inventory,
       ctx.factions,
@@ -148,7 +148,7 @@ describe("turn save and story edits", () => {
     await saveTurn(
       {
         worldId,
-        playerId: ctx.player.id,
+        characterId: ctx.character.id,
         requestId: crypto.randomUUID(),
         turnNumber: 6,
         userAction: "Look around.",
@@ -181,7 +181,7 @@ describe("undo and story edits", () => {
     const ctx = await loadTurnContext(worldId, "primary", connection.db);
     const stateBefore = buildStateBefore(
       ctx.world,
-      ctx.player,
+      ctx.character,
       ctx.npcs,
       ctx.inventory,
       ctx.factions,
@@ -190,7 +190,7 @@ describe("undo and story edits", () => {
     await saveTurn(
       {
         worldId,
-        playerId: ctx.player.id,
+        characterId: ctx.character.id,
         requestId: crypto.randomUUID(),
         turnNumber: 6,
         userAction: "Take the path upstream.",
@@ -238,7 +238,7 @@ describe("undo and story edits", () => {
     const ctx = await loadTurnContext(worldId, "primary", connection.db);
     const stateBefore = buildStateBefore(
       ctx.world,
-      ctx.player,
+      ctx.character,
       ctx.npcs,
       ctx.inventory,
       ctx.factions,
@@ -246,7 +246,7 @@ describe("undo and story edits", () => {
     await saveTurn(
       {
         worldId,
-        playerId: ctx.player.id,
+        characterId: ctx.character.id,
         requestId: crypto.randomUUID(),
         turnNumber: 6,
         userAction: "Wait.",

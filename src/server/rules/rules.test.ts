@@ -24,7 +24,7 @@ const check = (request: RollRequest | null): ActionCheck => ({
 });
 
 const state: RollState = {
-  player: { traits: ["Observant", "Silver-Tongued"] },
+  character: { traits: ["Observant", "Silver-Tongued"] },
   inventory: [
     { name: "Brass Key", isKeyItem: true },
     { name: "Hooded Lamp", isKeyItem: false },
@@ -170,10 +170,11 @@ describe("rollForAction", () => {
   });
 
   it("accepts database rows as state", () => {
-    const { player, inventory, npcs, factions } = pellsLanding;
+    const { characterTraits, inventory, npcs, factions } = pellsLanding;
+    const traits = characterTraits.map((trait) => trait.name);
     const result = rollForAction(
       check(roll({ item: "Brass Key", npc: "Mara Pell" })),
-      { rngFrequency: "key_moments", state: { player, inventory, npcs, factions } },
+      { rngFrequency: "key_moments", state: { character: { traits }, inventory, npcs, factions } },
       () => 10,
     );
     expect(result).toMatchObject({ total: 13, tier: "clean_success" });

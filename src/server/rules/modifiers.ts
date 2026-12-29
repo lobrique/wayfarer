@@ -6,7 +6,7 @@ export type RollRequest = NonNullable<ActionCheck["roll"]>;
 
 /** The saved state that can affect a roll. Database rows and snapshots both fit. */
 export interface RollState {
-  player: { traits: readonly string[] };
+  character: { traits: readonly string[] };
   inventory: readonly { name: string; isKeyItem: boolean }[];
   npcs: readonly { name: string; relationshipScore: number; isActive: boolean }[];
   factions: readonly { name: string; score: number }[];
@@ -25,7 +25,7 @@ const presentNpcs = (state: RollState) => state.npcs.filter((npc) => npc.isActiv
 /** The names an action check may cite. List them in its prompt; any other name earns nothing. */
 export function modifierSources(state: RollState): ModifierSources {
   return {
-    traits: [...state.player.traits],
+    traits: [...state.character.traits],
     items: usableItems(state).map((item) => item.name),
     npcs: presentNpcs(state).map((npc) => npc.name),
     factions: state.factions.map((faction) => faction.name),
@@ -43,7 +43,7 @@ function findByName<T>(rows: readonly T[], nameOf: (row: T) => string, name: str
 export function rollModifiers(roll: RollRequest, state: RollState): RollModifier[] {
   const modifiers: RollModifier[] = [];
 
-  const trait = findByName(state.player.traits, (name) => name, roll.trait);
+  const trait = findByName(state.character.traits, (name) => name, roll.trait);
   if (trait) modifiers.push({ source: "trait", label: trait, value: 2 });
 
   const item = findByName(usableItems(state), (row) => row.name, roll.item);

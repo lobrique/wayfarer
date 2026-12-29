@@ -211,7 +211,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] outline-offset-[-2px]"
             >
               {section === "character" && (
-                <CharacterSection player={data.player} world={data.world} />
+                <CharacterSection character={data.character} world={data.world} />
               )}
               {section === "people" && (
                 <PeopleSection npcs={data.npcs} highlightName={rowHighlight} />

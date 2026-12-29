@@ -95,14 +95,22 @@ export async function loadDrawerData(
     columns: { worldBible: false },
     where: ownedWorld(worldId, userId),
     with: {
-      player: true,
+      character: { with: { traits: true } },
       npcs: { orderBy: [desc(npcs.isActive), asc(npcs.name)] },
       inventory: { orderBy: [desc(inventoryItems.isKeyItem), asc(inventoryItems.name)] },
       factions: { orderBy: asc(factionsReputation.name) },
     },
   });
   if (!row) return null;
-  const { player, npcs: npcRows, inventory, factions, ...world } = row;
-  if (!player) throw new Error(`World ${worldId} has no player`);
-  return toDrawerData({ world, player, npcs: npcRows, inventory, factions });
+  const { character, npcs: npcRows, inventory, factions, ...world } = row;
+  if (!character) throw new Error(`World ${worldId} has no character`);
+  const { traits, ...characterRow } = character;
+  return toDrawerData({
+    world,
+    character: characterRow,
+    traits,
+    npcs: npcRows,
+    inventory,
+    factions,
+  });
 }

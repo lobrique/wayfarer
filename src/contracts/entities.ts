@@ -7,18 +7,38 @@ export const scoreSchema = z.number().int().min(SCORE_MIN).max(SCORE_MAX);
 
 export const nameSchema = z.string().trim().min(1).max(80);
 
-export const playerInputSchema = z.object({
-  name: nameSchema,
-  bio: z.string().trim().max(1000),
-  traits: z.array(z.string().trim().min(1).max(40)).min(2).max(3),
-});
-export type PlayerInput = z.infer<typeof playerInputSchema>;
+export const pronounsPresetSchema = z.enum(["she/her", "he/him", "they/them"]);
+export type PronounsPreset = z.infer<typeof pronounsPresetSchema>;
 
-export const playerSchema = playerInputSchema.extend({
+export const pronounsSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("preset"), value: pronounsPresetSchema }),
+  z.object({ kind: z.literal("custom"), value: z.string().trim().min(1).max(40) }),
+]);
+export type Pronouns = z.infer<typeof pronounsSchema>;
+
+export const DEFAULT_PRONOUNS = { kind: "preset", value: "they/them" } as const satisfies Pronouns;
+
+const characterNameSchema = z.string().trim().min(1).max(40);
+const characterBackgroundSchema = z.string().trim().max(500);
+
+export const characterTraitInputSchema = z.array(z.string().trim().min(1).max(40)).min(2).max(3);
+
+export const characterInputSchema = z.object({
+  name: characterNameSchema,
+  bio: characterBackgroundSchema,
+  pronouns: pronounsSchema.optional().default(DEFAULT_PRONOUNS),
+  goal: characterBackgroundSchema.optional().default(""),
+  fear: characterBackgroundSchema.optional().default(""),
+  traits: characterTraitInputSchema,
+});
+export type CharacterInput = z.infer<typeof characterInputSchema>;
+
+export const characterSchema = characterInputSchema.extend({
   id: z.uuid(),
   currentStatus: z.string(),
+  fortunePoints: z.number().int().nonnegative(),
 });
-export type Player = z.infer<typeof playerSchema>;
+export type Character = z.infer<typeof characterSchema>;
 
 /**
  * An NPC as the player may see them. Facts the Game Master keeps secret are

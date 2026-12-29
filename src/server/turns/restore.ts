@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, notInArray } from "drizzle-orm";
 import type { WorldSnapshot } from "@/contracts/server";
 import type { Db } from "@/db/client";
-import { factionsReputation, inventoryItems, npcs, players, worlds } from "@/db/schema";
+import { characters, factionsReputation, inventoryItems, npcs, worlds } from "@/db/schema";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
@@ -13,7 +13,7 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export async function restoreSnapshot(
   tx: Tx,
   worldId: string,
-  playerId: string,
+  characterId: string,
   snapshot: WorldSnapshot,
   restoreSummary: boolean,
 ): Promise<void> {
@@ -30,9 +30,9 @@ export async function restoreSnapshot(
     .where(eq(worlds.id, worldId));
 
   await tx
-    .update(players)
+    .update(characters)
     .set({ currentStatus: snapshot.player.currentStatus })
-    .where(eq(players.id, playerId));
+    .where(eq(characters.id, characterId));
 
   const npcIds = snapshot.npcs.map((row) => row.id);
   if (npcIds.length === 0) {

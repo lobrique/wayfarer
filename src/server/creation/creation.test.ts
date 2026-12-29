@@ -30,7 +30,7 @@ const request = (
   createWorldRequestSchema.parse({
     requestId: crypto.randomUUID(),
     preset: "low_magic_frontier",
-    player: {
+    character: {
       name: "Ansel Birch",
       bio: "A retired bell-founder.",
       traits: ["Observant", "Stubborn"],
@@ -95,7 +95,13 @@ describe("creating a world", () => {
     const worldId = await create(input, provider).result;
 
     const row = await connection.db.query.worlds.findFirst({
-      with: { player: true, npcs: true, inventory: true, factions: true, scenes: true },
+      with: {
+        character: { with: { traits: true } },
+        npcs: true,
+        inventory: true,
+        factions: true,
+        scenes: true,
+      },
     });
     expect(row).toMatchObject({
       id: worldId,
@@ -105,7 +111,12 @@ describe("creating a world", () => {
       ...input.settings,
       turnCount: 0,
       endedAt: null,
-      player: { ...input.player, currentStatus: "Road-weary but unhurt" },
+      character: {
+        name: input.character.name,
+        bio: input.character.bio,
+        pronouns: "they/them",
+        currentStatus: "Road-weary but unhurt",
+      },
     });
     expect(row!.worldBible.hiddenPlot).not.toBeNull();
     expect([row!.npcs, row!.inventory, row!.factions].map((list) => list.length)).toEqual([
