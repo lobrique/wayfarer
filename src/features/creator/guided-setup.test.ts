@@ -15,11 +15,12 @@ describe("romance guided setup", () => {
     expect(ROMANCE_ACADEMY_PRESETS.some(({ value }) => value === "low_magic_frontier")).toBe(false);
   });
 
-  it("orders the eight active wizard steps with Inspired By first", () => {
+  it("orders the nine active wizard steps with Inspired By first", () => {
     expect(ROMANCE_GUIDED_STEPS.map(({ step }) => step)).toEqual([
       "inspired_by",
       "branch_world",
       "cast_scope",
+      "shared_coop",
       "world",
       "story",
       "character",
@@ -28,8 +29,8 @@ describe("romance guided setup", () => {
     ]);
   });
 
-  it("names remaining v2 slices after Cast & scope", () => {
-    expect(ROMANCE_V2_UPCOMING.map(({ id }) => id)).toEqual(["shared_coop", "twist_reveal"]);
+  it("names the remaining v2 slice after shared co-op", () => {
+    expect(ROMANCE_V2_UPCOMING.map(({ id }) => id)).toEqual(["twist_reveal"]);
   });
 
   it("starts on starlight academy and detects saved progress", () => {

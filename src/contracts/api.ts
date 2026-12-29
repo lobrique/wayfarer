@@ -12,6 +12,7 @@ import {
 } from "./settings";
 import { branchWorldInputSchema } from "./branch-world";
 import { castScopeInputSchema } from "./cast-scope";
+import { sharedCoopInputSchema } from "./shared-coop";
 import { inspiredByInputSchema } from "./inspired-by";
 import { premiseHookTypeSchema, premiseModeSchema } from "./premise";
 
@@ -80,6 +81,13 @@ export const createWorldRequestSchema = z.object({
     pov: "you_led",
     scope: "campus",
     note: "",
+  }),
+  /** Pass-and-play or partner-library co-op from guided romance; solo by default. */
+  sharedCoop: sharedCoopInputSchema.default({
+    mode: "solo",
+    coPlayerName: "",
+    coPlayerNote: "",
+    handoffNote: "",
   }),
 });
 export type CreateWorldRequest = z.infer<typeof createWorldRequestSchema>;

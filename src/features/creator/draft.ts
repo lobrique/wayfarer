@@ -19,9 +19,11 @@ import {
   EMPTY_BRANCH_WORLD,
   EMPTY_CAST_SCOPE,
   EMPTY_INSPIRED_BY,
+  EMPTY_SHARED_COOP,
   branchWorldInputSchema,
   castScopeInputSchema,
   inspiredByInputSchema,
+  sharedCoopInputSchema,
 } from "@/contracts";
 import { randomRequestId } from "@/random-request-id";
 import { generateWorldTitle } from "@/world-title/generate";
@@ -63,6 +65,7 @@ const draftSchema = z.object({
   inspiredBy: inspiredByInputSchema,
   branchWorld: branchWorldInputSchema,
   castScope: castScopeInputSchema,
+  sharedCoop: sharedCoopInputSchema,
 });
 export type Draft = z.infer<typeof draftSchema>;
 
@@ -100,6 +103,7 @@ export const newDraft = (): Draft => {
     inspiredBy: { ...EMPTY_INSPIRED_BY },
     branchWorld: { ...EMPTY_BRANCH_WORLD },
     castScope: { ...EMPTY_CAST_SCOPE },
+    sharedCoop: { ...EMPTY_SHARED_COOP },
   };
 };
 
@@ -117,7 +121,11 @@ export function romanceGuidedDraftHasProgress(draft: Draft): boolean {
     draft.castScope.castSize !== EMPTY_CAST_SCOPE.castSize ||
     draft.castScope.pov !== EMPTY_CAST_SCOPE.pov ||
     draft.castScope.scope !== EMPTY_CAST_SCOPE.scope ||
-    draft.castScope.note.trim() !== ""
+    draft.castScope.note.trim() !== "" ||
+    draft.sharedCoop.mode !== EMPTY_SHARED_COOP.mode ||
+    draft.sharedCoop.coPlayerName.trim() !== "" ||
+    draft.sharedCoop.coPlayerNote.trim() !== "" ||
+    draft.sharedCoop.handoffNote.trim() !== ""
   );
 }
 
@@ -145,6 +153,7 @@ export const newRomanceGuidedDraft = (): Draft => {
     inspiredBy: { ...EMPTY_INSPIRED_BY },
     branchWorld: { ...EMPTY_BRANCH_WORLD },
     castScope: { ...EMPTY_CAST_SCOPE },
+    sharedCoop: { ...EMPTY_SHARED_COOP },
   };
 };
 
@@ -253,6 +262,7 @@ export type Step =
   | "inspired_by"
   | "branch_world"
   | "cast_scope"
+  | "shared_coop"
   | "world"
   | "story"
   | "character"
@@ -273,11 +283,24 @@ export type Field =
   | "branchWorldSource"
   | "branchWorldWhatIf"
   | "branchWorldNote"
-  | "castScopeNote";
+  | "castScopeNote"
+  | "coPlayerName";
 export interface Problem {
   step: Step;
   field: Field;
   message: string;
+}
+
+function sharedCoopProblems(draft: Draft): Problem[] {
+  const problems: Problem[] = [];
+  if (draft.sharedCoop.mode === "pass_and_play" && !draft.sharedCoop.coPlayerName.trim()) {
+    problems.push({
+      step: "shared_coop",
+      field: "coPlayerName",
+      message: "Name the co-player for pass-and-play, or switch to Solo.",
+    });
+  }
+  return problems;
 }
 
 function branchWorldProblems(draft: Draft): Problem[] {
@@ -302,7 +325,7 @@ function branchWorldProblems(draft: Draft): Problem[] {
 
 /** What still needs filling in, in screen order. */
 export function findProblems(draft: Draft): Problem[] {
-  const problems: Problem[] = [...branchWorldProblems(draft)];
+  const problems: Problem[] = [...branchWorldProblems(draft), ...sharedCoopProblems(draft)];
   if (draft.premiseMode === "own" && !draft.premise.trim()) {
     problems.push({
       step: "premise",
@@ -371,6 +394,7 @@ export function toRequest(draft: Draft): CreateWorldRequest {
     inspiredBy: draft.inspiredBy,
     branchWorld: draft.branchWorld,
     castScope: draft.castScope,
+    sharedCoop: draft.sharedCoop,
   });
 }
 
@@ -425,6 +449,10 @@ export function premisePreviewRequest(
         : undefined,
     branchWorld: draft.branchWorld.mode === "fork" ? draft.branchWorld : undefined,
     castScope: draft.castScope,
+    sharedCoop:
+      draft.sharedCoop.mode !== "solo" || draft.sharedCoop.coPlayerName.trim()
+        ? draft.sharedCoop
+        : undefined,
   };
 }
 
@@ -453,6 +481,7 @@ export function loadDraft(storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.class
         inspiredBy: saved.data.inspiredBy ?? { ...EMPTY_INSPIRED_BY },
         branchWorld: saved.data.branchWorld ?? { ...EMPTY_BRANCH_WORLD },
         castScope: saved.data.castScope ?? { ...EMPTY_CAST_SCOPE },
+        sharedCoop: saved.data.sharedCoop ?? { ...EMPTY_SHARED_COOP },
       });
     }
     const legacy = legacyDraftSchema.safeParse(raw);
@@ -467,6 +496,7 @@ export function loadDraft(storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.class
         inspiredBy: EMPTY_INSPIRED_BY,
         branchWorld: EMPTY_BRANCH_WORLD,
         castScope: EMPTY_CAST_SCOPE,
+        sharedCoop: EMPTY_SHARED_COOP,
       });
       if (migrated.success) return migrated.data;
     }

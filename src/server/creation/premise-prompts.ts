@@ -1,6 +1,6 @@
 import "server-only";
 import type { GeneratePremisePolishRequest, GeneratePremisePreviewRequest } from "@/contracts";
-import { describeCastScope, describeInspiredBy } from "@/contracts";
+import { describeCastScope, describeInspiredBy, describeSharedCoop } from "@/contracts";
 import type { Structure } from "@/contracts/settings";
 import { describeRomanceSettings, describeSettings } from "./game-master";
 
@@ -32,6 +32,7 @@ function sharedContext(
   const inspired = describeInspiredBy(request.inspiredBy);
   const branch = branchWorldLine ?? null;
   const castScope = describeCastScope(request.castScope);
+  const sharedCoop = describeSharedCoop(request.sharedCoop);
   return [
     `World preset id: ${preset}`,
     `Reroll seed: ${seed}`,
@@ -39,6 +40,7 @@ function sharedContext(
     inspired,
     branch,
     castScope,
+    sharedCoop,
     `Structure note: ${STRUCTURE_CONFLICT[settings.structure]}`,
     describeRomanceSettings(settings),
     `Player character:\n${characterBlurb(request)}`,

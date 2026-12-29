@@ -1,6 +1,11 @@
 import "server-only";
 import type { CreateWorldRequest, WorldPreset } from "@/contracts";
-import { castScopeNpcRange, describeCastScope, describeInspiredBy } from "@/contracts";
+import {
+  castScopeNpcRange,
+  describeCastScope,
+  describeInspiredBy,
+  describeSharedCoop,
+} from "@/contracts";
 import type { GeneratedWorld } from "@/contracts/server";
 import { encodePronouns } from "@/server/characters/pronouns";
 import { describeSettings, gameMasterPrompt } from "./game-master";
@@ -89,6 +94,8 @@ ${request.centralConflict}${
       describeInspiredBy(request.inspiredBy) ? `\n\n${describeInspiredBy(request.inspiredBy)}` : ""
     }${branchWorldLine ? `\n\n${branchWorldLine}` : ""}${
       describeCastScope(request.castScope) ? `\n\n${describeCastScope(request.castScope)}` : ""
+    }${
+      describeSharedCoop(request.sharedCoop) ? `\n\n${describeSharedCoop(request.sharedCoop)}` : ""
     }`,
   };
 }

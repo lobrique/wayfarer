@@ -2,6 +2,7 @@ import { z } from "zod";
 import { characterInputSchema } from "./entities";
 import { branchWorldInputSchema } from "./branch-world";
 import { castScopeInputSchema } from "./cast-scope";
+import { sharedCoopInputSchema } from "./shared-coop";
 import { inspiredByInputSchema } from "./inspired-by";
 import { worldPresetSchema, worldSettingsSchema } from "./settings";
 
@@ -30,6 +31,7 @@ const premisePreviewContextSchema = z.object({
   inspiredBy: inspiredByInputSchema.optional(),
   branchWorld: branchWorldInputSchema.optional(),
   castScope: castScopeInputSchema.optional(),
+  sharedCoop: sharedCoopInputSchema.optional(),
 });
 
 export const generatePremisePreviewRequestSchema = premisePreviewContextSchema.extend({

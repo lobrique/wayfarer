@@ -3,6 +3,7 @@ import { AppShell } from "@/components/app-shell";
 import { BackLink } from "@/components/back-link";
 import { filterAcademyBranchSources } from "@/features/creator/branch-sources";
 import { GuidedRomanceCreator } from "@/features/creator/guided-romance-creator";
+import { readAuthConfig } from "@/server/auth/config";
 import { requireSession } from "@/server/auth/require-session";
 import { loadLibrary } from "@/server/world-data/load";
 
@@ -12,6 +13,7 @@ export default async function RomanceNewWorldPage() {
   const session = await requireSession();
   const library = await loadLibrary(session.userId);
   const branchSources = filterAcademyBranchSources(library.worlds);
+  const partnerLibraryAvailable = readAuthConfig()?.partnerPasscode !== null;
 
   return (
     <AppShell
@@ -22,7 +24,10 @@ export default async function RomanceNewWorldPage() {
         </>
       }
     >
-      <GuidedRomanceCreator branchSources={branchSources} />
+      <GuidedRomanceCreator
+        branchSources={branchSources}
+        partnerLibraryAvailable={partnerLibraryAvailable}
+      />
     </AppShell>
   );
 }

@@ -5,7 +5,9 @@ import type { SessionUserId } from "@/server/auth/gate";
 import { toApiErrorBody } from "@/server/http/api-route";
 import { assertValidCharacterTraits } from "@/server/characters/validate-traits";
 import { getModelProvider, type ModelProvider } from "@/server/model";
+import { assertSharedCoopRequest } from "./assert-shared-coop";
 import { generateWorld } from "./generate";
+import { mirrorWorldToPartnerLibrary } from "./mirror-partner-world";
 import { findCreatedWorld, saveWorld } from "./save";
 
 type Progress = Extract<CreateWorldEvent, { type: "progress" }>;
@@ -52,6 +54,7 @@ export function startCreation(
     const saved = await findCreatedWorld(request.requestId, db, userId);
     if (saved) return saved;
     assertValidCharacterTraits(request);
+    assertSharedCoopRequest(request, userId);
 
     const report = (stage: Progress["stage"], title: string | null) => {
       latest = { type: "progress", stage, title };
@@ -65,7 +68,11 @@ export function startCreation(
       { userId, db },
     );
     report("saving", request.title);
-    return saveWorld(request, generated, db, userId);
+    const worldId = await saveWorld(request, generated, db, userId);
+    if (request.sharedCoop.mode === "partner_libraries") {
+      await mirrorWorldToPartnerLibrary(worldId, db).catch(() => undefined);
+    }
+    return worldId;
   }
 
   const job: CreationJob = {
