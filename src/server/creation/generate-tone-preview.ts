@@ -24,7 +24,7 @@ export async function generateTonePreview(
 ): Promise<GeneratedTonePreview> {
   const { object } = await provider.generateObject({
     task: tonePreviewTask,
-    routing: { usageTier: 1 },
+    routing: { usageStop: "saver" },
     system,
     messages: [{ role: "user", content: userPrompt(request) }],
     schema: generatedTonePreviewSchema,

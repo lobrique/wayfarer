@@ -1,7 +1,6 @@
 import "server-only";
 import type { z } from "zod";
 import type { Choice, CreateWorldRequest, CreateWorldStage } from "@/contracts";
-import { modelUsageTierFromStop } from "@/contracts/settings";
 import {
   generatedWorldSchema,
   hiddenPlotSchema,
@@ -12,7 +11,10 @@ import {
   worldBibleSchema,
   type GeneratedWorld,
 } from "@/contracts/server";
+import type { Db } from "@/db/client";
+import type { SessionUserId } from "@/server/auth/gate";
 import { ModelError, type ModelProvider } from "@/server/model";
+import { recordModelUsage } from "@/server/model/usage-budget";
 import { choicesPrompt, openingPrompt, worldPrompt } from "./prompts";
 
 const populatedWorldSchema = generatedWorldSchema.extend({
@@ -37,18 +39,24 @@ export interface NewWorld {
 export type ReportProgress = (stage: CreateWorldStage, title: string | null) => void;
 
 /** Asks the models for a world and its opening scene. Saves nothing. */
+export interface GenerateWorldDeps {
+  userId: SessionUserId;
+  db: Db;
+}
+
 export async function generateWorld(
   request: CreateWorldRequest,
   provider: ModelProvider,
   onProgress: ReportProgress,
-  signal?: AbortSignal,
+  signal: AbortSignal | undefined,
+  deps: GenerateWorldDeps,
 ): Promise<NewWorld> {
   const { settings } = request;
-  const routing = { usageTier: modelUsageTierFromStop(settings.modelUsageStop) };
+  const routing = { usageStop: settings.modelUsageStop };
 
   onProgress("world", null);
   const world = tidy(
-    await askForWorld(request, provider, signal),
+    await askForWorld(request, provider, signal, deps),
     settings.structure === "open_sandbox",
   );
 
@@ -63,6 +71,7 @@ export async function generateWorld(
       signal,
     }),
   );
+  await recordModelUsage(deps.userId, "narration", routing, deps.db);
 
   onProgress("choices", world.title);
   const choicesPrompts = choicesPrompt(request, world, opening.text);
@@ -74,6 +83,7 @@ export async function generateWorld(
     schema: openingChoicesSchema,
     signal,
   });
+  await recordModelUsage(deps.userId, "scene_outcome", routing, deps.db);
 
   return {
     world,
@@ -88,19 +98,22 @@ export async function generateWorld(
 async function askForWorld(
   request: CreateWorldRequest,
   provider: ModelProvider,
-  signal?: AbortSignal,
+  signal: AbortSignal | undefined,
+  deps: GenerateWorldDeps,
 ): Promise<GeneratedWorld> {
   const prompt = worldPrompt(request);
   const schema: z.ZodType<GeneratedWorld> =
     request.settings.structure === "open_sandbox" ? populatedWorldSchema : plottedWorldSchema;
+  const bibleRouting = { usageStop: request.settings.modelUsageStop };
   const { object } = await provider.generateObject({
     task: "world_bible",
-    routing: { usageTier: modelUsageTierFromStop(request.settings.modelUsageStop) },
+    routing: bibleRouting,
     system: prompt.system,
     messages: [{ role: "user", content: prompt.user }],
     schema,
     signal,
   });
+  await recordModelUsage(deps.userId, "world_bible", bibleRouting, deps.db);
   return object;
 }
 

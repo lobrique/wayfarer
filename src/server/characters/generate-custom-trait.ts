@@ -28,7 +28,7 @@ export async function generateCustomTrait(
 ): Promise<GeneratedCustomTrait> {
   const { object } = await provider.generateObject({
     task: customTraitTask,
-    routing: { usageTier: 1 },
+    routing: { usageStop: "saver" },
     system,
     messages: [{ role: "user", content: userPrompt(request, request.type) }],
     schema: generatedCustomTraitSchema,

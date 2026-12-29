@@ -243,7 +243,11 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
                 <ReputationSection factions={data.factions} highlightName={rowHighlight} />
               )}
               {section === "settings" && (
-                <SettingsSection editor={settings} preset={data.world.preset} />
+                <SettingsSection
+                  editor={settings}
+                  preset={data.world.preset}
+                  modelUsageMeter={data.modelUsageMeter}
+                />
               )}
               {section === "story" && (
                 <StorySection

@@ -62,6 +62,7 @@ export function startCreation(
       deps.provider ?? getModelProvider(),
       report,
       AbortSignal.timeout(TIME_LIMIT_MS),
+      { userId, db },
     );
     report("saving", generated.world.title);
     return saveWorld(request, generated, db, userId);

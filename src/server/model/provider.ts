@@ -1,6 +1,6 @@
 import "server-only";
 import type { z } from "zod";
-import type { ModelUsageTier } from "@/contracts";
+import type { ModelUsageStop } from "@/contracts";
 
 /**
  * What a call is for. With the routing hints, this decides which model runs.
@@ -29,7 +29,8 @@ export type ModelTask =
  * into FAST_MODEL, WORLD_MODEL or DIALOGUE_MODEL.
  */
 export interface ModelRouting {
-  usageTier: ModelUsageTier;
+  /** From the world's model_usage_stop (or a one-turn override in play). */
+  usageStop: ModelUsageStop;
   /** The player tapped "Deep Scene" for this turn. */
   deepScene?: boolean;
   /** From the action check. */
