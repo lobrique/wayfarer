@@ -25,6 +25,8 @@ export function testCreateWorldRequest(
       traits: [...TEST_TRAITS],
     },
     openingPremise: null,
+    premiseMode: "surprise",
+    premiseHookType: null,
     settings: { ...DEFAULT_WORLD_SETTINGS, ...settings },
     ...overrides,
   });

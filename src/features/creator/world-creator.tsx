@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Globe, SlidersHorizontal, User, type LucideIcon } from "lucide-react";
+import { Globe, ScrollText, SlidersHorizontal, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type FormEvent } from "react";
@@ -47,6 +47,10 @@ const RulesStep = dynamic(() => import("./rules-step").then((module) => module.R
   loading: StepLoading,
 });
 
+const PremiseStep = dynamic(() => import("./premise-step").then((module) => module.PremiseStep), {
+  loading: StepLoading,
+});
+
 const STEPS: {
   step: Step;
   label: string;
@@ -56,6 +60,7 @@ const STEPS: {
   { step: "world", label: "World", Icon: Globe, Panel: WorldStep },
   { step: "character", label: "Character", Icon: User, Panel: CharacterStep },
   { step: "rules", label: "Rules", Icon: SlidersHorizontal, Panel: RulesStep },
+  { step: "premise", label: "Premise", Icon: ScrollText, Panel: PremiseStep },
 ];
 
 /** Restores a saved draft from browser storage after the server-rendered shell hydrates. */

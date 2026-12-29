@@ -24,6 +24,8 @@ const TABLE: Row[] = [
   ["library_teaser", {}, "fast", "fast", "fast", "fast"],
   ["custom_trait", {}, "fast", "fast", "fast", "fast"],
   ["tone_preview", {}, "fast", "fast", "fast", "fast"],
+  ["premise_preview", {}, "fast", "fast", "fast", "fast"],
+  ["premise_polish", {}, "fast", "fast", "fast", "fast"],
   ["world_bible", EVERY_HINT, "world", "world", "world", "world"],
   ["action_check", EVERY_HINT, "fast", "fast", "fast", "fast"],
   ["scene_outcome", EVERY_HINT, "fast", "fast", "fast", "fast"],

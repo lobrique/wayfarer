@@ -11,7 +11,12 @@ export const MODEL_SLOT_UNITS = {
 export type ModelSlotKind = keyof typeof MODEL_SLOT_UNITS;
 
 /** Tasks that never draw from the Model Usage budget (see §9 guardrails). */
-export const FREE_MODEL_TASKS = ["tone_preview", "custom_trait"] as const;
+export const FREE_MODEL_TASKS = [
+  "tone_preview",
+  "custom_trait",
+  "premise_preview",
+  "premise_polish",
+] as const;
 
 export function billableModelTask(task: string): boolean {
   return !(FREE_MODEL_TASKS as readonly string[]).includes(task);

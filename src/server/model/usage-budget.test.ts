@@ -17,6 +17,7 @@ describe("usage budget", () => {
   it("does not bill tone preview or custom traits", () => {
     expect(billableModelTask("tone_preview")).toBe(false);
     expect(billableModelTask("custom_trait")).toBe(false);
+    expect(billableModelTask("premise_preview")).toBe(false);
   });
 
   it("accumulates units for billable calls and resets on a new month", async () => {

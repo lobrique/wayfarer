@@ -1,15 +1,10 @@
 import type { RngFrequency, WorldPreset } from "@/contracts";
 import { Shuffle } from "lucide-react";
 import { choosePreset, editDraft, reshuffleTitle } from "./draft";
-import { CHOICE, FieldError, INPUT, OptionGroup } from "./fields";
+import { CHOICE, FieldError, INPUT } from "./fields";
 import { CONSEQUENCES, PRESETS, STRUCTURES, type Option } from "./options";
 import { PresetScene } from "./preset-scene";
 import type { StepProps } from "./world-creator";
-
-const PREMISE_MODES: readonly Option<"surprise" | "own">[] = [
-  { value: "surprise", label: "Surprise Me", description: "You find out when you get there." },
-  { value: "own", label: "My Own Premise" },
-];
 
 const DICE_SUMMARY: Record<RngFrequency, string> = {
   off: "no dice",
@@ -75,33 +70,6 @@ export function WorldStep({ draft, onChange, errors }: StepProps) {
           Shown in your library. Must be unique in this account.
         </p>
         {errors.title && <FieldError id="error-title">{errors.title}</FieldError>}
-      </div>
-
-      <div>
-        <OptionGroup
-          legend="Opening premise"
-          name="premise-mode"
-          options={PREMISE_MODES}
-          value={draft.hasOwnPremise ? "own" : "surprise"}
-          onChange={(mode) => onChange(editDraft(draft, { hasOwnPremise: mode === "own" }))}
-        />
-        {draft.hasOwnPremise && (
-          <div className="mt-3">
-            <textarea
-              id="field-premise"
-              aria-label="Your premise"
-              aria-invalid={errors.premise ? true : undefined}
-              aria-describedby={errors.premise ? "error-premise" : undefined}
-              rows={4}
-              maxLength={2000}
-              value={draft.premise}
-              onChange={(event) => onChange(editDraft(draft, { premise: event.target.value }))}
-              placeholder="A lighthouse keeper finds the lamp already lit."
-              className={`${INPUT} py-3`}
-            />
-            {errors.premise && <FieldError id="error-premise">{errors.premise}</FieldError>}
-          </div>
-        )}
       </div>
     </>
   );

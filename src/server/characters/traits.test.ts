@@ -13,6 +13,7 @@ describe("assertValidCharacterTraits", () => {
     titleSeed: 0,
     character: { name: "Ansel Birch", bio: "", traits: [...TEST_TRAITS] },
     openingPremise: null,
+    premiseMode: "surprise",
     settings: {
       tone: "Grounded & Literary",
       structure: "open_sandbox",

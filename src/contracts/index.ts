@@ -10,6 +10,7 @@ export * from "./scene";
 export * from "./settings";
 export * from "./model-pricing";
 export * from "./tone-preview";
+export * from "./premise";
 export * from "./traits";
 export * from "./turn";
 export * from "./world";

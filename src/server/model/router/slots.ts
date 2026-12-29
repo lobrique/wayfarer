@@ -14,7 +14,7 @@ export type ModelSlot = "fast" | "world" | "dialogue";
  * | `narration` of dialogue                  | fast     | world    | dialogue | dialogue |
  * | `narration` of a pivotal scene           | fast     | dialogue | dialogue | dialogue |
  * | `narration` with Deep Scene              | dialogue | dialogue | dialogue | dialogue |
- * | `custom_trait`, `tone_preview`           | fast     | fast     | fast     | fast     |
+ * | `custom_trait`, `tone_preview`, premise  | fast     | fast     | fast     | fast     |
  *
  * Saver pays for a better model only when the player asks for one (Deep Scene) and
  * for the World Bible, which is written once and shapes every later turn.
@@ -30,6 +30,8 @@ export function chooseModelSlot(task: ModelTask, routing: ModelRouting): ModelSl
     case "library_teaser":
     case "custom_trait":
     case "tone_preview":
+    case "premise_preview":
+    case "premise_polish":
       return "fast";
     case "narration":
       return narrationSlot(routing);
