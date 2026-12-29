@@ -243,7 +243,9 @@ export function PlaySession({
               narrativeText: "",
               changes: [],
             }}
-            streamingText={pending.narrative || "…"}
+            streamingText={
+              pending.narrative || (pending.roll ? "…" : "Checking your action…")
+            }
           />
         )}
         <div ref={scrollEnd} />
