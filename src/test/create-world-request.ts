@@ -27,6 +27,7 @@ export function testCreateWorldRequest(
     openingPremise: null,
     premiseMode: "surprise",
     premiseHookType: null,
+    centralConflict: "You must earn trust before anyone shares what they know.",
     settings: { ...DEFAULT_WORLD_SETTINGS, ...settings },
     ...overrides,
   });

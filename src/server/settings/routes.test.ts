@@ -92,7 +92,11 @@ describe("PATCH settings", () => {
       loveInterestMode: "triangle" as const,
     };
     const response = await call(PATCH, settings);
-    expect(await response.json()).toEqual({ ...settings, storyMode: "both" });
+    expect(await response.json()).toEqual({
+      ...settings,
+      storyMode: "both",
+      magicTechLevel: pellsLanding.world.magicTechLevel,
+    });
     expect(await savedWorld()).toMatchObject(settings);
   });
 

@@ -50,6 +50,7 @@ describe("client contracts", () => {
       character: { name: "Ansel Birch", bio: "", traits: [...TEST_TRAITS] },
       openingPremise: null,
       premiseMode: "surprise",
+      centralConflict: "A quiet tension waits beneath ordinary days.",
       settings: clientContracts.DEFAULT_WORLD_SETTINGS,
     };
     const { mechanicsMode: _mode, ...settings } = request.settings;

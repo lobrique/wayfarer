@@ -88,6 +88,8 @@ export const worlds = pgTable(
       .$type<LoveInterestMode>()
       .notNull()
       .default("single"),
+    magicTechLevel: smallint("magic_tech_level").notNull().default(50),
+    centralConflict: text("central_conflict").notNull().default(""),
     /** Holds the hidden plot. Never select it for a client-facing response. */
     worldBible: jsonb("world_bible").$type<WorldBible>().notNull(),
     currentLocation: text("current_location").notNull(),
@@ -139,6 +141,7 @@ export const worlds = pgTable(
     check("worlds_turn_length_check", oneOf(t.turnLength, turnLengthSchema.options)),
     check("worlds_rng_frequency_check", oneOf(t.rngFrequency, rngFrequencySchema.options)),
     check("worlds_model_usage_stop_check", oneOf(t.modelUsageStop, modelUsageStopSchema.options)),
+    check("worlds_magic_tech_level_check", sql`${t.magicTechLevel} between 0 and 100`),
     check("worlds_turn_count_check", sql`${t.turnCount} >= 0`),
     check("worlds_ended_check", sql`(${t.endedAt} is null) = (${t.endedReason} is null)`),
   ],

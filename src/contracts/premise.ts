@@ -14,7 +14,7 @@ export const premiseHookTypeSchema = z.enum([
 ]);
 export type PremiseHookType = z.infer<typeof premiseHookTypeSchema>;
 
-export const premiseModeSchema = z.enum(["surprise", "own", "pick_three"]);
+export const premiseModeSchema = z.enum(["surprise", "own", "pick_three", "roll_for_it"]);
 export type PremiseMode = z.infer<typeof premiseModeSchema>;
 
 const premisePreviewContextSchema = z.object({
@@ -35,6 +35,7 @@ export const premiseOptionSchema = z.object({
   /** Short card label, fiction only. */
   label: z.string().trim().min(1).max(80),
   premise: z.string().trim().min(1).max(600),
+  centralConflict: z.string().trim().min(1).max(240),
 });
 export type PremiseOption = z.infer<typeof premiseOptionSchema>;
 

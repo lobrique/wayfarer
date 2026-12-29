@@ -10,6 +10,7 @@ import type {
   TurnLength,
   WorldSettings,
 } from "@/contracts";
+import { magicTechShortLabel } from "@/contracts/magic-tech";
 
 interface Option {
   label: string;
@@ -106,6 +107,7 @@ export const SETTING_NAMES: Record<keyof WorldSettings, string> = {
   heatLevel: "Heat level",
   romancePacing: "Romance pacing",
   loveInterestMode: "Love interests",
+  magicTechLevel: "Magic / technology",
 };
 
 export function describeSetting<Name extends keyof WorldSettings>(
@@ -137,6 +139,8 @@ export function describeSetting<Name extends keyof WorldSettings>(
       return ROMANCE_PACING[settings.romancePacing].label;
     case "loveInterestMode":
       return LOVE_INTEREST_MODE[settings.loveInterestMode].label;
+    case "magicTechLevel":
+      return magicTechShortLabel(settings.magicTechLevel);
     case "toneCustom":
       return settings.toneCustom ?? settings.tone;
     default:

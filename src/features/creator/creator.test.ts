@@ -28,6 +28,7 @@ const completeDraft = () =>
     name: "Ansel Birch",
     traits: [...TEST_TRAITS],
     premise: "The ferry brings you in after dusk.",
+    centralConflict: "You must earn trust before the landing shares what it knows.",
   });
 
 describe("presets", () => {

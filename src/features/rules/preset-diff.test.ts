@@ -26,6 +26,7 @@ describe("preset rule diff", () => {
       tone: DEFAULT_WORLD_SETTINGS.tone,
       consequences: DEFAULT_WORLD_SETTINGS.consequences,
       storyMode: "adventure",
+      magicTechLevel: 25,
     });
   });
 });

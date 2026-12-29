@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_MAGIC_TECH_LEVEL } from "./magic-tech";
 
 export const worldPresetSchema = z.enum([
   "low_magic_frontier",
@@ -84,6 +85,8 @@ export const worldSettingsSchema = z.object({
   heatLevel: heatLevelSchema.default("fade_to_black"),
   romancePacing: romancePacingSchema.default("steady"),
   loveInterestMode: loveInterestModeSchema.default("single"),
+  /** How much magic vs advanced technology flavors the world (0 mundane, 100 wonder/tech). */
+  magicTechLevel: z.number().int().min(0).max(100).default(DEFAULT_MAGIC_TECH_LEVEL),
 });
 export type WorldSettings = z.infer<typeof worldSettingsSchema>;
 
@@ -102,7 +105,15 @@ export const DEFAULT_WORLD_SETTINGS: WorldSettings = {
   heatLevel: "fade_to_black",
   romancePacing: "steady",
   loveInterestMode: "single",
+  magicTechLevel: DEFAULT_MAGIC_TECH_LEVEL,
 };
+
+export {
+  clampMagicTechLevel,
+  DEFAULT_MAGIC_TECH_LEVEL,
+  describeMagicTechLevel,
+  magicTechShortLabel,
+} from "./magic-tech";
 
 /** Normalizes tone fields from a preset pick or custom text. */
 export function normalizeToneFields(
