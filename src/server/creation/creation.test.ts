@@ -165,6 +165,55 @@ describe("creating a world", () => {
     expect(user).toContain("frost on the chapel");
   });
 
+  it("mirrors partner library worlds when shared co-op requests it", async () => {
+    vi.stubEnv("WAYFARER_PASSCODE", "primary-fake-pass");
+    vi.stubEnv("WAYFARER_PARTNER_PASSCODE", "partner-fake-pass");
+    vi.stubEnv("SESSION_SECRET", crypto.randomUUID() + crypto.randomUUID());
+
+    const provider = createFakeModelProvider();
+    const worldId = await create(
+      request({
+        title: "Twin Lanterns",
+        sharedCoop: {
+          mode: "partner_libraries",
+          coPlayerName: "",
+          coPlayerNote: "",
+          handoffNote: "",
+        },
+      }),
+      provider,
+    ).result;
+
+    const [primaryLib, partnerLib] = await Promise.all([
+      loadLibrary("primary", connection.db),
+      loadLibrary("partner", connection.db),
+    ]);
+    expect(primaryLib.worlds).toHaveLength(1);
+    expect(primaryLib.worlds[0]!.id).toBe(worldId);
+    expect(partnerLib.worlds).toHaveLength(1);
+    expect(partnerLib.worlds[0]!.title).toBe("Twin Lanterns");
+  });
+
+  it("passes guided romance shared co-op into world generation", async () => {
+    const provider = createFakeModelProvider();
+    await create(
+      request({
+        sharedCoop: {
+          mode: "pass_and_play",
+          coPlayerName: "Rowan Vale",
+          coPlayerNote: "rival across the frozen pond",
+          handoffNote: "pass after choices appear",
+        },
+      }),
+      provider,
+    ).result;
+    const worldCall = provider.calls.find((call) => call.task === "world_bible")!;
+    const user = worldCall.messages[0]!.content as string;
+    expect(user).toContain("Shared co-op");
+    expect(user).toContain("Rowan Vale");
+    expect(user).toContain("frozen pond");
+  });
+
   it("passes guided romance cast and scope into world generation", async () => {
     const provider = createFakeModelProvider();
     await create(

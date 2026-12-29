@@ -3,11 +3,6 @@ import type { Step } from "./draft";
 /** Later v2 romance slices (after Branch world). */
 export const ROMANCE_V2_UPCOMING = [
   {
-    id: "shared_coop",
-    label: "Shared co-op",
-    blurb: "Play the same world with someone else, pass-and-play style.",
-  },
-  {
     id: "twist_reveal",
     label: "Twist reveal",
     blurb: "Hide a secret beat from yourself until the story earns it.",
@@ -18,6 +13,7 @@ export const ROMANCE_GUIDED_STEPS: { step: Step; label: string }[] = [
   { step: "inspired_by", label: "Inspired by" },
   { step: "branch_world", label: "Branch world" },
   { step: "cast_scope", label: "Cast & scope" },
+  { step: "shared_coop", label: "Shared co-op" },
   { step: "world", label: "Academy" },
   { step: "story", label: "Story" },
   { step: "character", label: "You" },

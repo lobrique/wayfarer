@@ -43,6 +43,7 @@ export interface StepProps {
   errors: Partial<Record<Field, string>>;
   presets?: readonly PresetOption[];
   branchSources?: readonly LibraryWorldSummary[];
+  partnerLibraryAvailable?: boolean;
 }
 
 function StepLoading() {
@@ -101,6 +102,7 @@ export interface CreatorWizardProps {
   footerHint?: (ctx: { step: Step; stepIndex: number; stepCount: number }) => ReactNode;
   primaryCtaLabel?: (ctx: { step: Step; nextLabel: string | null; failed: boolean }) => string;
   branchSources?: readonly LibraryWorldSummary[];
+  partnerLibraryAvailable?: boolean;
 }
 
 export function buildClassicSteps(): WizardStepDef[] {
@@ -118,6 +120,7 @@ export function CreatorWizard({
   footerHint,
   primaryCtaLabel,
   branchSources = [],
+  partnerLibraryAvailable = false,
 }: CreatorWizardProps) {
   const router = useRouter();
   const [draft, setDraft] = useState(initialDraft);
@@ -221,6 +224,7 @@ export function CreatorWizard({
           errors={errors}
           presets={presets}
           branchSources={branchSources}
+          partnerLibraryAvailable={partnerLibraryAvailable}
         />
       </div>
       <button
