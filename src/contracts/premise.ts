@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { characterInputSchema } from "./entities";
+import { branchWorldInputSchema } from "./branch-world";
 import { inspiredByInputSchema } from "./inspired-by";
 import { worldPresetSchema, worldSettingsSchema } from "./settings";
 
@@ -26,6 +27,7 @@ const premisePreviewContextSchema = z.object({
   seed: z.number().int().nonnegative(),
   /** Guided romance only; optional for classic flows. */
   inspiredBy: inspiredByInputSchema.optional(),
+  branchWorld: branchWorldInputSchema.optional(),
 });
 
 export const generatePremisePreviewRequestSchema = premisePreviewContextSchema.extend({

@@ -13,6 +13,7 @@ export * from "./npc-colors";
 export * from "./tone-preview";
 export * from "./premise";
 export * from "./inspired-by";
+export * from "./branch-world";
 export * from "./traits";
 export * from "./turn";
 export * from "./world";
