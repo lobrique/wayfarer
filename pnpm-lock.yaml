@@ -20,12 +20,12 @@ importers:
       '@ai-sdk/xai':
         specifier: ^5.0.70
         version: 5.0.70(zod@4.6.7)
-      '@fontsource-variable/instrument-sans':
-        specifier: ^6.0.0
-        version: 6.0.0
-      '@fontsource-variable/literata':
+      '@fontsource-variable/source-sans-3':
         specifier: ^6.0.1
         version: 6.0.1
+      '@fontsource-variable/source-serif-4':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@vercel/functions':
         specifier: ^4.0.8
         version: 4.0.8
@@ -733,11 +733,11 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@fontsource-variable/instrument-sans@6.0.0':
-    resolution: {integrity: sha512-UJWJYFz3JCywONO20dGkJZKIUUgQqQ0RmjMrI57pbz+YbujPUWU1bwyvLo+/mNy/e0Hi6H7qJwVdtkD0zrQn2A==}
+  '@fontsource-variable/source-sans-3@6.0.1':
+    resolution: {integrity: sha512-5bfe9YT3MvsDi9LvHMcdn3PtMjNrGPrV89g8k0+H39kuEr8n6hRVCd+LI21mY0FiVUKiSyBIOOWQolWzGbA22Q==}
 
-  '@fontsource-variable/literata@6.0.1':
-    resolution: {integrity: sha512-o0hn2H+rGdjZA6ynW99fGfvxlP3BxlXoQUy0xIVgCkSHPNSuU/jN+h67er5eYgQTI9Vxc6mB6UCvKt4C4/8+fA==}
+  '@fontsource-variable/source-serif-4@6.0.2':
+    resolution: {integrity: sha512-5sg7AUyv+h+nOM1vFmr1v/lq0Ud/8oAImPRlL1qVR3TclKjmrzzVEszwJE5h8dxaBdupsZ21+2ZoQLvtdOvbnA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3723,9 +3723,9 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@fontsource-variable/instrument-sans@6.0.0': {}
+  '@fontsource-variable/source-sans-3@6.0.1': {}
 
-  '@fontsource-variable/literata@6.0.1': {}
+  '@fontsource-variable/source-serif-4@6.0.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

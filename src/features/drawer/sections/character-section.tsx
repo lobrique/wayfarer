@@ -6,7 +6,7 @@ export function CharacterSection({ player, world }: { player: Player; world: Wor
   return (
     <>
       <SectionHeading>{player.name}</SectionHeading>
-      {player.bio && <p className="mt-2 font-serif leading-relaxed">{player.bio}</p>}
+      {player.bio && <p className="prose-story mt-2">{player.bio}</p>}
       <dl className="mt-5 space-y-4">
         <Detail term="Traits">
           <ul className="mt-1 flex flex-wrap gap-2">
