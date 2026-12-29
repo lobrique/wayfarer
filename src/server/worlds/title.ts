@@ -11,8 +11,13 @@ export function assertPgUniqueViolation(
   constraint: string,
   onMatch: () => never,
 ): void {
-  const cause = error !== null && typeof error === "object" && "cause" in error ? error.cause : error;
-  if (cause === null || typeof cause !== "object" || (cause as { code?: string }).code !== "23505") {
+  const cause =
+    error !== null && typeof error === "object" && "cause" in error ? error.cause : error;
+  if (
+    cause === null ||
+    typeof cause !== "object" ||
+    (cause as { code?: string }).code !== "23505"
+  ) {
     return;
   }
   const name =

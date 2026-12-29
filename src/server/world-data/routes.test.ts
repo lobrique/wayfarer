@@ -93,10 +93,7 @@ describe("DELETE world", () => {
   });
 
   it("answers not found when the world was already soft-deleted", async () => {
-    await connection.db
-      .update(worlds)
-      .set({ deletedAt: new Date() })
-      .where(eq(worlds.id, worldId));
+    await connection.db.update(worlds).set({ deletedAt: new Date() }).where(eq(worlds.id, worldId));
     expect(await errorOf(await call())).toEqual({ status: 404, code: "not_found" });
   });
 
