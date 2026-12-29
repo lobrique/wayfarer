@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { WorldSummary } from "@/contracts";
-import { PresetScene } from "@/features/creator/preset-scene";
+import { WorldBanner } from "./world-banner";
 import { PlayerErrorAlert } from "@/features/player-error-alert";
 import { DeleteWorldDialog } from "./delete-world-dialog";
 import { DeleteWorldError, requestDeleteWorld } from "./delete-world";
@@ -48,7 +48,7 @@ export function LibraryWorldCard({ world }: { world: WorldSummary }) {
 
   return (
     <li className="relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface hover:border-accent">
-      <PresetScene preset={world.preset} className="h-20 w-full" />
+      <WorldBanner preset={world.preset} bannerSeed={world.bannerSeed} className="h-20 w-full" />
       <button
         type="button"
         disabled={busy}
