@@ -71,6 +71,13 @@
       "when": 1798539416250,
       "tag": "0009_story_mode_p4_npc_colors",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798539985244,
+      "tag": "0010_story_mode_p5_npc_meters",
+      "breakpoints": true
     }
   ]
 }

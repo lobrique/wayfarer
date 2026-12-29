@@ -202,10 +202,18 @@ export const npcs = pgTable(
     inScene: boolean("in_scene").notNull().default(false),
     /** Primary romantic arc NPC (love-interest rules); gets a dedicated palette slot. */
     isLoveInterest: boolean("is_love_interest").notNull().default(false),
+    /** Romantic warmth toward the player; -10 to +10. */
+    affectionScore: smallint("affection_score").notNull().default(0),
+    /** Possessive or rivalrous tension; -10 to +10. */
+    jealousyScore: smallint("jealousy_score").notNull().default(0),
+    /** Optional tie to a faction row for standing on the People card. */
+    factionName: text("faction_name"),
   },
   (t) => [
     uniqueIndex("npcs_world_name_unique").on(t.worldId, sql`lower(${t.name})`),
     check("npcs_relationship_score_check", scoreInRange(t.relationshipScore)),
+    check("npcs_affection_score_check", scoreInRange(t.affectionScore)),
+    check("npcs_jealousy_score_check", scoreInRange(t.jealousyScore)),
     check("npcs_color_index_check", sql`${t.colorIndex} >= 0 and ${t.colorIndex} < 8`),
   ],
 );
