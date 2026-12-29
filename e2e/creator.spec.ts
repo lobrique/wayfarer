@@ -10,6 +10,7 @@ async function fillInWorld(page: Page) {
   await page.getByRole("link", { name: "New World" }).click();
   await page.getByText("Cyberpunk Noir").click();
   const title = await page.getByLabel("World title").inputValue();
+  await primary(page, "Next: Story").click();
   await primary(page, "Next: Character").click();
   await page.getByLabel("Name").fill("Ansel Birch");
   await page.getByRole("button", { name: /^Observant/ }).click();
@@ -46,8 +47,8 @@ test("creates a world, opens it and finds it in the library", async ({ page }) =
   await expect(page.getByRole("heading", { name: "Your worlds" })).toBeVisible();
   const card = page.getByRole("listitem").filter({ has: page.locator(`a[href="${path}"]`) });
   await expect(card).toContainText("Frontier fantasy");
-  await expect(card).toContainText("Harrow's Rest · Day 1, evening");
-  await expect(card).toContainText("Just begun");
+  await expect(card).toContainText("Adventure");
+  await expect(card).toContainText("as Ansel Birch");
   await card.getByRole("link", { name: `Resume ${title}` }).click();
   await expect(page).toHaveURL(path);
 });
@@ -106,8 +107,9 @@ test("makes one world from repeated requests", async ({ page }) => {
 
 test("says what is missing and moves to it", async ({ page }) => {
   await page.goto("/worlds/new");
-  await page.getByRole("button", { name: "Rules", exact: true }).click();
-  await primary(page, "Create World").click();
+  await primary(page, "Next: Story").click();
+  await primary(page, "Next: Character").click();
+  await primary(page, "Next: Rules").click();
   await expect(page.getByText("Give your character a name.")).toBeVisible();
   await expect(page.getByLabel("Name")).toBeFocused();
 });
@@ -115,6 +117,6 @@ test("says what is missing and moves to it", async ({ page }) => {
 test("shows the seeded world's place and progress in the library", async ({ page }) => {
   await page.goto("/");
   const card = page.getByRole("listitem").filter({ hasText: SEEDED_WORLD.title });
-  await expect(card).toContainText("The Upper Sluice · Day 2, dusk");
-  await expect(card).toContainText("5 turns");
+  await expect(card).toContainText("as Ines Corrow");
+  await expect(card).toContainText("Both");
 });

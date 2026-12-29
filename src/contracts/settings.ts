@@ -35,6 +35,13 @@ export type ModelUsageStop = z.infer<typeof modelUsageStopSchema>;
 export const mechanicsModeSchema = z.enum(["narrative_only", "full_rpg"]);
 export type MechanicsMode = z.infer<typeof mechanicsModeSchema>;
 
+/**
+ * What the story emphasizes. Relationship mode hides adventure mechanics on the
+ * client and blocks death; adventure keeps combat and exploration systems.
+ */
+export const storyModeSchema = z.enum(["adventure", "relationship", "both"]);
+export type StoryMode = z.infer<typeof storyModeSchema>;
+
 export const heatLevelSchema = z.enum(["fade_to_black", "steamy", "explicit"]);
 export type HeatLevel = z.infer<typeof heatLevelSchema>;
 
@@ -73,6 +80,7 @@ export const worldSettingsSchema = z.object({
    * the field out does not change a world that was set to narrative only.
    */
   mechanicsMode: mechanicsModeSchema.default("full_rpg"),
+  storyMode: storyModeSchema.default("both"),
   heatLevel: heatLevelSchema.default("fade_to_black"),
   romancePacing: romancePacingSchema.default("steady"),
   loveInterestMode: loveInterestModeSchema.default("single"),
@@ -90,6 +98,7 @@ export const DEFAULT_WORLD_SETTINGS: WorldSettings = {
   tapToRoll: false,
   modelUsageStop: "balanced",
   mechanicsMode: "full_rpg",
+  storyMode: "both",
   heatLevel: "fade_to_black",
   romancePacing: "steady",
   loveInterestMode: "single",

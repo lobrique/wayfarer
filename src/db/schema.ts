@@ -21,6 +21,7 @@ import {
   heatLevelSchema,
   loveInterestModeSchema,
   mechanicsModeSchema,
+  storyModeSchema,
   modelUsageStopSchema,
   romancePacingSchema,
   rngFrequencySchema,
@@ -31,6 +32,7 @@ import {
   type HeatLevel,
   type LoveInterestMode,
   type MechanicsMode,
+  type StoryMode,
   type ModelUsageStop,
   type RomancePacing,
   type RngFrequency,
@@ -73,6 +75,7 @@ export const worlds = pgTable(
     modelUsageStop: text("model_usage_stop").$type<ModelUsageStop>().notNull(),
     undoUsedThisTurn: boolean("undo_used_this_turn").notNull().default(false),
     mechanicsMode: text("mechanics_mode").$type<MechanicsMode>().notNull().default("full_rpg"),
+    storyMode: text("story_mode").$type<StoryMode>().notNull().default("both"),
     heatLevel: text("heat_level").$type<HeatLevel>().notNull().default("fade_to_black"),
     romancePacing: text("romance_pacing").$type<RomancePacing>().notNull().default("steady"),
     loveInterestMode: text("love_interest_mode")
@@ -114,6 +117,7 @@ export const worlds = pgTable(
       .where(sql`${t.deletedAt} is null`),
     check("worlds_preset_check", oneOf(t.preset, worldPresetSchema.options)),
     check("worlds_mechanics_mode_check", oneOf(t.mechanicsMode, mechanicsModeSchema.options)),
+    check("worlds_story_mode_check", oneOf(t.storyMode, storyModeSchema.options)),
     check("worlds_heat_level_check", oneOf(t.heatLevel, heatLevelSchema.options)),
     check("worlds_romance_pacing_check", oneOf(t.romancePacing, romancePacingSchema.options)),
     check(

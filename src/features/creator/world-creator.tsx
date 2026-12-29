@@ -1,7 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Globe, ScrollText, SlidersHorizontal, User, type LucideIcon } from "lucide-react";
+import {
+  BookHeart,
+  Globe,
+  ScrollText,
+  SlidersHorizontal,
+  User,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type FormEvent } from "react";
@@ -51,6 +58,11 @@ const PremiseStep = dynamic(() => import("./premise-step").then((module) => modu
   loading: StepLoading,
 });
 
+const StoryModeStep = dynamic(
+  () => import("./story-mode-step").then((module) => module.StoryModeStep),
+  { loading: StepLoading },
+);
+
 const STEPS: {
   step: Step;
   label: string;
@@ -58,6 +70,7 @@ const STEPS: {
   Panel: ComponentType<StepProps>;
 }[] = [
   { step: "world", label: "World", Icon: Globe, Panel: WorldStep },
+  { step: "story", label: "Story", Icon: BookHeart, Panel: StoryModeStep },
   { step: "character", label: "Character", Icon: User, Panel: CharacterStep },
   { step: "rules", label: "Rules", Icon: SlidersHorizontal, Panel: RulesStep },
   { step: "premise", label: "Premise", Icon: ScrollText, Panel: PremiseStep },

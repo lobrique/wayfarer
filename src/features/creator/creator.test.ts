@@ -39,7 +39,7 @@ describe("presets", () => {
   });
 
   it("start from the defaults in the spec", () => {
-    expect(newDraft().settings).toEqual(DEFAULT_WORLD_SETTINGS);
+    expect(newDraft().settings).toEqual(presetSettings("low_magic_frontier"));
     expect(presetSettings("custom")).toEqual(DEFAULT_WORLD_SETTINGS);
   });
 

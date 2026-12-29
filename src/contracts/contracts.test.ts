@@ -70,6 +70,9 @@ describe("client contracts", () => {
     expect(
       clientContracts.updateSettingsRequestSchema.safeParse({ mechanicsMode: "dice" }).success,
     ).toBe(false);
+    expect(clientContracts.updateSettingsRequestSchema.parse({ storyMode: "adventure" })).toEqual(
+      {},
+    );
   });
 
   it("accepts an NPC with or without the consistency fields", () => {

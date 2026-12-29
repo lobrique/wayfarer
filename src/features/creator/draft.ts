@@ -182,7 +182,7 @@ export function poolTraitsInDraft(draft: Draft): PoolTrait[] {
     .filter((trait): trait is PoolTrait => trait !== undefined);
 }
 
-export type Step = "world" | "character" | "rules" | "premise";
+export type Step = "world" | "story" | "character" | "rules" | "premise";
 export type Field =
   "premise" | "title" | "name" | "traits" | "tone" | "pronouns" | "goal" | "fear" | "bio";
 export interface Problem {

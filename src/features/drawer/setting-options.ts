@@ -5,6 +5,7 @@ import type {
   ModelUsageStop,
   RomancePacing,
   RngFrequency,
+  StoryMode,
   Structure,
   TurnLength,
   WorldSettings,
@@ -75,6 +76,15 @@ export const ROMANCE_PACING: Record<RomancePacing, Option> = {
   fast: { label: "Fast", description: "Chemistry and milestones can escalate quickly." },
 };
 
+export const STORY_MODE: Record<StoryMode, Option> = {
+  adventure: { label: "Adventure", description: "Exploration, danger, and mechanical stakes." },
+  relationship: {
+    label: "Relationship",
+    description: "Romance and social drama without adventure mechanics.",
+  },
+  both: { label: "Both", description: "Relationship beats plus full adventure systems." },
+};
+
 export const LOVE_INTEREST_MODE: Record<LoveInterestMode, Option> = {
   single: { label: "Single", description: "One primary romantic arc." },
   triangle: { label: "Love triangle", description: "Two viable interests." },
@@ -92,6 +102,7 @@ export const SETTING_NAMES: Record<keyof WorldSettings, string> = {
   turnLength: "Turn length",
   turnLengthAdaptive: "Adaptive turn length",
   mechanicsMode: "Mechanics",
+  storyMode: "Story mode",
   heatLevel: "Heat level",
   romancePacing: "Romance pacing",
   loveInterestMode: "Love interests",
@@ -118,6 +129,8 @@ export function describeSetting<Name extends keyof WorldSettings>(
       return settings.turnLengthAdaptive ? "On" : "Off";
     case "mechanicsMode":
       return settings.mechanicsMode === "narrative_only" ? "Narrative only" : "Full RPG";
+    case "storyMode":
+      return STORY_MODE[settings.storyMode].label;
     case "heatLevel":
       return HEAT_LEVEL[settings.heatLevel].label;
     case "romancePacing":

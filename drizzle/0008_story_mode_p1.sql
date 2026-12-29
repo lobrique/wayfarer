@@ -1,0 +1,2 @@
+ALTER TABLE "worlds" ADD COLUMN "story_mode" text DEFAULT 'both' NOT NULL;--> statement-breakpoint
+ALTER TABLE "worlds" ADD CONSTRAINT "worlds_story_mode_check" CHECK ("worlds"."story_mode" in ('adventure', 'relationship', 'both'));

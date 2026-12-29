@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import type { LibraryWorldSummary } from "@/contracts";
+import { storyModeCardLabel } from "@/features/creator/story-mode-step";
 import { formatRelativeTime } from "@/lib/format-relative-time";
 import { WorldBanner } from "./world-banner";
 import { PlayerErrorAlert } from "@/features/player-error-alert";
@@ -107,6 +108,9 @@ export function LibraryWorldCard({ world }: { world: LibraryWorldSummary }) {
           <div className="flex flex-wrap gap-2 text-xs font-medium">
             <span className="rounded-full border border-line px-2.5 py-1 text-muted">
               {world.genre}
+            </span>
+            <span className="rounded-full border border-line px-2.5 py-1 text-muted">
+              {storyModeCardLabel(world.storyMode)}
             </span>
             {world.ending ? (
               <span className="rounded-full border border-danger px-2.5 py-1 text-danger">

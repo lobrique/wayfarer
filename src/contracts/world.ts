@@ -2,7 +2,7 @@ import { z } from "zod";
 import { characterSchema, factionSchema, inventoryItemSchema, npcSchema } from "./entities";
 import { sceneSchema } from "./scene";
 import { modelUsageMeterSchema } from "./model-pricing";
-import { worldPresetSchema, worldSettingsSchema } from "./settings";
+import { storyModeSchema, worldPresetSchema, worldSettingsSchema } from "./settings";
 
 export const worldEndingSchema = z.object({
   reason: z.string(),
@@ -27,6 +27,7 @@ export const worldSummarySchema = z.object({
   bannerSeed: z.number().int().positive(),
   /** One-line library hook; updated after each saved turn. */
   lastTeaser: z.string(),
+  storyMode: storyModeSchema,
   /** When the player last took a turn (or created the world). */
   lastPlayedAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),

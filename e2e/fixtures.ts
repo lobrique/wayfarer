@@ -35,7 +35,6 @@ export const worldRequest = () => {
       rngFrequency: "key_moments",
       tapToRoll: false,
       modelUsageStop: "balanced",
-      undoUsedThisTurn: false,
     },
   };
 };

@@ -25,6 +25,7 @@ describe("preset rule diff", () => {
     expect(resetRulesPatch("low_magic_frontier", edited)).toEqual({
       tone: DEFAULT_WORLD_SETTINGS.tone,
       consequences: DEFAULT_WORLD_SETTINGS.consequences,
+      storyMode: "adventure",
     });
   });
 });

@@ -92,7 +92,7 @@ describe("PATCH settings", () => {
       loveInterestMode: "triangle" as const,
     };
     const response = await call(PATCH, settings);
-    expect(await response.json()).toEqual(settings);
+    expect(await response.json()).toEqual({ ...settings, storyMode: "both" });
     expect(await savedWorld()).toMatchObject(settings);
   });
 
