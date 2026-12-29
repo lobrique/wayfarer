@@ -23,7 +23,9 @@ async function fillInWorld(page: Page) {
 
 test("creates a world, opens it and finds it in the library", async ({ page }) => {
   const title = await fillInWorld(page);
+  await page.getByRole("button", { name: "Rules" }).click();
   await expect(page.getByRole("radio", { name: "Gritty & Noir" })).toBeChecked();
+  await expect(page.getByText("Morally gray stakes")).toBeVisible();
   await page.getByText("Hardcore").click();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
