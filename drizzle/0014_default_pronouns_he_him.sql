@@ -1,0 +1,1 @@
+ALTER TABLE "characters" ALTER COLUMN "pronouns" SET DEFAULT 'he/him';

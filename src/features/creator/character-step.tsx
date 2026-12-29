@@ -1,4 +1,9 @@
-import { pronounsPresetSchema, type GeneratedCustomTrait, type TraitType } from "@/contracts";
+import {
+  DEFAULT_PRONOUNS,
+  pronounsPresetSchema,
+  type GeneratedCustomTrait,
+  type TraitType,
+} from "@/contracts";
 import { Shuffle, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -86,9 +91,7 @@ export function CharacterStep({ draft, onChange, errors }: StepProps) {
           onChange={(event) =>
             onChange(
               editDraft(draft, {
-                pronouns: event.target.checked
-                  ? { kind: "custom", value: "" }
-                  : { kind: "preset", value: "they/them" },
+                pronouns: event.target.checked ? { kind: "custom", value: "" } : DEFAULT_PRONOUNS,
               }),
             )
           }

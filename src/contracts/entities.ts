@@ -18,7 +18,7 @@ export const pronounsSchema = z.discriminatedUnion("kind", [
 ]);
 export type Pronouns = z.infer<typeof pronounsSchema>;
 
-export const DEFAULT_PRONOUNS = { kind: "preset", value: "they/them" } as const satisfies Pronouns;
+export const DEFAULT_PRONOUNS = { kind: "preset", value: "he/him" } as const satisfies Pronouns;
 
 const characterNameSchema = z.string().trim().min(1).max(40);
 const characterBackgroundSchema = z.string().trim().max(500);
