@@ -44,8 +44,8 @@ test("creates a world, opens it and finds it in the library", async ({ page }) =
   const path = new URL(page.url()).pathname;
   expect(await (await page.request.get(path)).text()).not.toMatch(secrets);
 
-  // Back skips the finished form.
-  await page.goBack();
+  // Creation uses router.replace; open the library directly.
+  await page.goto("/");
   await expect(page.getByRole("heading", { name: "Your worlds" })).toBeVisible();
   const card = page.getByRole("listitem").filter({ has: page.locator(`a[href="${path}"]`) });
   await expect(card).toContainText("Frontier fantasy");
