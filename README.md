@@ -66,13 +66,36 @@ On the same machine and the same local database (unset `DATABASE_URL` or keep yo
 
 Add to Home Screen over plain HTTP on a LAN dev URL is unreliable; use HTTPS on Vercel (or similar) for the install you keep.
 
-### Stuck loading skeleton on LAN dev (`/worlds/new`)
+### Stuck or slow on **New world** (`/worlds/new`)
 
-The new-world page is a client form. The server intentionally renders placeholder bars until JavaScript hydrates (`WorldCreator`). If dev assets are blocked, the document loads but hydration never runs.
+The creator is mostly client-side. After C2, trait pools made the bundle larger; the world step should appear in the initial HTML, and later steps load on demand. If you still see only gray bars for many seconds on `127.0.0.1`, check the browser console for script errors and run the steps under [After pulling C1/C2](#after-pulling-c1c2-character-schema).
+
+#### LAN dev only
+
+If dev assets are blocked, the document loads but client JavaScript never runs.
 
 1. **Network (same tab, LAN URL):** Reload and filter for `_next`. Failed script or chunk requests with status **403** mean `ALLOWED_DEV_ORIGINS` is missing, wrong, or dev was not restarted after `.env.local` changed. Fix: `ALLOWED_DEV_ORIGINS=<lan-ip>` (or `192.168.1.*`), `pnpm dev:lan`, confirm the `[wayfarer] allowedDevOrigins` line on startup. `--hostname 0.0.0.0` is for reachability from other devices; the allowlist fixes asset blocking for any non-`localhost` hostname, including opening the Network URL on the same Mac.
 2. **Console:** If `_next/static` scripts are **200** or **304** but Firefox repeats `can't connect to ws://…/_next/hmr`, that is **Turbopack hot reload only** — it does not block the new-world form after the first load. Reload manually after code changes. For everyday work on the Mac when Cursor is not stealing `localhost`, use `http://127.0.0.1:3000` (or `localhost`) so HMR uses loopback. Other red errors after scripts load point to a runtime bug.
 3. **Schema:** If only some API routes fail, run `pnpm db:migrate` after pulling (C1+). `/worlds/new` does not need migrations to render; a migrate gap will not cause this skeleton by itself.
+
+### After pulling C1/C2 (character schema)
+
+Character fields and traits need the latest schema in your local database:
+
+```bash
+git pull
+pnpm install
+pnpm db:migrate
+```
+
+If migrate errors mention missing tables or bad columns against an old in-process DB, stop `pnpm dev` and reset dev storage:
+
+```bash
+rm -rf .data/dev
+pnpm db:migrate   # PGlite recreates on next dev start
+```
+
+Then restart `pnpm dev`. `/worlds/new` does not call the database to render; migrate problems show up when you **Create world**, not as an endless skeleton on loopback.
 
 #### Firefox on a LAN IP (`ws://192.168.x.x:…/_next/hmr`)
 
