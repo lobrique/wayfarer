@@ -89,6 +89,33 @@ describe("client-facing world data", () => {
   });
 });
 
+describe("library sort", () => {
+  let connection: DbConnection;
+
+  beforeAll(async () => {
+    connection = await createTestDb();
+    const older = copyWorldFixture(pellsLanding, 4, "Older tale");
+    older.world.lastPlayedAt = new Date("2010-01-01T00:00:00.000Z");
+    older.world.updatedAt = older.world.lastPlayedAt;
+    const seeded = copyWorldFixture(pellsLanding, 5, "Middle tale");
+    seeded.world.lastPlayedAt = new Date("2020-06-01T00:00:00.000Z");
+    seeded.world.updatedAt = seeded.world.lastPlayedAt;
+    const newer = copyWorldFixture(pellsLanding, 6, "Newer tale");
+    newer.world.lastPlayedAt = new Date("2030-06-01T00:00:00.000Z");
+    newer.world.updatedAt = newer.world.lastPlayedAt;
+    const { db } = connection;
+    await insertWorldFixture(db, older);
+    await insertWorldFixture(db, seeded);
+    await insertWorldFixture(db, newer);
+  });
+  afterAll(() => connection.close());
+
+  it("lists worlds by most recently played first", async () => {
+    const titles = (await loadLibrary("primary", connection.db)).worlds.map((world) => world.title);
+    expect(titles).toEqual(["Newer tale", "Middle tale", "Older tale"]);
+  });
+});
+
 describe("toStateChanges", () => {
   it("shows a renamed NPC under the new name and skips changes the player cannot see", () => {
     const update = {

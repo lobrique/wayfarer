@@ -9,6 +9,7 @@ import type { AuthConfig } from "./config";
 const PUBLIC_PATHS = new Set([
   "/unlock",
   "/api/unlock",
+  "/api/sign-out",
   "/manifest.webmanifest",
   "/icon.svg",
   "/apple-icon.png",

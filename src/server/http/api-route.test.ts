@@ -132,7 +132,9 @@ describe("apiRoute", () => {
 });
 
 describe("route handlers", () => {
-  const files = globSync("src/app/api/**/route.ts").filter((file) => !file.includes("api/unlock/"));
+  const files = globSync("src/app/api/**/route.ts").filter(
+    (file) => !file.includes("api/unlock/") && !file.includes("api/sign-out/"),
+  );
 
   it("all go through apiRoute", () => {
     const unwrapped = files.filter((file) => {
