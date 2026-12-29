@@ -3,7 +3,9 @@ import { isUuid, randomRequestId } from "./random-request-id";
 
 describe("randomRequestId", () => {
   it("returns a UUID string from randomUUID when available", () => {
-    const spy = vi.spyOn(crypto, "randomUUID").mockReturnValue("6f1b0f0e-9c57-4c1c-8f5e-0a4f6f0f7b11");
+    const spy = vi
+      .spyOn(crypto, "randomUUID")
+      .mockReturnValue("6f1b0f0e-9c57-4c1c-8f5e-0a4f6f0f7b11");
     expect(randomRequestId()).toBe("6f1b0f0e-9c57-4c1c-8f5e-0a4f6f0f7b11");
     expect(isUuid(randomRequestId())).toBe(true);
     spy.mockRestore();
