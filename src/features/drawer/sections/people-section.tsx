@@ -1,17 +1,29 @@
 import type { Npc } from "@/contracts";
+import { namesMatch, useScrollToHighlight } from "../highlight-row";
 import { ScoreMeter } from "../score-meter";
 import { EmptyNote, SectionHeading, Tag } from "./section-parts";
 
-export function PeopleSection({ npcs }: { npcs: Npc[] }) {
+export function PeopleSection({
+  npcs,
+  highlightName,
+}: {
+  npcs: Npc[];
+  highlightName?: string;
+}) {
+  const listRef = useScrollToHighlight(highlightName, npcs.length);
   return (
     <>
       <SectionHeading>People</SectionHeading>
       {npcs.length === 0 ? (
         <EmptyNote>You have not met anyone yet.</EmptyNote>
       ) : (
-        <ul className="divide-y divide-line">
+        <ul ref={listRef} className="divide-y divide-line">
           {npcs.map((npc) => (
-            <li key={npc.id} className="py-5">
+            <li
+              key={npc.id}
+              data-highlight={namesMatch(npc.name, highlightName) ? "true" : undefined}
+              className="py-5 data-[highlight=true]:-mx-2 data-[highlight=true]:rounded-lg data-[highlight=true]:px-2 data-[highlight=true]:ring-2 data-[highlight=true]:ring-accent motion-reduce:transition-none"
+            >
               <div className="flex items-start justify-between gap-3">
                 <h4 className="font-serif text-lg font-medium">{npc.name}</h4>
                 {!npc.isActive && <Tag>No longer around</Tag>}

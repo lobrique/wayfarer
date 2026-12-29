@@ -26,6 +26,50 @@ function formatDelta(delta: number): string {
   return "0";
 }
 
+const PLACEHOLDER_LABEL = /^(none|n\/a|same|null)$/i;
+
+/** Weak models sometimes emit placeholder strings; hide those from pills only. */
+export function isPlaceholderStateText(value: string): boolean {
+  return PLACEHOLDER_LABEL.test(value.trim());
+}
+
+/** Drops state changes that would show incoherent placeholder text. */
+export function filterStateChangesForDisplay(changes: StateChange[]): StateChange[] {
+  return changes.filter(shouldDisplayStateChange);
+}
+
+function shouldDisplayStateChange(change: StateChange): boolean {
+  switch (change.kind) {
+    case "npc_met":
+      return (
+        !isPlaceholderStateText(change.name) && !isPlaceholderStateText(change.role)
+      );
+    case "relationship":
+      return (
+        !isPlaceholderStateText(change.name) &&
+        (change.label === null || !isPlaceholderStateText(change.label))
+      );
+    case "item_gained":
+    case "item_lost":
+      return !isPlaceholderStateText(change.name);
+    case "faction_met":
+      return (
+        !isPlaceholderStateText(change.name) && !isPlaceholderStateText(change.label)
+      );
+    case "reputation":
+      return (
+        !isPlaceholderStateText(change.name) &&
+        (change.label === null || !isPlaceholderStateText(change.label))
+      );
+    case "location":
+      return !isPlaceholderStateText(change.name);
+    case "status":
+      return !isPlaceholderStateText(change.label);
+    case "world_ended":
+      return !isPlaceholderStateText(change.reason);
+  }
+}
+
 /** Short label for a state-change pill. */
 export function formatStateChange(change: StateChange): string {
   switch (change.kind) {
