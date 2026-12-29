@@ -23,8 +23,11 @@ async function fillInWorld(page: Page) {
 
 test("creates a world, opens it and finds it in the library", async ({ page }) => {
   const title = await fillInWorld(page);
+  await page.getByRole("button", { name: "Rules" }).click();
   await expect(page.getByRole("radio", { name: "Gritty & Noir" })).toBeChecked();
+  await expect(page.getByText("Morally gray stakes")).toBeVisible();
   await page.getByText("Hardcore").click();
+  await primary(page, "Next: Premise").click();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -33,7 +36,7 @@ test("creates a world, opens it and finds it in the library", async ({ page }) =
   const reply = page.waitForResponse((response) => response.url().endsWith("/api/worlds"));
   await primary(page, "Create World").click();
   await expect(page.getByText("You duck under the lintel at Harrow's Rest")).toBeVisible();
-  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
 
   // The fake provider's hidden plot and secret facts.
   const secrets = /mass grave|Warden Oske|road closed again|hiddenPlot|worldBible|isSecret/;
