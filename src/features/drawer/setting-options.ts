@@ -1,7 +1,10 @@
 import type {
   Consequences,
+  HeatLevel,
+  LoveInterestMode,
   ModelUsageTier,
   Pacing,
+  RomancePacing,
   RngFrequency,
   Structure,
   WorldSettings,
@@ -44,6 +47,33 @@ export const PACING: Record<Pacing, Option> = {
   novel: { label: "Novel", description: "4 to 6 paragraphs a turn." },
 };
 
+export const HEAT_LEVEL: Record<HeatLevel, Option> = {
+  fade_to_black: {
+    label: "Fade to black",
+    description: "Intimate moments cut away before explicit detail.",
+  },
+  steamy: {
+    label: "Steamy",
+    description: "Sensual scenes with strong implication, not graphic detail.",
+  },
+  explicit: {
+    label: "Explicit",
+    description: "Adult intimate scenes when the story earns them.",
+  },
+};
+
+export const ROMANCE_PACING: Record<RomancePacing, Option> = {
+  slow_burn: { label: "Slow burn", description: "Romance unfolds gradually over many scenes." },
+  steady: { label: "Steady", description: "A natural, moderate romantic pace." },
+  fast: { label: "Fast", description: "Chemistry and milestones can escalate quickly." },
+};
+
+export const LOVE_INTEREST_MODE: Record<LoveInterestMode, Option> = {
+  single: { label: "Single", description: "One primary romantic arc." },
+  triangle: { label: "Love triangle", description: "Two viable interests." },
+  harem: { label: "Multiple", description: "Several romantic interests." },
+};
+
 export const SETTING_NAMES: Record<keyof WorldSettings, string> = {
   modelUsageTier: "Model usage",
   rngFrequency: "Dice rolls",
@@ -52,6 +82,9 @@ export const SETTING_NAMES: Record<keyof WorldSettings, string> = {
   consequences: "Consequences",
   pacing: "Turn length",
   mechanicsMode: "Mechanics",
+  heatLevel: "Heat level",
+  romancePacing: "Romance pacing",
+  loveInterestMode: "Love interests",
 };
 
 export function describeSetting<Name extends keyof WorldSettings>(
@@ -71,6 +104,12 @@ export function describeSetting<Name extends keyof WorldSettings>(
       return PACING[settings.pacing].label;
     case "mechanicsMode":
       return settings.mechanicsMode === "narrative_only" ? "Narrative only" : "Full RPG";
+    case "heatLevel":
+      return HEAT_LEVEL[settings.heatLevel].label;
+    case "romancePacing":
+      return ROMANCE_PACING[settings.romancePacing].label;
+    case "loveInterestMode":
+      return LOVE_INTEREST_MODE[settings.loveInterestMode].label;
     default:
       return settings.tone;
   }

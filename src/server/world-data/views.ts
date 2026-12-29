@@ -55,6 +55,9 @@ export function toWorldSettings(row: WorldRowForClient): WorldSettings {
     rngFrequency: row.rngFrequency,
     modelUsageTier: row.modelUsageTier,
     mechanicsMode: row.mechanicsMode,
+    heatLevel: row.heatLevel,
+    romancePacing: row.romancePacing,
+    loveInterestMode: row.loveInterestMode,
   };
 }
 

@@ -1,8 +1,11 @@
 import {
   DEFAULT_WORLD_SETTINGS,
   type Consequences,
+  type HeatLevel,
+  type LoveInterestMode,
   type ModelUsageTier,
   type Pacing,
+  type RomancePacing,
   type RngFrequency,
   type Structure,
   type WorldPreset,
@@ -68,6 +71,8 @@ export const PRESETS: readonly PresetOption[] = [
       structure: "sandbox_with_plot",
       consequences: "forgiving",
       rngFrequency: "off",
+      romancePacing: "slow_burn",
+      loveInterestMode: "single",
     },
     traits: ["Stargazer", "Night-Owl Scholar"],
   },
@@ -81,6 +86,8 @@ export const PRESETS: readonly PresetOption[] = [
       structure: "open_sandbox",
       consequences: "forgiving",
       rngFrequency: "off",
+      romancePacing: "slow_burn",
+      loveInterestMode: "single",
     },
     traits: ["Soft-Spoken", "Secret Romantic"],
   },
@@ -94,6 +101,8 @@ export const PRESETS: readonly PresetOption[] = [
       structure: "focused_questline",
       consequences: "realistic",
       rngFrequency: "key_moments",
+      romancePacing: "slow_burn",
+      loveInterestMode: "triangle",
     },
     traits: ["Spell-Prone", "Rule-Bender"],
   },
@@ -107,6 +116,9 @@ export const PRESETS: readonly PresetOption[] = [
       structure: "focused_questline",
       consequences: "forgiving",
       rngFrequency: "off",
+      romancePacing: "steady",
+      heatLevel: "steamy",
+      loveInterestMode: "single",
     },
     traits: ["Quick-Witted", "Guarded Heart"],
   },
@@ -121,6 +133,8 @@ export const PRESETS: readonly PresetOption[] = [
       structure: "sandbox_with_plot",
       consequences: "realistic",
       rngFrequency: "key_moments",
+      romancePacing: "slow_burn",
+      loveInterestMode: "single",
     },
     traits: ["Steadfast", "Restrained"],
   },
@@ -135,6 +149,8 @@ export const PRESETS: readonly PresetOption[] = [
       structure: "sandbox_with_plot",
       consequences: "forgiving",
       rngFrequency: "off",
+      romancePacing: "steady",
+      loveInterestMode: "triangle",
     },
     traits: ["House Loyal", "Politically Savvy"],
   },
@@ -192,6 +208,48 @@ export const DICE: readonly Option<RngFrequency>[] = [
   { value: "off", label: "Off", description: "No dice. The story decides." },
   { value: "key_moments", label: "Key Moments", description: "A d20 for high-stakes moves only." },
   { value: "frequent", label: "Frequent", description: "A d20 for any contested move." },
+];
+
+export const HEAT_LEVELS: readonly Option<HeatLevel>[] = [
+  {
+    value: "fade_to_black",
+    label: "Fade to black",
+    description: "Tension and intimacy cut away before explicit detail.",
+  },
+  {
+    value: "steamy",
+    label: "Steamy",
+    description: "Sensual scenes with strong implication, not graphic detail.",
+  },
+  {
+    value: "explicit",
+    label: "Explicit",
+    description: "Adult intimate scenes when the story earns them.",
+  },
+];
+
+export const ROMANCE_PACINGS: readonly Option<RomancePacing>[] = [
+  {
+    value: "slow_burn",
+    label: "Slow burn",
+    description: "Attraction and milestones unfold gradually.",
+  },
+  { value: "steady", label: "Steady", description: "Romance at a natural, moderate pace." },
+  { value: "fast", label: "Fast", description: "Chemistry and beats can escalate quickly." },
+];
+
+export const LOVE_INTEREST_MODES: readonly Option<LoveInterestMode>[] = [
+  { value: "single", label: "Single", description: "One primary romantic arc." },
+  {
+    value: "triangle",
+    label: "Love triangle",
+    description: "Two viable interests, no forced early choice.",
+  },
+  {
+    value: "harem",
+    label: "Multiple",
+    description: "Several romantic interests; player sets the focus.",
+  },
 ];
 
 export const MODEL_USAGE: Record<ModelUsageTier, { label: string; description: string }> = {

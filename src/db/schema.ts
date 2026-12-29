@@ -18,15 +18,21 @@ import {
 // contracts must stay type-only here because drizzle-kit cannot load "server-only".
 import {
   consequencesSchema,
+  heatLevelSchema,
+  loveInterestModeSchema,
   mechanicsModeSchema,
   pacingSchema,
+  romancePacingSchema,
   rngFrequencySchema,
   structureSchema,
   worldPresetSchema,
   type Consequences,
+  type HeatLevel,
+  type LoveInterestMode,
   type MechanicsMode,
   type ModelUsageTier,
   type Pacing,
+  type RomancePacing,
   type RngFrequency,
   type Structure,
   type WorldPreset,
@@ -62,6 +68,12 @@ export const worlds = pgTable(
     rngFrequency: text("rng_frequency").$type<RngFrequency>().notNull(),
     modelUsageTier: smallint("model_usage_tier").$type<ModelUsageTier>().notNull(),
     mechanicsMode: text("mechanics_mode").$type<MechanicsMode>().notNull().default("full_rpg"),
+    heatLevel: text("heat_level").$type<HeatLevel>().notNull().default("fade_to_black"),
+    romancePacing: text("romance_pacing").$type<RomancePacing>().notNull().default("steady"),
+    loveInterestMode: text("love_interest_mode")
+      .$type<LoveInterestMode>()
+      .notNull()
+      .default("single"),
     /** Holds the hidden plot. Never select it for a client-facing response. */
     worldBible: jsonb("world_bible").$type<WorldBible>().notNull(),
     currentLocation: text("current_location").notNull(),
@@ -83,6 +95,12 @@ export const worlds = pgTable(
     index("worlds_user_id_idx").on(t.userId),
     check("worlds_preset_check", oneOf(t.preset, worldPresetSchema.options)),
     check("worlds_mechanics_mode_check", oneOf(t.mechanicsMode, mechanicsModeSchema.options)),
+    check("worlds_heat_level_check", oneOf(t.heatLevel, heatLevelSchema.options)),
+    check("worlds_romance_pacing_check", oneOf(t.romancePacing, romancePacingSchema.options)),
+    check(
+      "worlds_love_interest_mode_check",
+      oneOf(t.loveInterestMode, loveInterestModeSchema.options),
+    ),
     check("worlds_structure_check", oneOf(t.structure, structureSchema.options)),
     check("worlds_consequences_check", oneOf(t.consequences, consequencesSchema.options)),
     check("worlds_pacing_check", oneOf(t.pacing, pacingSchema.options)),

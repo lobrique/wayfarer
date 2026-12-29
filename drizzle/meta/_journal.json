@@ -29,6 +29,13 @@
       "when": 1798527886531,
       "tag": "0003_character_schema_c1",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798531249465,
+      "tag": "0004_romance_settings",
+      "breakpoints": true
     }
   ]
 }

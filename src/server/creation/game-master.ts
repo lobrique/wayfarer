@@ -1,5 +1,14 @@
 import "server-only";
-import type { Consequences, Pacing, RngFrequency, Structure, WorldSettings } from "@/contracts";
+import type {
+  Consequences,
+  HeatLevel,
+  LoveInterestMode,
+  Pacing,
+  RomancePacing,
+  RngFrequency,
+  Structure,
+  WorldSettings,
+} from "@/contracts";
 
 const STRUCTURE: Record<Structure, string> = {
   open_sandbox: "Open sandbox. There is no main plot. The world reacts to what the player pursues.",
@@ -26,6 +35,39 @@ const DICE: Record<RngFrequency, string> = {
   frequent: "Frequent. The server rolls for any contested social, stealth, skill or combat move.",
 };
 
+const HEAT_LEVEL: Record<HeatLevel, string> = {
+  fade_to_black:
+    "Fade to black. Romantic tension may build, but intimate moments cut away before explicit detail.",
+  steamy:
+    "Steamy. Sensual scenes may include partial detail and strong implication; avoid graphic anatomy.",
+  explicit:
+    "Explicit. Adult intimate scenes may be described when the story earns them; keep them consensual.",
+};
+
+const ROMANCE_PACING: Record<RomancePacing, string> = {
+  slow_burn:
+    "Slow burn. Attraction and relationship beats unfold gradually over many scenes.",
+  steady: "Steady. Romance develops at a moderate, natural pace.",
+  fast: "Fast. Chemistry and relationship milestones may escalate quickly when pursued.",
+};
+
+const LOVE_INTEREST: Record<LoveInterestMode, string> = {
+  single:
+    "Single love interest. Center one primary romantic arc unless the player clearly opens another.",
+  triangle:
+    "Love triangle. Two viable romantic interests; do not force a choice until the story supports it.",
+  harem:
+    "Multiple love interests. Several characters may pursue or reciprocate; respect player focus and consent.",
+};
+
+export function describeRomanceSettings(settings: WorldSettings): string {
+  return [
+    `Heat: ${HEAT_LEVEL[settings.heatLevel]}`,
+    `Romance pacing: ${ROMANCE_PACING[settings.romancePacing]}`,
+    `Love interests: ${LOVE_INTEREST[settings.loveInterestMode]}`,
+  ].join("\n");
+}
+
 export function describeSettings(settings: WorldSettings): string {
   return [
     `Tone: ${settings.tone}`,
@@ -33,6 +75,7 @@ export function describeSettings(settings: WorldSettings): string {
     `Consequences: ${CONSEQUENCES[settings.consequences]}`,
     `Pacing: ${PACING[settings.pacing]}`,
     `Dice: ${DICE[settings.rngFrequency]}`,
+    describeRomanceSettings(settings),
   ].join("\n");
 }
 
@@ -46,6 +89,8 @@ export function gameMasterPrompt(settings: WorldSettings): string {
 - Keep NPCs distinct and consistent. Give each their own speech rhythm, agenda and memory of past interactions. NPCs do not exist just to agree with the player.
 - Show, don't summarize. Avoid generic AI cliches ("a shiver runs down your spine", "little did you know", "testament to"). Ground every scene in concrete sensory details and specific consequences.
 - Choices: offer 3 to 4 genuinely distinct choices (different approaches: bold, diplomatic, cautious, observant), and mark any clearly risky choice as risky. Never force the player down one rail.
+- Adults only: players are 18+. Any romance or intimacy is between consenting adults only. Never involve minors in romantic or sexual situations.
+- Content limits: honor the configured heat level and love-interest shape. Additional per-world content limits may be added later; until then, stay within heat and consent rules.
 
 This world's settings:
 ${describeSettings(settings)}`;

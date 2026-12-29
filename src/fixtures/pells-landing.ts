@@ -487,6 +487,9 @@ export const pellsLanding: WorldFixture = {
     rngFrequency: "key_moments",
     modelUsageTier: 2,
     mechanicsMode: "full_rpg",
+    heatLevel: "fade_to_black",
+    romancePacing: "steady",
+    loveInterestMode: "single",
     worldBible: {
       premise:
         "A surveyor arrives at a river landing whose river is disappearing, and nobody official will admit it.",
