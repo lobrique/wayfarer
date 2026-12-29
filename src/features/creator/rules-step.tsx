@@ -2,6 +2,7 @@ import {
   isPresetTone,
   MODEL_USAGE_COST_HINTS,
   normalizeToneFields,
+  TONE_PRESET_DESCRIPTIONS,
   TONE_PRESETS,
   typicalTurnBudgetHint,
 } from "@/contracts";
@@ -30,8 +31,16 @@ import type { StepProps } from "./creator-wizard";
 
 const OWN_TONE = "own";
 const TONES: readonly Option<string>[] = [
-  ...TONE_PRESETS.map((tone) => ({ value: tone, label: tone })),
-  { value: OWN_TONE, label: "My Own" },
+  ...TONE_PRESETS.map((tone) => ({
+    value: tone,
+    label: tone,
+    description: TONE_PRESET_DESCRIPTIONS[tone],
+  })),
+  {
+    value: OWN_TONE,
+    label: "My Own",
+    description: "Write a short phrase that names the voice you want.",
+  },
 ];
 
 export function RulesStep({ draft, onChange, errors }: StepProps) {
@@ -63,7 +72,7 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
         </p>
         <OptionGroup
           name="tone"
-          layout="grid"
+          layout="list"
           options={TONES}
           value={isPresetToneSelected ? settings.tone : OWN_TONE}
           onChange={(tone) => setTone(tone === OWN_TONE ? "" : tone)}

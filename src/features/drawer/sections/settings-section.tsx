@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import {
   MODEL_USAGE_COST_HINTS,
+  TONE_PRESET_DESCRIPTIONS,
   TONE_PRESETS,
   typicalTurnBudgetHint,
   type ModelUsageMeter,
@@ -354,16 +355,17 @@ function ToneField({
         }}
         className="mt-2 min-h-11 w-full rounded-lg border border-muted bg-canvas px-3 text-base"
       />
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-col gap-2">
         {TONE_PRESETS.map((tonePreset) => (
           <button
             key={tonePreset}
             type="button"
             aria-pressed={tone === tonePreset}
             onClick={() => commit(tonePreset)}
-            className="min-h-11 rounded-lg border border-line px-3 text-sm aria-pressed:border-accent aria-pressed:font-medium"
+            className="flex min-h-11 flex-col items-start rounded-lg border border-line bg-surface px-3 py-2.5 text-start aria-pressed:border-accent aria-pressed:bg-accent/15"
           >
-            {tonePreset}
+            <span className="text-sm font-medium">{tonePreset}</span>
+            <span className="text-sm text-muted">{TONE_PRESET_DESCRIPTIONS[tonePreset]}</span>
           </button>
         ))}
       </div>

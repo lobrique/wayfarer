@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Faction, Npc } from "@/contracts";
+import { npcAffinityBandClass } from "./npc-affinity-band";
 import { meterAxisLabel } from "./npc-meter-label";
 import { resolveNpcFactionStanding } from "./npc-faction-standing";
 import { partitionNpcs } from "./partition-npcs";
@@ -89,6 +90,15 @@ describe("resolveNpcFactionStanding", () => {
       factions,
     );
     expect(standing?.factionName).toBe("River Toll Office");
+  });
+});
+
+describe("npcAffinityBandClass", () => {
+  it("returns portrait-play warm and hostile bands outside neutral trust", () => {
+    expect(npcAffinityBandClass(2)).toContain("portrait-play:border-accent");
+    expect(npcAffinityBandClass(-3)).toContain("portrait-play:border-danger");
+    expect(npcAffinityBandClass(0)).toBeUndefined();
+    expect(npcAffinityBandClass(1)).toBeUndefined();
   });
 });
 
