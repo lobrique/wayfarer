@@ -13,6 +13,7 @@ import {
   type NpcRow,
 } from "@/db/schema";
 import { findByName } from "./names";
+import { normalizeStateDiffEnding } from "./normalize-ending";
 import { applyScoreDelta } from "./scores";
 
 export interface ApplyDiffResult {
@@ -154,7 +155,8 @@ export async function applyStateDiff(
     factionRows = factionRows.map((faction) => (faction.id === row.id ? saved! : faction));
   }
 
-  const ending = diff.ending;
+  const ending = normalizeStateDiffEnding(diff.ending);
+  storedDiff.ending = ending;
   if (ending) {
     await tx
       .update(worlds)

@@ -37,6 +37,49 @@ async function savedWorld() {
   return connection.db.query.worlds.findFirst({ where: eq(worlds.id, worldId) });
 }
 
+describe("placeholder story endings", () => {
+  beforeAll(async () => {
+    connection = await createTestDb();
+  });
+  afterAll(() => connection.close());
+  beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
+
+  it("does not end the world when the model sends a placeholder reason", async () => {
+    const ctx = await loadTurnContext(worldId, "primary", connection.db);
+    const stateBefore = buildStateBefore(
+      ctx.world,
+      ctx.player,
+      ctx.npcs,
+      ctx.inventory,
+      ctx.factions,
+    );
+
+    const { world } = await saveTurn(
+      {
+        worldId,
+        playerId: ctx.player.id,
+        requestId: crypto.randomUUID(),
+        turnNumber: 6,
+        userAction: "Press on.",
+        roll: null,
+        narrativeText: "You continue.",
+        choices: [{ id: "1", text: "Rest.", isRisky: false }],
+        stateDiff: { ...emptyStateDiff(), ending: { reason: "n/a" } },
+        stateBefore,
+        modelUsed: "fake",
+        rollingSummaryAtStart: savedStory,
+        rollingSummaryNext: null,
+        summaryChanged: false,
+      },
+      connection.db,
+    );
+
+    expect(world.ending).toBeNull();
+    expect((await savedWorld())?.endedAt).toBeNull();
+    expect((await savedWorld())?.endedReason).toBeNull();
+  });
+});
+
 describe("turn save and story edits", () => {
   beforeAll(async () => {
     connection = await createTestDb();

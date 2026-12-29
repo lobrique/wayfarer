@@ -6,7 +6,7 @@ import type { ApiErrorBody, Choice, PlayData, RollResult, TurnAction } from "@/c
 import type { ModelUsageTier } from "@/contracts";
 import { AppShell } from "@/components/app-shell";
 import { loadEarlierScenes } from "./load-scenes";
-import { PlayFooter } from "./play-footer";
+import { PlayEndedFooter, PlayFooter } from "./play-footer";
 import { SceneArticle } from "./scene-article";
 import { submitTurn } from "./submit-turn";
 import { undoTurn } from "./undo-turn";
@@ -191,7 +191,14 @@ export function PlaySession({
         </>
       }
       footer={
-        ended ? undefined : (
+        ended ? (
+          <PlayEndedFooter
+            canUndo={world.turnCount > 0}
+            onUndo={() => void handleUndo()}
+            busy={busy}
+            errorMessage={error?.message ?? null}
+          />
+        ) : (
           <PlayFooter
             choices={footerChoices}
             modelUsageTier={modelUsageTier}
