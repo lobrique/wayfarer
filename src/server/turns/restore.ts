@@ -31,7 +31,15 @@ export async function restoreSnapshot(
 
   await tx
     .update(characters)
-    .set({ currentStatus: snapshot.player.currentStatus })
+    .set({
+      currentStatus: snapshot.player.currentStatus,
+      ...(snapshot.player.fortunePoints !== undefined
+        ? { fortunePoints: snapshot.player.fortunePoints }
+        : {}),
+      ...(snapshot.player.coinBalance !== undefined
+        ? { coinBalance: snapshot.player.coinBalance }
+        : {}),
+    })
     .where(eq(characters.id, characterId));
 
   const npcIds = snapshot.npcs.map((row) => row.id);
@@ -86,6 +94,8 @@ export async function restoreSnapshot(
             description: row.description,
             quantity: row.quantity,
             isKeyItem: row.isKeyItem,
+            isUsable: row.isUsable ?? false,
+            useEffect: row.useEffect ?? null,
           },
         });
     }

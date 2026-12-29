@@ -33,6 +33,8 @@ export const stateDiffSchema = z.object({
   /** Adds to the quantity when the player already carries the item. */
   itemsGained: z.array(newItemSchema),
   itemsLost: z.array(z.object({ name: nameSchema, quantity: z.number().int().min(1) })),
+  /** Omitted when coin did not change. Applied to `characters.coin_balance` after clamping. */
+  coinDelta: z.number().int().min(-9999).max(9999).optional(),
   factionsAdded: z.array(newFactionSchema),
   factionsUpdated: z.array(
     z.object({
@@ -82,7 +84,11 @@ export const worldSnapshotSchema = z.object({
     endedAt: z.iso.datetime().nullable(),
     endedReason: z.string().nullable(),
   }),
-  player: z.object({ currentStatus: z.string() }),
+  player: z.object({
+    currentStatus: z.string(),
+    fortunePoints: z.number().int().nonnegative().optional(),
+    coinBalance: z.number().int().nonnegative().optional(),
+  }),
   npcs: z.array(
     z.object({
       id: z.uuid(),
@@ -113,6 +119,8 @@ export const worldSnapshotSchema = z.object({
       description: z.string(),
       quantity: z.number().int().positive(),
       isKeyItem: z.boolean(),
+      isUsable: z.boolean().optional(),
+      useEffect: z.enum(["restore_condition"]).nullable().optional(),
     }),
   ),
   factions: z.array(

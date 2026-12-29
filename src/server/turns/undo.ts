@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import type { UndoResponse } from "@/contracts";
 import { getDb, type Db } from "@/db/client";
@@ -17,7 +17,7 @@ function requireWorldId(worldId: string): void {
   if (!z.uuid().safeParse(worldId).success) throw worldNotFound();
 }
 
-/** Removes the latest turn and restores the snapshot from before it ran. */
+/** Removes one or more turns and restores the snapshot from before the anchor turn ran. */
 export async function undoTurn(
   worldId: string,
   userId: SessionUserId,
@@ -39,15 +39,16 @@ export async function undoTurn(
         undoBlockedMessage(settings.consequences, world.undoUsedThisTurn),
       );
     }
-    if (turnNumber !== world.turnCount || turnNumber < 1) {
+
+    if (turnNumber < 0 || turnNumber > world.turnCount) {
+      throw new ApiError("stale_turn", "That turn has passed.");
+    }
+    if (turnNumber === 0 && world.turnCount === 0) {
       throw new ApiError("stale_turn", "That turn has passed.");
     }
 
-    const scene = await tx.query.scenes.findFirst({
-      where: and(eq(scenes.worldId, worldId), eq(scenes.turnNumber, turnNumber)),
-    });
-    if (!scene?.stateBefore) {
-      throw new ApiError("stale_turn", "That turn has passed.");
+    if (turnNumber < world.turnCount && settings.consequences !== "forgiving") {
+      throw new ApiError("invalid_request", "Only the latest turn can be undone in this world.");
     }
 
     const character = await tx.query.characters.findFirst({
@@ -55,12 +56,28 @@ export async function undoTurn(
     });
     if (!character) throw worldNotFound();
 
-    const written = scene.stateDiff.rollingSummaryWritten;
+    const anchorTurn = turnNumber === world.turnCount ? turnNumber : turnNumber + 1;
+    const anchor = await tx.query.scenes.findFirst({
+      where: and(eq(scenes.worldId, worldId), eq(scenes.turnNumber, anchorTurn)),
+    });
+    if (!anchor?.stateBefore) {
+      throw new ApiError("stale_turn", "That turn has passed.");
+    }
+
+    const topScene =
+      turnNumber === world.turnCount
+        ? anchor
+        : await tx.query.scenes.findFirst({
+            where: and(eq(scenes.worldId, worldId), eq(scenes.turnNumber, world.turnCount)),
+          });
+    const written = topScene?.stateDiff.rollingSummaryWritten;
     const restoreSummary = written !== undefined && world.rollingSummary === written;
 
-    await restoreSnapshot(tx, worldId, character.id, scene.stateBefore, restoreSummary);
+    await restoreSnapshot(tx, worldId, character.id, anchor.stateBefore, restoreSummary);
     await tx.update(worlds).set({ undoUsedThisTurn: true }).where(eq(worlds.id, worldId));
-    await tx.delete(scenes).where(eq(scenes.id, scene.id));
+    await tx
+      .delete(scenes)
+      .where(and(eq(scenes.worldId, worldId), gt(scenes.turnNumber, turnNumber)));
 
     const [previous] = await tx.query.scenes.findMany({
       where: eq(scenes.worldId, worldId),

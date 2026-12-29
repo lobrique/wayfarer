@@ -78,6 +78,7 @@ export const stateChangeSchema = z.discriminatedUnion("kind", [
   }),
   z.object({ kind: z.literal("location"), name: z.string() }),
   z.object({ kind: z.literal("status"), label: z.string() }),
+  z.object({ kind: z.literal("coin"), delta: z.number().int() }),
   z.object({ kind: z.literal("world_ended"), reason: z.string() }),
 ]);
 export type StateChange = z.infer<typeof stateChangeSchema>;

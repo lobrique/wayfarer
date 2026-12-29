@@ -42,9 +42,14 @@ export const characterSchema = characterInputSchema.omit({ traits: true }).exten
   id: z.uuid(),
   currentStatus: z.string(),
   fortunePoints: z.number().int().nonnegative(),
+  /** Spendable coin tracked separately from stackable currency items. */
+  coinBalance: z.number().int().nonnegative(),
   traits: z.array(z.string().trim().min(1).max(40)),
 });
 export type Character = z.infer<typeof characterSchema>;
+
+export const inventoryUseEffectSchema = z.enum(["restore_condition"]);
+export type InventoryUseEffect = z.infer<typeof inventoryUseEffectSchema>;
 
 /**
  * An NPC as the player may see them. Facts the Game Master keeps secret are
@@ -80,6 +85,8 @@ export const inventoryItemSchema = z.object({
   description: z.string(),
   quantity: z.number().int().positive(),
   isKeyItem: z.boolean(),
+  isUsable: z.boolean(),
+  useEffect: inventoryUseEffectSchema.nullable(),
 });
 export type InventoryItem = z.infer<typeof inventoryItemSchema>;
 

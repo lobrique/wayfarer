@@ -46,13 +46,17 @@ test.describe("reading the seeded world", () => {
     await expect(panel.getByRole("meter")).toHaveCount(9);
   });
 
-  test("shows the inventory under You", async ({ page }) => {
+  test("shows coin balance and inventory use under You", async ({ page }) => {
     const panel = await openDrawer(page, "You");
+    await expect(panel.getByText("Coin")).toBeVisible();
+    await expect(panel.getByText("12")).toBeVisible();
     const items = panel.getByRole("listitem");
-    await expect(items).toHaveCount(4);
+    await expect(items).toHaveCount(5);
     await expect(items.first()).toContainText("Brass Key");
     await expect(items.first()).toContainText("Key item");
     await expect(items.filter({ hasText: "Silver Marks" })).toContainText("× 10");
+    await panel.getByRole("button", { name: "Use" }).first().click();
+    await expect(panel.getByText("Feeling steadier.")).toBeVisible();
   });
 
   test("shows reputation under You, including a negative score", async ({ page }) => {

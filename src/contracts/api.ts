@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { characterInputSchema } from "./entities";
+import { characterSchema, characterInputSchema, inventoryItemSchema } from "./entities";
 import { apiErrorSchema } from "./errors";
 import {
   heatLevelSchema,
@@ -38,6 +38,8 @@ export const apiPaths = {
   turns: (worldId: string) => `/api/worlds/${worldId}/turns`,
   /** POST undoRequest -> undoResponse */
   undo: (worldId: string) => `/api/worlds/${worldId}/undo`,
+  /** POST useInventoryItemRequest -> drawerData (partial) */
+  useInventoryItem: (worldId: string) => `/api/worlds/${worldId}/inventory/use`,
 } as const;
 
 export const createWorldRequestSchema = z.object({
@@ -123,3 +125,12 @@ export type UpdateStoryRequest = z.infer<typeof updateStoryRequestSchema>;
 
 export const updateStoryResponseSchema = z.object({ storySoFar: z.string() });
 export type UpdateStoryResponse = z.infer<typeof updateStoryResponseSchema>;
+
+export const useInventoryItemRequestSchema = z.object({ itemId: z.uuid() });
+export type UseInventoryItemRequest = z.infer<typeof useInventoryItemRequestSchema>;
+
+export const useInventoryItemResponseSchema = z.object({
+  character: characterSchema,
+  inventory: z.array(inventoryItemSchema),
+});
+export type UseInventoryItemResponse = z.infer<typeof useInventoryItemResponseSchema>;

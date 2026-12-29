@@ -19,7 +19,9 @@ import {
   type PointerEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import type { DrawerData } from "@/contracts";
+import { useRouter } from "next/navigation";
+import type { ApiErrorBody, DrawerData } from "@/contracts";
+import { PlayerErrorAlert } from "@/features/player-error-alert";
 import { DiscardDialog } from "./discard-dialog";
 import {
   DRAWER_SECTIONS,
@@ -31,6 +33,7 @@ import {
 import { PeopleSection } from "./sections/people-section";
 import { SettingsSection } from "./sections/settings-section";
 import { StorySection } from "./sections/story-section";
+import { TimelineSection } from "./sections/timeline-section";
 import { YouSection } from "./sections/you-section";
 import { SETTING_NAMES } from "./setting-options";
 import { useStoryEditor } from "./use-story-editor";
@@ -49,6 +52,7 @@ const TABS: Record<DrawerSection, { label: string; Icon: LucideIcon }> = {
  * from elsewhere on the page.
  */
 export function WorldDrawer({ data }: { data: DrawerData }) {
+  const router = useRouter();
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -65,7 +69,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
   const settings = useWorldSettings(data.world.id, data.settings);
   const story = useStoryEditor(data.world.id, data.storySoFar);
   const [showSettingsToast, setShowSettingsToast] = useState(false);
-
+  const [drawerError, setDrawerError] = useState<ApiErrorBody | null>(null);
   useEffect(() => {
     if (settings.status !== "saved") return;
     // Brief confirmation after each successful save; timer clears it without another edit.
@@ -227,13 +231,20 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
               tabIndex={0}
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] outline-offset-[-2px]"
             >
+              {drawerError && (
+                <div className="mb-4">
+                  <PlayerErrorAlert error={drawerError} />
+                </div>
+              )}
               {section === "you" && (
                 <YouSection
+                  worldId={data.world.id}
                   character={data.character}
                   world={data.world}
                   inventory={data.inventory}
                   factions={data.factions}
                   highlightName={rowHighlight}
+                  onInventoryError={setDrawerError}
                 />
               )}
               {section === "people" && (
@@ -251,10 +262,23 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
                 />
               )}
               {section === "story" && (
-                <StorySection
-                  editor={story}
-                  onCancel={() => (story.isDirty ? askToDiscard("read") : story.discard())}
-                />
+                <>
+                  <StorySection
+                    editor={story}
+                    onCancel={() => (story.isDirty ? askToDiscard("read") : story.discard())}
+                  />
+                  <TimelineSection
+                    worldId={data.world.id}
+                    turnCount={data.world.turnCount}
+                    consequences={data.settings.consequences}
+                    undoAvailable={data.undoAvailable}
+                    onRewound={() => {
+                      setDrawerError(null);
+                      router.refresh();
+                    }}
+                    onError={setDrawerError}
+                  />
+                </>
               )}
             </div>
           </div>

@@ -127,6 +127,7 @@ export async function duplicateWorld(
             goal: source.character.goal,
             fear: source.character.fear,
             fortunePoints: source.character.fortunePoints,
+            coinBalance: source.character.coinBalance,
             currentStatus: source.character.currentStatus,
           })
           .returning({ id: characters.id });
@@ -189,6 +190,8 @@ export async function duplicateWorld(
               description: item.description,
               quantity: item.quantity,
               isKeyItem: item.isKeyItem,
+              isUsable: item.isUsable,
+              useEffect: item.useEffect,
             };
           }),
         );

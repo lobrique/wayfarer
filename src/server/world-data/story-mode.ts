@@ -38,6 +38,7 @@ function stripAdventureChange(change: StateChange): StateChange | null {
     case "item_lost":
     case "faction_met":
     case "reputation":
+    case "coin":
     case "world_ended":
       return null;
     default:
@@ -78,7 +79,7 @@ export function stripDrawerDataForStoryMode(data: DrawerData): DrawerData {
     ...data,
     inventory: [],
     factions: [],
-    character: { ...data.character, fortunePoints: 0 },
+    character: { ...data.character, fortunePoints: 0, coinBalance: 0 },
     settings: { ...data.settings, rngFrequency: "off" },
   };
 }

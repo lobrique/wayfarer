@@ -75,6 +75,8 @@ export const drawerDataSchema = z.object({
   inventory: z.array(inventoryItemSchema),
   factions: z.array(factionSchema),
   settings: worldSettingsSchema,
+  /** False when consequence rules block another rewind right now. */
+  undoAvailable: z.boolean(),
   /** The editable rolling summary. */
   storySoFar: z.string(),
   modelUsageMeter: modelUsageMeterSchema,

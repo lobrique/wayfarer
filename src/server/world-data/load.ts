@@ -134,6 +134,7 @@ export async function loadDrawerData(
   if (!character) throw new Error(`World ${worldId} has no character`);
   const { traits, ...characterRow } = character;
   const modelUsageMeter = await loadModelUsageMeter(userId, database);
+  const settings = toWorldSettings(world);
   return stripDrawerDataForStoryMode(
     toDrawerData(
       {
@@ -145,6 +146,7 @@ export async function loadDrawerData(
         factions,
       },
       modelUsageMeter,
+      canUndoTurn(settings.consequences, world.turnCount, world.undoUsedThisTurn),
     ),
   );
 }

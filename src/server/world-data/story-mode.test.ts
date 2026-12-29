@@ -41,21 +41,25 @@ describe("story mode client payload", () => {
 
   it("removes inventory, factions, and fortune from drawer data", () => {
     const row = { ...pellsLanding.world, storyMode: "relationship" as const };
-    const drawer: DrawerData = toDrawerData(
-      {
-        world: row,
-        character: pellsLanding.character,
-        traits: pellsLanding.characterTraits,
-        npcs: pellsLanding.npcs,
-        inventory: pellsLanding.inventory,
-        factions: pellsLanding.factions,
-      },
-      { usedUnits: 0, budgetUnits: 100, periodLabel: "This month" },
-    );
+    const drawer: DrawerData = {
+      ...toDrawerData(
+        {
+          world: row,
+          character: pellsLanding.character,
+          traits: pellsLanding.characterTraits,
+          npcs: pellsLanding.npcs,
+          inventory: pellsLanding.inventory,
+          factions: pellsLanding.factions,
+        },
+        { usedUnits: 0, budgetUnits: 100, periodLabel: "This month" },
+      ),
+      undoAvailable: true,
+    };
     const stripped = stripDrawerDataForStoryMode(drawer);
     expect(stripped.inventory).toEqual([]);
     expect(stripped.factions).toEqual([]);
     expect(stripped.character.fortunePoints).toBe(0);
+    expect(stripped.character.coinBalance).toBe(0);
     expect(stripped.settings.rngFrequency).toBe("off");
   });
 

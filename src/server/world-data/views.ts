@@ -81,6 +81,7 @@ export function toCharacter(row: CharacterRow, traitRows: readonly CharacterTrai
     traits: traitNamesFromRows(traitRows),
     currentStatus: row.currentStatus,
     fortunePoints: row.fortunePoints,
+    coinBalance: row.coinBalance,
   };
 }
 
@@ -114,6 +115,8 @@ export function toInventoryItem(row: InventoryItemRow): InventoryItem {
     description: row.description,
     quantity: row.quantity,
     isKeyItem: row.isKeyItem,
+    isUsable: row.isUsable,
+    useEffect: row.useEffect,
   };
 }
 
@@ -161,6 +164,9 @@ export function toStateChanges(diff: StateDiff): StateChange[] {
     });
   }
   if (diff.playerStatus) changes.push({ kind: "status", label: diff.playerStatus });
+  if (diff.coinDelta !== undefined && diff.coinDelta !== 0) {
+    changes.push({ kind: "coin", delta: diff.coinDelta });
+  }
   if (diff.ending) changes.push({ kind: "world_ended", reason: diff.ending.reason });
   return changes;
 }
@@ -188,6 +194,7 @@ export function toDrawerData(
     factions: FactionRow[];
   },
   modelUsageMeter: ModelUsageMeter,
+  undoAvailable = false,
 ): DrawerData {
   return {
     world: toWorldSummary(row.world),
@@ -197,6 +204,7 @@ export function toDrawerData(
     factions: row.factions.map(toFaction),
     settings: toWorldSettings(row.world),
     storySoFar: row.world.rollingSummary,
+    undoAvailable,
     modelUsageMeter,
   };
 }
