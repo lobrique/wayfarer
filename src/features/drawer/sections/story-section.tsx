@@ -47,7 +47,7 @@ export function StorySection({
           {editor.hasSaved && "Saved. The next turn will use it."}
         </p>
         {saved ? (
-          <p className="mt-3 font-serif text-lg leading-relaxed break-words whitespace-pre-line">
+          <p className="prose-story mt-3 break-words whitespace-pre-line">
             {saved}
           </p>
         ) : (
@@ -103,7 +103,7 @@ export function StorySection({
           </p>
           <p
             data-testid="newer-story"
-            className="mt-2 font-serif leading-relaxed break-words whitespace-pre-line"
+            className="prose-story mt-2 break-words whitespace-pre-line"
           >
             {saved || "It is empty."}
           </p>
@@ -130,7 +130,7 @@ export function StorySection({
         readOnly={isSaving}
         rows={14}
         onChange={(event) => editor.change(event.target.value)}
-        className="mt-2 field-sizing-content min-h-64 w-full resize-none rounded-lg border border-muted bg-canvas p-3 font-serif text-lg leading-relaxed"
+        className="prose-story mt-2 field-sizing-content min-h-64 w-full resize-none rounded-lg border border-muted bg-canvas p-3"
       />
     </form>
   );

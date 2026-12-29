@@ -12,7 +12,7 @@ export function SceneArticle({
 }) {
   const body = streamingText ?? scene.narrativeText;
   return (
-    <article className="font-serif text-lg leading-relaxed">
+    <article className="prose-story">
       {scene.userAction && (
         <p className="mb-3 border-s-2 border-line ps-3 text-base text-muted italic">
           {scene.userAction}

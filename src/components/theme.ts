@@ -6,9 +6,9 @@ export const DEFAULT_THEME: Theme = "dark";
 
 /** Browser chrome colour for each theme. Matches --canvas in globals.css. */
 export const THEME_COLORS: Record<Theme, string> = {
-  dark: "#12171c",
-  light: "#f6f8f7",
-  sepia: "#f0e3ca",
+  dark: "#141210",
+  light: "#f3f2ee",
+  sepia: "#e8dcc4",
 };
 
 export function parseTheme(value: string | undefined): Theme {
