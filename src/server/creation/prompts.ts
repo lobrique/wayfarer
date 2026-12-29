@@ -1,5 +1,6 @@
 import "server-only";
 import type { CreateWorldRequest, WorldPreset } from "@/contracts";
+import { describeInspiredBy } from "@/contracts";
 import type { GeneratedWorld } from "@/contracts/server";
 import { encodePronouns } from "@/server/characters/pronouns";
 import { describeSettings, gameMasterPrompt } from "./game-master";
@@ -83,7 +84,9 @@ ${
 }
 
 Central conflict (player-visible; weave into bible.rules and opening pressure, do not spoil hiddenPlot):
-${request.centralConflict}`,
+${request.centralConflict}${
+      describeInspiredBy(request.inspiredBy) ? `\n\n${describeInspiredBy(request.inspiredBy)}` : ""
+    }`,
   };
 }
 

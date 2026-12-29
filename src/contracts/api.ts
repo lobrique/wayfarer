@@ -10,6 +10,7 @@ import {
   worldPresetSchema,
   worldSettingsSchema,
 } from "./settings";
+import { inspiredByInputSchema } from "./inspired-by";
 import { premiseHookTypeSchema, premiseModeSchema } from "./premise";
 
 /** Every JSON endpoint. AGENTS.md says which slice implements each one. */
@@ -62,6 +63,8 @@ export const createWorldRequestSchema = z.object({
   /** Player-facing tension the opening scenes should honor. */
   centralConflict: z.string().trim().min(1).max(240),
   settings: worldSettingsSchema,
+  /** Trope moods from guided romance; defaults empty for classic create. */
+  inspiredBy: inspiredByInputSchema.default({ tropes: [], note: "" }),
 });
 export type CreateWorldRequest = z.infer<typeof createWorldRequestSchema>;
 

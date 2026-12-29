@@ -14,6 +14,7 @@ export function GuidedWelcomeStep() {
       <div className="rounded-xl border border-line bg-surface p-4">
         <h3 className="text-sm font-medium">In this guided path</h3>
         <ol className="mt-2 list-decimal pl-5 text-sm leading-relaxed text-muted">
+          <li>Optionally pick fiction trope shapes for tone (no real titles).</li>
           <li>Choose one of six academy presets and a library title.</li>
           <li>Confirm story mode and relationship rules.</li>
           <li>Cast yourself with traits from the preset pool.</li>

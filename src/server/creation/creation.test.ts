@@ -136,6 +136,24 @@ describe("creating a world", () => {
     expect(narration.system).toContain("the player character can die");
   });
 
+  it("passes guided romance inspired-by tones into world generation", async () => {
+    const provider = createFakeModelProvider();
+    await create(
+      request({
+        inspiredBy: {
+          tropes: ["fake_couple", "forced_proximity"],
+          note: "lantern light on wet stone",
+        },
+      }),
+      provider,
+    ).result;
+    const worldCall = provider.calls.find((call) => call.task === "world_bible")!;
+    const user = worldCall.messages[0]!.content as string;
+    expect(user).toContain("Inspired-by tones");
+    expect(user).toContain("Fake couple");
+    expect(user).toContain("lantern light");
+  });
+
   it("includes romance settings and adult content rules in the Game Master prompt", async () => {
     const provider = createFakeModelProvider();
     await create(

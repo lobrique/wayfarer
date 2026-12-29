@@ -12,6 +12,7 @@ export * from "./model-pricing";
 export * from "./npc-colors";
 export * from "./tone-preview";
 export * from "./premise";
+export * from "./inspired-by";
 export * from "./traits";
 export * from "./turn";
 export * from "./world";

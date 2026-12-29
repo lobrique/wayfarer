@@ -1,5 +1,6 @@
 import "server-only";
 import type { GeneratePremisePolishRequest, GeneratePremisePreviewRequest } from "@/contracts";
+import { describeInspiredBy } from "@/contracts";
 import type { Structure } from "@/contracts/settings";
 import { describeRomanceSettings, describeSettings } from "./game-master";
 
@@ -27,14 +28,18 @@ function sharedContext(
   request: GeneratePremisePreviewRequest | GeneratePremisePolishRequest,
 ): string {
   const { settings, preset, seed } = request;
+  const inspired = describeInspiredBy(request.inspiredBy);
   return [
     `World preset id: ${preset}`,
     `Reroll seed: ${seed}`,
     `World settings:\n${describeSettings(settings)}`,
+    inspired,
     `Structure note: ${STRUCTURE_CONFLICT[settings.structure]}`,
     describeRomanceSettings(settings),
     `Player character:\n${characterBlurb(request)}`,
-  ].join("\n\n");
+  ]
+    .filter((line): line is string => Boolean(line))
+    .join("\n\n");
 }
 
 export function premisePreviewPrompt(request: GeneratePremisePreviewRequest) {

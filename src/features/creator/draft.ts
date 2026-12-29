@@ -16,6 +16,8 @@ import {
   type PremiseMode,
   type WorldPreset,
   type WorldSettings,
+  EMPTY_INSPIRED_BY,
+  inspiredByInputSchema,
 } from "@/contracts";
 import { randomRequestId } from "@/random-request-id";
 import { generateWorldTitle } from "@/world-title/generate";
@@ -54,6 +56,7 @@ const draftSchema = z.object({
   settings: worldSettingsSchema.extend({ tone: z.string() }),
   /** Settings the player set by hand, which a change of preset leaves alone. */
   changedSettings: z.array(worldSettingsSchema.keyof()),
+  inspiredBy: inspiredByInputSchema,
 });
 export type Draft = z.infer<typeof draftSchema>;
 
@@ -88,6 +91,7 @@ export const newDraft = (): Draft => {
     premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
     settings: presetSettings(STARTING_PRESET),
     changedSettings: [],
+    inspiredBy: { ...EMPTY_INSPIRED_BY },
   };
 };
 
@@ -98,7 +102,9 @@ export function romanceGuidedDraftHasProgress(draft: Draft): boolean {
     draft.traits.length > 0 ||
     draft.preset !== ROMANCE_STARTING_PRESET ||
     draft.changedSettings.length > 0 ||
-    draft.premiseMode !== "surprise"
+    draft.premiseMode !== "surprise" ||
+    draft.inspiredBy.tropes.length > 0 ||
+    draft.inspiredBy.note.trim() !== ""
   );
 }
 
@@ -123,6 +129,7 @@ export const newRomanceGuidedDraft = (): Draft => {
     premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
     settings: presetSettings(ROMANCE_STARTING_PRESET),
     changedSettings: [],
+    inspiredBy: { ...EMPTY_INSPIRED_BY },
   };
 };
 
@@ -227,7 +234,7 @@ export function poolTraitsInDraft(draft: Draft): PoolTrait[] {
     .filter((trait): trait is PoolTrait => trait !== undefined);
 }
 
-export type Step = "world" | "story" | "character" | "rules" | "premise";
+export type Step = "inspired_by" | "world" | "story" | "character" | "rules" | "premise";
 export type Field =
   | "premise"
   | "centralConflict"
@@ -238,7 +245,8 @@ export type Field =
   | "pronouns"
   | "goal"
   | "fear"
-  | "bio";
+  | "bio"
+  | "inspiredByNote";
 export interface Problem {
   step: Step;
   field: Field;
@@ -313,6 +321,7 @@ export function toRequest(draft: Draft): CreateWorldRequest {
         : null,
     centralConflict: draft.centralConflict.trim(),
     settings: draft.settings,
+    inspiredBy: draft.inspiredBy,
   });
 }
 
@@ -361,6 +370,10 @@ export function premisePreviewRequest(
       goal: draft.goal,
       fear: draft.fear,
     },
+    inspiredBy:
+      draft.inspiredBy.tropes.length > 0 || draft.inspiredBy.note.trim()
+        ? draft.inspiredBy
+        : undefined,
   };
 }
 
@@ -383,7 +396,12 @@ export function loadDraft(storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.class
   try {
     const raw = JSON.parse(localStorage.getItem(storageKey) ?? "null");
     const saved = draftSchema.safeParse(raw);
-    if (saved.success) return saved.data;
+    if (saved.success) {
+      return draftSchema.parse({
+        ...saved.data,
+        inspiredBy: saved.data.inspiredBy ?? { ...EMPTY_INSPIRED_BY },
+      });
+    }
     const legacy = legacyDraftSchema.safeParse(raw);
     if (legacy.success && typeof raw === "object" && raw !== null) {
       const { hasOwnPremise, ...rest } = raw as Record<string, unknown>;
@@ -393,6 +411,7 @@ export function loadDraft(storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.class
         premiseMode,
         premiseHookType: null,
         premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
+        inspiredBy: EMPTY_INSPIRED_BY,
       });
       if (migrated.success) return migrated.data;
     }
