@@ -45,8 +45,7 @@ const HEAT_LEVEL: Record<HeatLevel, string> = {
 };
 
 const ROMANCE_PACING: Record<RomancePacing, string> = {
-  slow_burn:
-    "Slow burn. Attraction and relationship beats unfold gradually over many scenes.",
+  slow_burn: "Slow burn. Attraction and relationship beats unfold gradually over many scenes.",
   steady: "Steady. Romance develops at a moderate, natural pace.",
   fast: "Fast. Chemistry and relationship milestones may escalate quickly when pursued.",
 };
