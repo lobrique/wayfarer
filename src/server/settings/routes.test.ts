@@ -95,6 +95,9 @@ describe("PATCH settings", () => {
     expect(await response.json()).toEqual({
       ...settings,
       storyMode: "both",
+      twistRevealMode: pellsLanding.world.twistRevealMode,
+      twistRevealEarn: pellsLanding.world.twistRevealEarn,
+      twistRevealNote: pellsLanding.world.twistRevealNote,
       magicTechLevel: pellsLanding.world.magicTechLevel,
     });
     expect(await savedWorld()).toMatchObject(settings);

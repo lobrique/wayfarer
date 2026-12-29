@@ -8,6 +8,8 @@ import type {
   StoryMode,
   Structure,
   TurnLength,
+  TwistRevealEarn,
+  TwistRevealMode,
   WorldSettings,
 } from "@/contracts";
 import { magicTechShortLabel } from "@/contracts/magic-tech";
@@ -92,6 +94,33 @@ export const LOVE_INTEREST_MODE: Record<LoveInterestMode, Option> = {
   harem: { label: "Multiple", description: "Several romantic interests." },
 };
 
+export const TWIST_REVEAL_MODE: Record<TwistRevealMode, Option> = {
+  sealed: {
+    label: "Sealed secret",
+    description: "A background beat stays hidden until play earns the reveal.",
+  },
+  shape_hint: {
+    label: "Named shape",
+    description: "You gave a vague hint; details stay sealed until the story pays them off.",
+  },
+  plain_sight: {
+    label: "Plain sight",
+    description: "No sealed background twist for this romance.",
+  },
+};
+
+export const TWIST_REVEAL_EARN: Record<TwistRevealEarn, Option> = {
+  discovery_first: {
+    label: "Through discovery",
+    description: "Discoveries and choices unlock the reveal.",
+  },
+  relationship_gate: {
+    label: "Relationship milestones",
+    description: "Trust and affection gates the unmasking.",
+  },
+  late_act: { label: "Late act", description: "The full reveal waits for a later story arc." },
+};
+
 export const SETTING_NAMES: Record<keyof WorldSettings, string> = {
   modelUsageStop: "Model usage",
   rngFrequency: "Dice rolls",
@@ -107,6 +136,9 @@ export const SETTING_NAMES: Record<keyof WorldSettings, string> = {
   heatLevel: "Heat level",
   romancePacing: "Romance pacing",
   loveInterestMode: "Love interests",
+  twistRevealMode: "Twist reveal",
+  twistRevealEarn: "Earn the reveal",
+  twistRevealNote: "Twist shape hint",
   magicTechLevel: "Magic / technology",
 };
 
@@ -139,6 +171,12 @@ export function describeSetting<Name extends keyof WorldSettings>(
       return ROMANCE_PACING[settings.romancePacing].label;
     case "loveInterestMode":
       return LOVE_INTEREST_MODE[settings.loveInterestMode].label;
+    case "twistRevealMode":
+      return TWIST_REVEAL_MODE[settings.twistRevealMode].label;
+    case "twistRevealEarn":
+      return TWIST_REVEAL_EARN[settings.twistRevealEarn].label;
+    case "twistRevealNote":
+      return settings.twistRevealNote.trim() || "—";
     case "magicTechLevel":
       return magicTechShortLabel(settings.magicTechLevel);
     case "toneCustom":

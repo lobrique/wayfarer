@@ -11,6 +11,7 @@ import type {
   WorldSettings,
 } from "@/contracts";
 import { describeMagicTechLevel } from "@/contracts/magic-tech";
+import { describeTwistReveal } from "@/contracts/twist-reveal";
 
 const STRUCTURE: Record<Structure, string> = {
   open_sandbox: "Open sandbox. There is no main plot. The world reacts to what the player pursues.",
@@ -88,6 +89,8 @@ export function describeSettings(settings: WorldSettings): string {
     `Magic / technology: ${describeMagicTechLevel(settings.magicTechLevel)}`,
     describeRomanceSettings(settings),
   ];
+  const twist = describeTwistReveal(settings);
+  if (twist) lines.push(twist);
   if (settings.tapToRoll) {
     lines.splice(4, 0, "Tap to Roll: enabled. Rolls are decided before narration streams.");
   }

@@ -125,7 +125,10 @@ export function romanceGuidedDraftHasProgress(draft: Draft): boolean {
     draft.sharedCoop.mode !== EMPTY_SHARED_COOP.mode ||
     draft.sharedCoop.coPlayerName.trim() !== "" ||
     draft.sharedCoop.coPlayerNote.trim() !== "" ||
-    draft.sharedCoop.handoffNote.trim() !== ""
+    draft.sharedCoop.handoffNote.trim() !== "" ||
+    draft.settings.twistRevealMode !== "sealed" ||
+    draft.settings.twistRevealEarn !== "discovery_first" ||
+    draft.settings.twistRevealNote.trim() !== ""
   );
 }
 
@@ -263,6 +266,7 @@ export type Step =
   | "branch_world"
   | "cast_scope"
   | "shared_coop"
+  | "twist_reveal"
   | "world"
   | "story"
   | "character"
@@ -284,11 +288,24 @@ export type Field =
   | "branchWorldWhatIf"
   | "branchWorldNote"
   | "castScopeNote"
-  | "coPlayerName";
+  | "coPlayerName"
+  | "twistRevealNote";
 export interface Problem {
   step: Step;
   field: Field;
   message: string;
+}
+
+function twistRevealProblems(draft: Draft): Problem[] {
+  const problems: Problem[] = [];
+  if (draft.settings.twistRevealMode === "shape_hint" && !draft.settings.twistRevealNote.trim()) {
+    problems.push({
+      step: "twist_reveal",
+      field: "twistRevealNote",
+      message: "Add a short fiction-only shape hint, or pick Sealed secret.",
+    });
+  }
+  return problems;
 }
 
 function sharedCoopProblems(draft: Draft): Problem[] {
@@ -325,7 +342,11 @@ function branchWorldProblems(draft: Draft): Problem[] {
 
 /** What still needs filling in, in screen order. */
 export function findProblems(draft: Draft): Problem[] {
-  const problems: Problem[] = [...branchWorldProblems(draft), ...sharedCoopProblems(draft)];
+  const problems: Problem[] = [
+    ...branchWorldProblems(draft),
+    ...sharedCoopProblems(draft),
+    ...twistRevealProblems(draft),
+  ];
   if (draft.premiseMode === "own" && !draft.premise.trim()) {
     problems.push({
       step: "premise",

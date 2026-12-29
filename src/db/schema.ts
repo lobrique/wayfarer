@@ -40,6 +40,12 @@ import {
   type TurnLength,
   type WorldPreset,
 } from "../contracts/settings";
+import {
+  twistRevealEarnSchema,
+  twistRevealModeSchema,
+  type TwistRevealEarn,
+  type TwistRevealMode,
+} from "../contracts/twist-reveal";
 import type { InventoryUseEffect } from "../contracts/entities";
 import type { Choice, RollResult } from "../contracts/scene";
 import type { KnownFact, StateDiff, WorldBible, WorldSnapshot } from "../contracts/server";
@@ -88,6 +94,12 @@ export const worlds = pgTable(
       .$type<LoveInterestMode>()
       .notNull()
       .default("single"),
+    twistRevealMode: text("twist_reveal_mode").$type<TwistRevealMode>().notNull().default("sealed"),
+    twistRevealEarn: text("twist_reveal_earn")
+      .$type<TwistRevealEarn>()
+      .notNull()
+      .default("discovery_first"),
+    twistRevealNote: text("twist_reveal_note").notNull().default(""),
     magicTechLevel: smallint("magic_tech_level").notNull().default(50),
     centralConflict: text("central_conflict").notNull().default(""),
     /** Holds the hidden plot. Never select it for a client-facing response. */
@@ -135,6 +147,14 @@ export const worlds = pgTable(
     check(
       "worlds_love_interest_mode_check",
       oneOf(t.loveInterestMode, loveInterestModeSchema.options),
+    ),
+    check(
+      "worlds_twist_reveal_mode_check",
+      oneOf(t.twistRevealMode, twistRevealModeSchema.options),
+    ),
+    check(
+      "worlds_twist_reveal_earn_check",
+      oneOf(t.twistRevealEarn, twistRevealEarnSchema.options),
     ),
     check("worlds_structure_check", oneOf(t.structure, structureSchema.options)),
     check("worlds_consequences_check", oneOf(t.consequences, consequencesSchema.options)),

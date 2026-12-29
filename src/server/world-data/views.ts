@@ -68,6 +68,9 @@ export function toWorldSettings(row: WorldRowForClient): WorldSettings {
     heatLevel: row.heatLevel,
     romancePacing: row.romancePacing,
     loveInterestMode: row.loveInterestMode,
+    twistRevealMode: row.twistRevealMode,
+    twistRevealEarn: row.twistRevealEarn,
+    twistRevealNote: row.twistRevealNote,
     magicTechLevel: row.magicTechLevel,
   };
 }

@@ -1,19 +1,14 @@
 import type { Step } from "./draft";
 
-/** Later v2 romance slices (after Branch world). */
-export const ROMANCE_V2_UPCOMING = [
-  {
-    id: "twist_reveal",
-    label: "Twist reveal",
-    blurb: "Hide a secret beat from yourself until the story earns it.",
-  },
-] as const;
+/** Later v2 romance slices ship as wizard steps; empty when the guided path is complete. */
+export const ROMANCE_V2_UPCOMING = [] as const;
 
 export const ROMANCE_GUIDED_STEPS: { step: Step; label: string }[] = [
   { step: "inspired_by", label: "Inspired by" },
   { step: "branch_world", label: "Branch world" },
   { step: "cast_scope", label: "Cast & scope" },
   { step: "shared_coop", label: "Shared co-op" },
+  { step: "twist_reveal", label: "Twist reveal" },
   { step: "world", label: "Academy" },
   { step: "story", label: "Story" },
   { step: "character", label: "You" },
