@@ -36,9 +36,9 @@ export function SceneArticle({
     ));
 
   return (
-    <article className="prose-story">
+    <article className="prose-story-reading">
       {scene.userAction && (
-        <p className="mb-3 border-s-2 border-line ps-3 text-base text-muted italic">
+        <p className="mb-4 border-s-2 border-accent/35 ps-3 font-sans text-[0.9375rem] leading-relaxed text-muted italic portrait-play:mb-3 portrait-play:text-base">
           {scene.userAction}
         </p>
       )}

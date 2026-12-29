@@ -43,7 +43,9 @@ export function OpeningCard({ world, onDismiss }: { world: WorldSummary; onDismi
           <span aria-hidden> · </span>
           {world.currentTimeLabel}
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-muted">{teaserLine(world)}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted portrait-play:text-[0.9375rem] portrait-play:leading-[1.6]">
+          {teaserLine(world)}
+        </p>
         <button type="button" onClick={onDismiss} className="mt-4 btn-primary w-full">
           Start reading
         </button>

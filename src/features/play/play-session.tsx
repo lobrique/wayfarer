@@ -301,7 +301,7 @@ export function PlaySession({
         )
       }
     >
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-8 portrait-play:gap-6">
         {showOpeningCard && <OpeningCard world={world} onDismiss={dismissOpeningCard} />}
         {showRecapCard && data.playRecap && (
           <RecapCard text={data.playRecap} onDismiss={dismissRecapCard} />

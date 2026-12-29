@@ -23,7 +23,7 @@ export function PlayShell({
         </div>
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto px-safe portrait-play:max-h-[60dvh] portrait-play:min-h-[60dvh]">
-        <div className="mx-auto w-full max-w-3xl px-4 py-6">{children}</div>
+        <div className="mx-auto w-full max-w-3xl px-4 py-6 portrait-play:py-4">{children}</div>
       </main>
       {footer && (
         <div

@@ -17,13 +17,13 @@
  */
 [data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #141210;
-  --surface: #1d1b18;
-  --ink: #e8e5df;
-  --muted: #9d968a;
-  --line: #353129;
-  --accent: #8bc4ad;
-  --on-accent: #0f1a16;
+  --canvas: #13181d;
+  --surface: #1b2229;
+  --ink: #e6e4df;
+  --muted: #a3adb4;
+  --line: #2e3841;
+  --accent: #86c5ae;
+  --on-accent: #0e1a16;
   --danger: #e99a92;
   --npc-0: #c9a0dc;
   --npc-1: #7eb8da;
@@ -37,11 +37,11 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --canvas: #f3f2ee;
-  --surface: #faf9f6;
-  --ink: #1c2220;
-  --muted: #5a6561;
-  --line: #d8ddd9;
+  --canvas: #eef1ef;
+  --surface: #fafcfb;
+  --ink: #1c2623;
+  --muted: #5c6964;
+  --line: #d0d9d5;
   --accent: #1f6a56;
   --on-accent: #ffffff;
   --danger: #a93226;
@@ -57,13 +57,13 @@
 
 [data-theme="sepia"] {
   color-scheme: light;
-  --canvas: #e8dcc4;
-  --surface: #f2e9d6;
-  --ink: #3f3428;
-  --muted: #6f6252;
+  --canvas: #ebe0cc;
+  --surface: #f5ebda;
+  --ink: #3d3028;
+  --muted: #6f5c48;
   --line: #d4c4a8;
   --accent: #7a4a24;
-  --on-accent: #faf5eb;
+  --on-accent: #fdf6e8;
   --danger: #8f2c22;
   --npc-0: #5c3a6e;
   --npc-1: #2a5f7a;
@@ -110,9 +110,22 @@
   }
 }
 
-/* Play and drawer story body — tuned for long reading on a phone. */
+/* Drawer and creator story snippets — readable but compact. */
 @utility prose-story {
-  @apply font-serif text-[1.1875rem] leading-[1.72] font-normal;
+  @apply font-serif text-base leading-[1.65] font-normal;
+}
+
+/*
+ * Play scene narrative — marathon reading size on mobile portrait (19px / ~1.78).
+ * Wider viewports stay slightly smaller so the shell stays balanced.
+ */
+@utility prose-story-reading {
+  @apply font-serif text-base leading-[1.68] font-normal;
+  font-variation-settings: "opsz" 16;
+  @variant portrait-play {
+    @apply text-[1.1875rem] leading-[1.78] tracking-[0.012em];
+    font-variation-settings: "opsz" 18;
+  }
 }
 
 /* Keeps content clear of the notch when a phone is on its side. */
