@@ -44,23 +44,40 @@ export function OptionGroup<T extends string>({
           { row: "flex gap-2", grid: "grid grid-cols-2 gap-2", list: "flex flex-col gap-2" }[layout]
         }
       >
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={`${CHOICE} flex min-h-12 flex-1 flex-col justify-center ${isList ? "px-4 py-2.5" : "items-center px-2 py-1 text-center text-sm font-medium"}`}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={option.value === value}
-              onChange={() => onChange(option.value)}
-              className="sr-only"
-            />
-            <span className={isList ? "font-medium" : undefined}>{option.label}</span>
-            {isList && <span className="text-sm text-muted">{option.description}</span>}
-          </label>
-        ))}
+        {options.map((option) => {
+          const labelId = `${name}-${option.value}-label`;
+          const descId = `${name}-${option.value}-desc`;
+          const describedBy = isList && option.description ? descId : undefined;
+
+          return (
+            <label
+              key={option.value}
+              className={`${CHOICE} flex min-h-12 flex-1 flex-col justify-center ${isList ? "px-4 py-2.5" : "items-center px-2 py-1 text-center text-sm font-medium"}`}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={option.value}
+                checked={option.value === value}
+                onChange={() => onChange(option.value)}
+                className="sr-only"
+                aria-labelledby={isList ? labelId : undefined}
+                aria-describedby={describedBy}
+              />
+              <span
+                id={isList ? labelId : undefined}
+                className={isList ? "font-medium" : undefined}
+              >
+                {option.label}
+              </span>
+              {isList && option.description && (
+                <span id={descId} className="text-sm text-muted">
+                  {option.description}
+                </span>
+              )}
+            </label>
+          );
+        })}
       </div>
       {!isList && selected?.description && (
         <p className="mt-2 text-sm text-muted">{selected.description}</p>
