@@ -31,10 +31,7 @@ export function isSessionUserId(value: unknown): value is SessionUserId {
 export function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.has(pathname) || pathname.startsWith(PUBLIC_PREFIX)) return true;
   // Local dev mockup only: static HTML in public/ with no story data; never bypass auth in production.
-  if (
-    process.env.NODE_ENV === "development" &&
-    pathname === "/typography-preview.html"
-  ) {
+  if (process.env.NODE_ENV === "development" && pathname === "/typography-preview.html") {
     return true;
   }
   return false;

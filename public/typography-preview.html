@@ -1,193 +1,369 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wayfarer — typography mockups</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=Instrument+Sans:ital,wght@0,400;0,500;0,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600&family=Lora:ital,wght@0,400;0,500;0,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --phone-w: min(390px, 100vw - 2rem);
-      font-family: system-ui, sans-serif;
-      background: #0d1114;
-      color: #c8cdd2;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 1.25rem; padding-bottom: 3rem; }
-    h1.page-title { font-size: 1.25rem; font-weight: 600; margin: 0 0 0.5rem; color: #f0f2f4; }
-    .page-intro { max-width: 42rem; line-height: 1.6; margin: 0 0 1rem; font-size: 0.95rem; }
-    .page-intro strong { color: #f5d0a0; }
-    #font-banner {
-      display: none; max-width: 42rem; padding: 0.75rem 1rem; margin-bottom: 1rem;
-      border-radius: 10px; border: 1px solid #b85c38; background: #2a1a14; color: #ffd4c4;
-      line-height: 1.55; font-size: 0.9rem;
-    }
-    #font-banner.visible { display: block; }
-    #font-status {
-      max-width: 42rem; font-size: 0.82rem; color: #86c5ae; margin-bottom: 1rem; line-height: 1.5;
-    }
-    .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
-    .controls label { font-size: 0.85rem; }
-    .controls select, .controls button {
-      font: inherit; padding: 0.45rem 0.65rem; border-radius: 8px;
-      border: 1px solid #3a4550; background: #1b2229; color: inherit;
-    }
-    .controls button[aria-pressed="true"] { border-color: #86c5ae; color: #86c5ae; background: #152019; }
-    .pair-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 1.25rem; }
-    .pair-tabs button { min-width: 2.5rem; font-weight: 600; }
-    .grid { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; }
-    .pair-card { width: 100%; max-width: calc(var(--phone-w) + 2rem); }
-    .pair-name { font-size: 1rem; font-weight: 600; margin: 0 0 0.35rem; color: #f0f2f4; }
-    .pair-note { font-size: 0.85rem; line-height: 1.5; margin: 0 0 0.75rem; max-width: var(--phone-w); }
-    .specimen {
-      margin-bottom: 0.85rem; padding: 0.85rem 1rem; border-radius: 12px;
-      border: 1px solid #3a4550; background: #151a1f; max-width: var(--phone-w);
-    }
-    .specimen .tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: #86c5ae; margin-bottom: 0.35rem; }
-    .specimen .sans-line { font-size: 1rem; margin-bottom: 0.65rem; line-height: 1.4; }
-    .specimen .serif-line { font-size: 1.35rem; line-height: 1.55; }
-    .phone {
-      width: var(--phone-w); border-radius: 20px; overflow: hidden;
-      border: 1px solid #2e3841;
-    }
-    .phone[data-theme="dark"] {
-      --canvas: #13181d; --surface: #1b2229; --ink: #e6e4df; --muted: #a3adb4;
-      --line: #2e3841; --accent: #86c5ae; --on-accent: #0e1a16; color-scheme: dark;
-    }
-    .phone[data-theme="sepia"] {
-      --canvas: #ebe0cc; --surface: #f5ebda; --ink: #3d3028; --muted: #6f5c48;
-      --line: #d4c4a8; --accent: #7a4a24; --on-accent: #fdf6e8; color-scheme: light;
-    }
-    .phone[data-theme="light"] {
-      --canvas: #eef1ef; --surface: #fafcfb; --ink: #1c2623; --muted: #5c6964;
-      --line: #d0d9d5; --accent: #1f6a56; --on-accent: #ffffff; color-scheme: light;
-    }
-    .shell { background: var(--canvas); color: var(--ink); min-height: 520px; }
-    .header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0.85rem 1rem; border-bottom: 1px solid var(--line); background: var(--canvas);
-    }
-    .logo { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; }
-    .main { padding: 1.25rem 1rem 2rem; }
-    .row-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
-    .h1 { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; margin: 0; }
-    .btn {
-      font-family: var(--sans); font-size: 0.9rem; font-weight: 500;
-      background: var(--accent); color: var(--on-accent);
-      border: none; border-radius: 8px; padding: 0.55rem 0.85rem;
-    }
-    .card {
-      margin-top: 1.25rem; border: 1px solid var(--line); border-radius: 12px;
-      background: var(--surface); overflow: hidden;
-    }
-    .card-art { height: 4.5rem; background: var(--line); opacity: 0.35; }
-    .card-body { padding: 1rem; }
-    .pill {
-      font-family: var(--sans); font-size: 0.72rem; font-weight: 500;
-      border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.55rem; color: var(--muted);
-      display: inline-block; margin-right: 0.35rem;
-    }
-    .card-title {
-      font-family: var(--serif); font-size: 1.2rem; font-weight: 500; line-height: 1.35;
-      margin: 0.65rem 0 0.35rem;
-    }
-    .meta { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); line-height: 1.45; margin: 0; }
-    .story-block {
-      margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line);
-      font-family: var(--serif); font-size: 1.1875rem; line-height: 1.72; font-weight: 400;
-    }
-  </style>
-</head>
-<body>
-  <h1 class="page-title">Wayfarer library — type pairings</h1>
-  <p class="page-intro">
-    <strong>Important:</strong> Cursor’s Library preview blocks web fonts, so every option looks like Georgia until you open this file in <strong>Safari or Chrome</strong>
-    (or run Wayfarer locally at <code>/typography-preview.html</code>). The shortlist canvas is text-only — not a font preview.
-  </p>
-  <div id="font-banner" role="alert">
-    Web fonts are not loading in this view. Open this file directly from disk in an external browser with internet access,
-    or run <code>pnpm dev</code> and visit <code>http://127.0.0.1:3000/typography-preview.html</code> (use plain http, not https).
-  </div>
-  <p id="font-status" aria-live="polite">Checking fonts…</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wayfarer — typography mockups</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=Instrument+Sans:ital,wght@0,400;0,500;0,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600&family=Lora:ital,wght@0,400;0,500;0,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --phone-w: min(390px, 100vw - 2rem);
+        font-family: system-ui, sans-serif;
+        background: #0d1114;
+        color: #c8cdd2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 1.25rem;
+        padding-bottom: 3rem;
+      }
+      h1.page-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0 0 0.5rem;
+        color: #f0f2f4;
+      }
+      .page-intro {
+        max-width: 42rem;
+        line-height: 1.6;
+        margin: 0 0 1rem;
+        font-size: 0.95rem;
+      }
+      .page-intro strong {
+        color: #f5d0a0;
+      }
+      #font-banner {
+        display: none;
+        max-width: 42rem;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        border-radius: 10px;
+        border: 1px solid #b85c38;
+        background: #2a1a14;
+        color: #ffd4c4;
+        line-height: 1.55;
+        font-size: 0.9rem;
+      }
+      #font-banner.visible {
+        display: block;
+      }
+      #font-status {
+        max-width: 42rem;
+        font-size: 0.82rem;
+        color: #86c5ae;
+        margin-bottom: 1rem;
+        line-height: 1.5;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+      .controls label {
+        font-size: 0.85rem;
+      }
+      .controls select,
+      .controls button {
+        font: inherit;
+        padding: 0.45rem 0.65rem;
+        border-radius: 8px;
+        border: 1px solid #3a4550;
+        background: #1b2229;
+        color: inherit;
+      }
+      .controls button[aria-pressed="true"] {
+        border-color: #86c5ae;
+        color: #86c5ae;
+        background: #152019;
+      }
+      .pair-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-bottom: 1.25rem;
+      }
+      .pair-tabs button {
+        min-width: 2.5rem;
+        font-weight: 600;
+      }
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        justify-content: center;
+      }
+      .pair-card {
+        width: 100%;
+        max-width: calc(var(--phone-w) + 2rem);
+      }
+      .pair-name {
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0 0 0.35rem;
+        color: #f0f2f4;
+      }
+      .pair-note {
+        font-size: 0.85rem;
+        line-height: 1.5;
+        margin: 0 0 0.75rem;
+        max-width: var(--phone-w);
+      }
+      .specimen {
+        margin-bottom: 0.85rem;
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+        border: 1px solid #3a4550;
+        background: #151a1f;
+        max-width: var(--phone-w);
+      }
+      .specimen .tag {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #86c5ae;
+        margin-bottom: 0.35rem;
+      }
+      .specimen .sans-line {
+        font-size: 1rem;
+        margin-bottom: 0.65rem;
+        line-height: 1.4;
+      }
+      .specimen .serif-line {
+        font-size: 1.35rem;
+        line-height: 1.55;
+      }
+      .phone {
+        width: var(--phone-w);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid #2e3841;
+      }
+      .phone[data-theme="dark"] {
+        --canvas: #13181d;
+        --surface: #1b2229;
+        --ink: #e6e4df;
+        --muted: #a3adb4;
+        --line: #2e3841;
+        --accent: #86c5ae;
+        --on-accent: #0e1a16;
+        color-scheme: dark;
+      }
+      .phone[data-theme="sepia"] {
+        --canvas: #ebe0cc;
+        --surface: #f5ebda;
+        --ink: #3d3028;
+        --muted: #6f5c48;
+        --line: #d4c4a8;
+        --accent: #7a4a24;
+        --on-accent: #fdf6e8;
+        color-scheme: light;
+      }
+      .phone[data-theme="light"] {
+        --canvas: #eef1ef;
+        --surface: #fafcfb;
+        --ink: #1c2623;
+        --muted: #5c6964;
+        --line: #d0d9d5;
+        --accent: #1f6a56;
+        --on-accent: #ffffff;
+        color-scheme: light;
+      }
+      .shell {
+        background: var(--canvas);
+        color: var(--ink);
+        min-height: 520px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--canvas);
+      }
+      .logo {
+        font-family: var(--serif);
+        font-size: 1.15rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .main {
+        padding: 1.25rem 1rem 2rem;
+      }
+      .row-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .h1 {
+        font-family: var(--serif);
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+      }
+      .btn {
+        font-family: var(--sans);
+        font-size: 0.9rem;
+        font-weight: 500;
+        background: var(--accent);
+        color: var(--on-accent);
+        border: none;
+        border-radius: 8px;
+        padding: 0.55rem 0.85rem;
+      }
+      .card {
+        margin-top: 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .card-art {
+        height: 4.5rem;
+        background: var(--line);
+        opacity: 0.35;
+      }
+      .card-body {
+        padding: 1rem;
+      }
+      .pill {
+        font-family: var(--sans);
+        font-size: 0.72rem;
+        font-weight: 500;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.2rem 0.55rem;
+        color: var(--muted);
+        display: inline-block;
+        margin-right: 0.35rem;
+      }
+      .card-title {
+        font-family: var(--serif);
+        font-size: 1.2rem;
+        font-weight: 500;
+        line-height: 1.35;
+        margin: 0.65rem 0 0.35rem;
+      }
+      .meta {
+        font-family: var(--sans);
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1.45;
+        margin: 0;
+      }
+      .story-block {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+        font-family: var(--serif);
+        font-size: 1.1875rem;
+        line-height: 1.72;
+        font-weight: 400;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="page-title">Wayfarer library — type pairings</h1>
+    <p class="page-intro">
+      <strong>Important:</strong> Cursor’s Library preview blocks web fonts, so every option looks
+      like Georgia until you open this file in <strong>Safari or Chrome</strong> (or run Wayfarer
+      locally at <code>/typography-preview.html</code>). The shortlist canvas is text-only — not a
+      font preview.
+    </p>
+    <div id="font-banner" role="alert">
+      Web fonts are not loading in this view. Open this file directly from disk in an external
+      browser with internet access, or run <code>pnpm dev</code> and visit
+      <code>http://127.0.0.1:3000/typography-preview.html</code> (use plain http, not https).
+    </div>
+    <p id="font-status" aria-live="polite">Checking fonts…</p>
 
-  <div class="pair-tabs" id="pair-tabs" aria-label="Pairing"></div>
+    <div class="pair-tabs" id="pair-tabs" aria-label="Pairing"></div>
 
-  <div class="controls">
-    <label>
-      Layout
-      <select id="mode">
-        <option value="single" selected>One at a time (tap A–D)</option>
-        <option value="compare">Compare all four</option>
-      </select>
-    </label>
-    <span>Theme:</span>
-    <button type="button" data-theme="dark" aria-pressed="true">Dark</button>
-    <button type="button" data-theme="sepia" aria-pressed="false">Sepia</button>
-    <button type="button" data-theme="light" aria-pressed="false">Light</button>
-  </div>
-  <div class="grid" id="grid" data-idx="0"></div>
-  <script>
-    const STORY =
-      "The corridor smelled of rain on old stone. You paused at the window, watching lantern light pool in the courtyard below, and wondered—quietly, stubbornly—whether anyone else felt as though the semester had only just begun.";
-    const SANS_SAMPLE = "New World · Resume · Romance · Academy";
-    const SERIF_SAMPLE = "Starlight Academy — second year, evening before finals.";
+    <div class="controls">
+      <label>
+        Layout
+        <select id="mode">
+          <option value="single" selected>One at a time (tap A–D)</option>
+          <option value="compare">Compare all four</option>
+        </select>
+      </label>
+      <span>Theme:</span>
+      <button type="button" data-theme="dark" aria-pressed="true">Dark</button>
+      <button type="button" data-theme="sepia" aria-pressed="false">Sepia</button>
+      <button type="button" data-theme="light" aria-pressed="false">Light</button>
+    </div>
+    <div class="grid" id="grid" data-idx="0"></div>
+    <script>
+      const STORY =
+        "The corridor smelled of rain on old stone. You paused at the window, watching lantern light pool in the courtyard below, and wondered—quietly, stubbornly—whether anyone else felt as though the semester had only just begun.";
+      const SANS_SAMPLE = "New World · Resume · Romance · Academy";
+      const SERIF_SAMPLE = "Starlight Academy — second year, evening before finals.";
 
-    const pairs = [
-      {
-        letter: "A",
-        name: "Current (tuned Literata)",
-        sans: '"Instrument Sans", system-ui, sans-serif',
-        serif: '"Literata", Georgia, serif',
-        note: "Smallest PR1 change — comfort tokens + 19px story.",
-      },
-      {
-        letter: "B",
-        name: "Source Sans 3 + Source Serif 4",
-        sans: '"Source Sans 3", system-ui, sans-serif',
-        serif: '"Source Serif 4", Georgia, serif',
-        note: "Most neutral for marathon reading on a phone.",
-      },
-      {
-        letter: "C",
-        name: "DM Sans + Newsreader",
-        sans: '"DM Sans", system-ui, sans-serif',
-        serif: '"Newsreader", Georgia, serif',
-        note: "Literary / romance without looking fussy.",
-      },
-      {
-        letter: "D",
-        name: "Instrument Sans + Lora",
-        sans: '"Instrument Sans", system-ui, sans-serif',
-        serif: '"Lora", Georgia, serif',
-        note: "Warmer serif than Literata.",
-      },
-    ];
+      const pairs = [
+        {
+          letter: "A",
+          name: "Current (tuned Literata)",
+          sans: '"Instrument Sans", system-ui, sans-serif',
+          serif: '"Literata", Georgia, serif',
+          note: "Smallest PR1 change — comfort tokens + 19px story.",
+        },
+        {
+          letter: "B",
+          name: "Source Sans 3 + Source Serif 4",
+          sans: '"Source Sans 3", system-ui, sans-serif',
+          serif: '"Source Serif 4", Georgia, serif',
+          note: "Most neutral for marathon reading on a phone.",
+        },
+        {
+          letter: "C",
+          name: "DM Sans + Newsreader",
+          sans: '"DM Sans", system-ui, sans-serif',
+          serif: '"Newsreader", Georgia, serif',
+          note: "Literary / romance without looking fussy.",
+        },
+        {
+          letter: "D",
+          name: "Instrument Sans + Lora",
+          sans: '"Instrument Sans", system-ui, sans-serif',
+          serif: '"Lora", Georgia, serif',
+          note: "Warmer serif than Literata.",
+        },
+      ];
 
-    const checks = [
-      ["Literata", "16px Literata"],
-      ["Source Serif 4", '16px "Source Serif 4"'],
-      ["Newsreader", '16px "Newsreader"'],
-      ["Lora", '16px "Lora"'],
-    ];
+      const checks = [
+        ["Literata", "16px Literata"],
+        ["Source Serif 4", '16px "Source Serif 4"'],
+        ["Newsreader", '16px "Newsreader"'],
+        ["Lora", '16px "Lora"'],
+      ];
 
-    let globalTheme = "dark";
-    const modeEl = document.getElementById("mode");
-    const grid = document.getElementById("grid");
-    const tabs = document.getElementById("pair-tabs");
+      let globalTheme = "dark";
+      const modeEl = document.getElementById("mode");
+      const grid = document.getElementById("grid");
+      const tabs = document.getElementById("pair-tabs");
 
-    function specimenHtml(pair) {
-      return `
+      function specimenHtml(pair) {
+        return `
         <div class="specimen">
           <div class="tag">Serif vs sans — look at the “a”, “g”, and letter spacing</div>
           <div class="sans-line" style="font-family:${pair.sans}">UI: ${SANS_SAMPLE}</div>
           <div class="serif-line" style="font-family:${pair.serif}">Story: ${SERIF_SAMPLE}</div>
         </div>`;
-    }
+      }
 
-    function phoneHtml(pair) {
-      return `
+      function phoneHtml(pair) {
+        return `
         <div class="phone" data-theme="${globalTheme}" style="--sans:${pair.sans};--serif:${pair.serif}">
           <div class="shell">
             <header class="header"><span class="logo">Wayfarer</span></header>
@@ -208,81 +384,85 @@
             </main>
           </div>
         </div>`;
-    }
+      }
 
-    function currentIdx() {
-      return parseInt(grid.dataset.idx || "0", 10);
-    }
+      function currentIdx() {
+        return parseInt(grid.dataset.idx || "0", 10);
+      }
 
-    function setIdx(i) {
-      grid.dataset.idx = String(i);
-      render();
-    }
+      function setIdx(i) {
+        grid.dataset.idx = String(i);
+        render();
+      }
 
-    function renderTabs() {
-      const idx = currentIdx();
-      tabs.innerHTML = pairs
-        .map(
-          (p, i) =>
-            `<button type="button" data-i="${i}" aria-pressed="${i === idx ? "true" : "false"}">${p.letter}</button>`,
-        )
-        .join("");
-      tabs.querySelectorAll("button").forEach((btn) => {
-        btn.addEventListener("click", () => setIdx(parseInt(btn.dataset.i, 10)));
-      });
-    }
+      function renderTabs() {
+        const idx = currentIdx();
+        tabs.innerHTML = pairs
+          .map(
+            (p, i) =>
+              `<button type="button" data-i="${i}" aria-pressed="${i === idx ? "true" : "false"}">${p.letter}</button>`,
+          )
+          .join("");
+        tabs.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => setIdx(parseInt(btn.dataset.i, 10)));
+        });
+      }
 
-    function render() {
-      renderTabs();
-      const compare = modeEl.value === "compare";
-      const idx = currentIdx();
-      const list = compare ? pairs : [pairs[idx]];
-      grid.innerHTML = list
-        .map(
-          (pair) => `
+      function render() {
+        renderTabs();
+        const compare = modeEl.value === "compare";
+        const idx = currentIdx();
+        const list = compare ? pairs : [pairs[idx]];
+        grid.innerHTML = list
+          .map(
+            (pair) => `
           <section class="pair-card">
             <h2 class="pair-name">${pair.letter} · ${pair.name}</h2>
             <p class="pair-note">${pair.note}</p>
             ${specimenHtml(pair)}
             ${phoneHtml(pair)}
           </section>`,
-        )
-        .join("");
-    }
-
-    modeEl.addEventListener("change", render);
-
-    document.querySelectorAll(".controls button[data-theme]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        globalTheme = btn.dataset.theme;
-        document.querySelectorAll(".controls button[data-theme]").forEach((b) => {
-          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-        });
-        document.querySelectorAll(".phone").forEach((p) => p.setAttribute("data-theme", globalTheme));
-      });
-    });
-
-    async function updateFontStatus() {
-      const status = document.getElementById("font-status");
-      const banner = document.getElementById("font-banner");
-      try {
-        await document.fonts.ready;
-        const loaded = checks.filter(([family]) => document.fonts.check(`16px ${family}`)).map(([f]) => f);
-        if (loaded.length >= 3) {
-          status.textContent = `Fonts loaded (${loaded.join(", ")}). Tap A–D and compare the specimen lines and story paragraph.`;
-          banner.classList.remove("visible");
-        } else {
-          status.textContent = "Fonts did not load — you are seeing system fallbacks only.";
-          banner.classList.add("visible");
-        }
-      } catch {
-        banner.classList.add("visible");
-        status.textContent = "Could not verify fonts in this viewer.";
+          )
+          .join("");
       }
-    }
 
-    render();
-    updateFontStatus();
-  </script>
-</body>
+      modeEl.addEventListener("change", render);
+
+      document.querySelectorAll(".controls button[data-theme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          globalTheme = btn.dataset.theme;
+          document.querySelectorAll(".controls button[data-theme]").forEach((b) => {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          document
+            .querySelectorAll(".phone")
+            .forEach((p) => p.setAttribute("data-theme", globalTheme));
+        });
+      });
+
+      async function updateFontStatus() {
+        const status = document.getElementById("font-status");
+        const banner = document.getElementById("font-banner");
+        try {
+          await document.fonts.ready;
+          const loaded = checks
+            .filter(([family]) => document.fonts.check(`16px ${family}`))
+            .map(([f]) => f);
+          if (loaded.length >= 3) {
+            status.textContent = `Fonts loaded (${loaded.join(", ")}). Tap A–D and compare the specimen lines and story paragraph.`;
+            banner.classList.remove("visible");
+          } else {
+            status.textContent = "Fonts did not load — you are seeing system fallbacks only.";
+            banner.classList.add("visible");
+          }
+        } catch {
+          banner.classList.add("visible");
+          status.textContent = "Could not verify fonts in this viewer.";
+        }
+      }
+
+      render();
+      updateFontStatus();
+    </script>
+  </body>
 </html>
