@@ -58,7 +58,10 @@ export function PlaySession({
   const [error, setError] = useState<ApiErrorBody | null>(null);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
   const tapToRoll = data.settings.tapToRoll;
-  rollRevealedRef.current = rollRevealed;
+
+  useEffect(() => {
+    rollRevealedRef.current = rollRevealed;
+  }, [rollRevealed]);
 
   // A refresh after this tab's own turn brings nothing new, and must not disturb what the
   // player is typing. Only a turn or undo from elsewhere replaces what is shown.

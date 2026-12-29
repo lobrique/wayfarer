@@ -1,10 +1,6 @@
 import type { RollResult } from "@/contracts";
 import { describe, expect, it } from "vitest";
-import {
-  pendingSceneStatus,
-  rollOutcomeAfterTap,
-  shouldBufferNarration,
-} from "./tap-to-roll";
+import { pendingSceneStatus, rollOutcomeAfterTap, shouldBufferNarration } from "./tap-to-roll";
 
 const sampleRoll: RollResult = {
   attempt: "Test",

@@ -22,7 +22,10 @@ test.describe("tap to roll", () => {
     await expect(page.getByText("Rain ticks against the shutters")).toHaveCount(0);
 
     await tapButton.click();
-    const rollLine = page.locator("article").last().getByText(/d20 \(\d+\)/);
+    const rollLine = page
+      .locator("article")
+      .last()
+      .getByText(/d20 \(\d+\)/);
     await expect(rollLine).toBeVisible();
     const firstText = await rollLine.textContent();
     expect(await rollLine.textContent()).toBe(firstText);
