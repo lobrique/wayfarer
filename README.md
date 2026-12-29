@@ -20,10 +20,11 @@ Outside production, stories stay canned until you pick a model provider below. P
 When a PR lands on `main`, sync your machine before you keep developing:
 
 ```bash
-git pull
-pnpm sync          # pnpm install && pnpm db:migrate
+pnpm update:local  # fetch, reset main to origin/main, then pnpm sync
 pnpm dev           # restart if it was already running
 ```
+
+`update:local` is for local machines only (not CI). It runs `git fetch`, checks out `main`, `git reset --hard origin/main`, then `pnpm sync` (`install` + `db:migrate`). If you prefer a merge instead of reset, use `git pull` and `pnpm sync` yourself.
 
 **Production:** Vercel runs `vercel-build`, which applies migrations before each deploy. You do not migrate Neon by hand for normal deploys.
 
@@ -36,7 +37,7 @@ git config core.hooksPath scripts/git-hooks
 chmod +x scripts/git-hooks/post-merge
 ```
 
-Hooks are local and opt-in (not Husky). `pnpm sync` is enough if you prefer one explicit step after every pull.
+Hooks are local and opt-in (not Husky). After a merge on GitHub, `pnpm update:local` is the usual path; use `pnpm sync` alone when you already updated `main` with `git pull`.
 
 ### Empty reply or no lines in the `pnpm dev` terminal
 
