@@ -50,6 +50,13 @@
       "when": 1798533330006,
       "tag": "0006_rules_r3_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798534514460,
+      "tag": "0007_library_l1",
+      "breakpoints": true
     }
   ]
 }

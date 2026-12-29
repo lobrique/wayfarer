@@ -9,6 +9,12 @@ import type { SessionUserId } from "@/server/auth/gate";
 import { encodePronouns } from "@/server/characters/pronouns";
 import { flawFortunePool } from "@/server/characters/fortune";
 import { insertCharacterTraits } from "@/server/characters/traits";
+import { newWorldSeeds } from "@/server/worlds/seeds";
+import {
+  assertPgUniqueViolation,
+  duplicateTitleError,
+  WORLDS_USER_TITLE_UNIQUE,
+} from "@/server/worlds/title";
 import type { NewWorld } from "./generate";
 
 /** The world an earlier attempt at this request made for this user, if there is one. */
@@ -43,6 +49,8 @@ export async function saveWorld(
         ...request.settings,
         ...normalizeToneFields(request.settings.tone, request.settings.toneCustom),
       };
+      const createdAt = new Date();
+      const { titleSeed, bannerSeed } = newWorldSeeds();
       const [row] = await tx
         .insert(worlds)
         .values({
@@ -54,6 +62,9 @@ export async function saveWorld(
           worldBible: world.bible,
           currentLocation: world.currentLocation,
           currentTimeLabel: world.currentTimeLabel,
+          titleSeed,
+          bannerSeed,
+          lastPlayedAt: createdAt,
         })
         .returning({ id: worlds.id });
       const worldId = row!.id;
@@ -93,6 +104,9 @@ export async function saveWorld(
   } catch (error) {
     const existing = await findCreatedWorld(request.requestId, db, userId).catch(() => null);
     if (existing) return existing;
+    assertPgUniqueViolation(error, WORLDS_USER_TITLE_UNIQUE, () => {
+      throw duplicateTitleError();
+    });
     throw error;
   }
 }

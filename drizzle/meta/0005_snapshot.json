@@ -1,6 +1,6 @@
 {
   "id": "0005-rules-r1",
-  "prevId": "0005-rules-r1",
+  "prevId": "14f16268-403c-460c-b02b-9d4dc5060627",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
