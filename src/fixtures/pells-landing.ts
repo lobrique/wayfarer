@@ -1,6 +1,7 @@
 import "server-only";
 import type { Choice, RollResult } from "@/contracts";
 import { emptyStateDiff, type StateDiff, type WorldSnapshot } from "@/contracts/server";
+import { poolTraitByName } from "@/features/creator/trait-pools";
 import type {
   CharacterRow,
   CharacterTraitRow,
@@ -545,44 +546,22 @@ export const pellsLanding: WorldFixture = {
     fortunePoints: 0,
     currentStatus: current.player.currentStatus,
   },
-  characterTraits: [
-    {
-      id: TRAIT_OBSERVANT,
+  characterTraits: (["Observant", "Silver-Tongued", "Heavy-Handed"] as const).map((name, index) => {
+    const pool = poolTraitByName(name)!;
+    const ids = [TRAIT_OBSERVANT, TRAIT_SILVER, TRAIT_HEAVY] as const;
+    return {
+      id: ids[index]!,
       characterId: CHARACTER_ID,
-      traitId: null,
-      name: "Observant",
-      type: "strength",
-      rollTags: [],
-      modifier: 2,
-      npcReaction: "",
-      downside: "",
-      isCustom: true,
-    },
-    {
-      id: TRAIT_SILVER,
-      characterId: CHARACTER_ID,
-      traitId: null,
-      name: "Silver-Tongued",
-      type: "strength",
-      rollTags: [],
-      modifier: 2,
-      npcReaction: "",
-      downside: "",
-      isCustom: true,
-    },
-    {
-      id: TRAIT_HEAVY,
-      characterId: CHARACTER_ID,
-      traitId: null,
-      name: "Heavy-Handed",
-      type: "strength",
-      rollTags: [],
-      modifier: 2,
-      npcReaction: "",
-      downside: "",
-      isCustom: true,
-    },
-  ],
+      traitId: pool.id,
+      name: pool.name,
+      type: pool.type,
+      rollTags: [...pool.rollTags],
+      modifier: pool.modifier,
+      npcReaction: pool.npcReaction,
+      downside: pool.downside,
+      isCustom: false,
+    } satisfies CharacterTraitRow;
+  }),
   npcs: withWorld(current.npcs).map((npc) => ({
     ...npc,
     coreTraits: null,

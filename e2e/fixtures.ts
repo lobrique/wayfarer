@@ -10,11 +10,13 @@ export const SEEDED_WORLD = {
 export const passcode = () => process.env.E2E_PASSCODE!;
 export const partnerPasscode = () => process.env.E2E_PARTNER_PASSCODE!;
 
+import { TEST_TRAITS } from "../src/features/creator/test-traits";
+
 /** A valid body for POST /api/worlds. */
 export const worldRequest = () => ({
   requestId: randomUUID(),
   preset: "custom",
-  character: { name: "Ansel Birch", bio: "", traits: ["Observant", "Stubborn"] },
+  character: { name: "Ansel Birch", bio: "", traits: [...TEST_TRAITS] },
   openingPremise: null,
   settings: {
     tone: "Grounded & Literary",

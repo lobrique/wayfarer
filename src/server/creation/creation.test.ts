@@ -18,6 +18,7 @@ import {
   type FakeModelProvider,
 } from "@/server/model/fake";
 import { loadDrawerData, loadLibrary, loadPlayData } from "@/server/world-data/load";
+import { TEST_TRAITS } from "@/features/creator/test-traits";
 import { createTestDb } from "@/test/db";
 import { startCreation, streamCreation } from "./create-world";
 import { generateWorld } from "./generate";
@@ -33,7 +34,7 @@ const request = (
     character: {
       name: "Ansel Birch",
       bio: "A retired bell-founder.",
-      traits: ["Observant", "Stubborn"],
+      traits: [...TEST_TRAITS],
     },
     openingPremise: null,
     settings: { ...DEFAULT_WORLD_SETTINGS, ...settings },

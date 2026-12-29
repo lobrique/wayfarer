@@ -2,17 +2,23 @@ import { z } from "zod";
 import {
   createWorldRequestSchema,
   characterInputSchema,
+  DEFAULT_PRONOUNS,
+  pronounsSchema,
   worldPresetSchema,
   worldSettingsSchema,
+  type CharacterTraitEntry,
   type CreateWorldRequest,
   type WorldPreset,
   type WorldSettings,
 } from "@/contracts";
+import { poolTraitById, type PoolTrait } from "./trait-pools";
 import { presetSettings } from "./options";
 
 export const MIN_TRAITS = 2;
 export const MAX_TRAITS = 3;
 export const MAX_TRAIT_LENGTH = 40;
+
+export type SelectedTrait = CharacterTraitEntry;
 
 const draftSchema = z.object({
   /** Renewed on every edit, so trying again reuses it but a changed world gets its own. */
@@ -20,7 +26,11 @@ const draftSchema = z.object({
   preset: worldPresetSchema,
   name: z.string(),
   bio: z.string(),
-  traits: characterInputSchema.shape.traits.min(0),
+  goal: z.string(),
+  fear: z.string(),
+  pronouns: pronounsSchema,
+  traits: z.array(characterInputSchema.shape.traits.element).min(0),
+  traitSeed: z.number().int().nonnegative(),
   hasOwnPremise: z.boolean(),
   premise: z.string(),
   /** Tone may be blank while the player types their own. */
@@ -37,7 +47,11 @@ export const newDraft = (): Draft => ({
   preset: STARTING_PRESET,
   name: "",
   bio: "",
+  goal: "",
+  fear: "",
+  pronouns: DEFAULT_PRONOUNS,
   traits: [],
+  traitSeed: Math.floor(Math.random() * 2 ** 31),
   hasOwnPremise: false,
   premise: "",
   settings: presetSettings(STARTING_PRESET),
@@ -50,7 +64,12 @@ export function editDraft(draft: Draft, changes: Partial<Omit<Draft, "requestId"
 
 export function choosePreset(draft: Draft, preset: WorldPreset): Draft {
   const kept = Object.fromEntries(draft.changedSettings.map((key) => [key, draft.settings[key]]));
-  return editDraft(draft, { preset, settings: { ...presetSettings(preset), ...kept } });
+  return editDraft(draft, {
+    preset,
+    settings: { ...presetSettings(preset), ...kept },
+    traits: [],
+    traitSeed: Math.floor(Math.random() * 2 ** 31),
+  });
 }
 
 export function changeSettings(draft: Draft, changes: Partial<WorldSettings>): Draft {
@@ -61,19 +80,65 @@ export function changeSettings(draft: Draft, changes: Partial<WorldSettings>): D
   });
 }
 
-/** Adds a trait, or removes it if it is already there. A fourth is ignored. */
-export function toggleTrait(draft: Draft, trait: string): Draft {
-  const text = trait.trim();
-  const isSame = (other: string) => other.toLowerCase() === text.toLowerCase();
-  if (draft.traits.some(isSame)) {
-    return editDraft(draft, { traits: draft.traits.filter((other) => !isSame(other)) });
+export function entryFromPool(trait: PoolTrait): SelectedTrait {
+  return {
+    traitId: trait.id,
+    name: trait.name,
+    type: trait.type,
+    rollTags: [...trait.rollTags],
+    modifier: trait.modifier,
+    npcReaction: trait.npcReaction,
+    downside: trait.downside,
+    isCustom: false,
+  };
+}
+
+const traitKey = (trait: { traitId: string | null; name: string }) =>
+  trait.traitId ?? trait.name.toLowerCase();
+
+/** Adds a trait, or removes it if it is already selected. A fourth pick is ignored. */
+export function toggleTrait(draft: Draft, trait: PoolTrait | SelectedTrait): Draft {
+  const entry = "modifier" in trait && "isCustom" in trait ? trait : entryFromPool(trait);
+  const key = traitKey(entry);
+  const existing = draft.traits.find((other) => traitKey(other) === key);
+  if (existing) {
+    return editDraft(draft, { traits: draft.traits.filter((other) => traitKey(other) !== key) });
   }
-  if (!text || draft.traits.length >= MAX_TRAITS) return draft;
-  return editDraft(draft, { traits: [...draft.traits, text] });
+  if (draft.traits.length >= MAX_TRAITS) return draft;
+  return editDraft(draft, { traits: [...draft.traits, entry] });
+}
+
+export function reshuffleTraits(draft: Draft): Draft {
+  return editDraft(draft, { traitSeed: (draft.traitSeed + 1) >>> 0 });
+}
+
+export function acceptCustomTrait(draft: Draft, trait: SelectedTrait): Draft {
+  const without = draft.traits.filter((other) => !other.isCustom);
+  if (without.length >= MAX_TRAITS) return draft;
+  return editDraft(draft, { traits: [...without, trait] });
+}
+
+export function replaceCustomTrait(
+  draft: Draft,
+  previousName: string,
+  trait: SelectedTrait,
+): Draft {
+  const key = previousName.toLowerCase();
+  return editDraft(draft, {
+    traits: draft.traits.map((other) =>
+      other.isCustom && other.name.toLowerCase() === key ? trait : other,
+    ),
+  });
+}
+
+export function poolTraitsInDraft(draft: Draft): PoolTrait[] {
+  return draft.traits
+    .map((trait) => (trait.traitId ? poolTraitById(trait.traitId) : undefined))
+    .filter((trait): trait is PoolTrait => trait !== undefined);
 }
 
 export type Step = "world" | "character" | "rules";
-export type Field = "premise" | "name" | "traits" | "tone";
+export type Field = "premise" | "name" | "traits" | "tone" | "pronouns" | "goal" | "fear" | "bio";
 export interface Problem {
   step: Step;
   field: Field;
@@ -96,6 +161,13 @@ export function findProblems(draft: Draft): Problem[] {
   if (draft.traits.length < MIN_TRAITS) {
     problems.push({ step: "character", field: "traits", message: "Choose 2 or 3 traits." });
   }
+  if (draft.pronouns.kind === "custom" && !draft.pronouns.value.trim()) {
+    problems.push({
+      step: "character",
+      field: "pronouns",
+      message: "Enter pronouns or pick a preset.",
+    });
+  }
   if (!draft.settings.tone.trim()) {
     problems.push({ step: "rules", field: "tone", message: "Describe the tone, or pick one." });
   }
@@ -106,7 +178,14 @@ export function toRequest(draft: Draft): CreateWorldRequest {
   return createWorldRequestSchema.parse({
     requestId: draft.requestId,
     preset: draft.preset,
-    character: { name: draft.name, bio: draft.bio, traits: draft.traits },
+    character: {
+      name: draft.name,
+      bio: draft.bio,
+      goal: draft.goal,
+      fear: draft.fear,
+      pronouns: draft.pronouns,
+      traits: draft.traits,
+    },
     openingPremise: draft.hasOwnPremise ? draft.premise : null,
     settings: draft.settings,
   });

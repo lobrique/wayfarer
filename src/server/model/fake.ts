@@ -131,6 +131,18 @@ const defaultResponders: Record<ModelTask, FakeResponder> = {
 
   summary: () =>
     "You reached Harrow's Rest on foot and drew attention in the common room before the first night was out.",
+
+  custom_trait: (request) => {
+    const type = /Trait type: (strength|flaw)/.exec(lastUserMessage(request))?.[1] ?? "strength";
+    const hint = /Player hint: (.+)/.exec(lastUserMessage(request))?.[1];
+    const name = hint?.slice(0, 24) || (type === "strength" ? "Ink-Stained" : "Stage-Fright");
+    return {
+      name,
+      rollTags: type === "strength" ? ["knowledge"] : ["persuasion"],
+      npcReaction: "People remember meeting someone like you.",
+      downside: "The story finds ways to lean on this trait.",
+    };
+  },
 };
 
 /**

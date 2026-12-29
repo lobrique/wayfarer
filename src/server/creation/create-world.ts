@@ -3,6 +3,7 @@ import type { CreateWorldEvent, CreateWorldRequest } from "@/contracts";
 import { getDb, type Db } from "@/db/client";
 import type { SessionUserId } from "@/server/auth/gate";
 import { toApiErrorBody } from "@/server/http/api-route";
+import { assertValidCharacterTraits } from "@/server/characters/validate-traits";
 import { getModelProvider, type ModelProvider } from "@/server/model";
 import { generateWorld } from "./generate";
 import { findCreatedWorld, saveWorld } from "./save";
@@ -50,6 +51,7 @@ export function startCreation(
     const db = deps.db ?? (await getDb());
     const saved = await findCreatedWorld(request.requestId, db, userId);
     if (saved) return saved;
+    assertValidCharacterTraits(request);
 
     const report = (stage: Progress["stage"], title: string | null) => {
       latest = { type: "progress", stage, title };
