@@ -56,9 +56,11 @@ export async function generateWorld(
   const routing = { usageStop: settings.modelUsageStop };
 
   onProgress("world", null);
+  const stripHiddenPlot =
+    settings.structure === "open_sandbox" || settings.twistRevealMode === "plain_sight";
   const world = tidy(
     { ...(await askForWorld(request, provider, signal, deps)), title: request.title },
-    settings.structure === "open_sandbox",
+    stripHiddenPlot,
   );
 
   onProgress("opening", request.title);

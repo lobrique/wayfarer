@@ -513,6 +513,9 @@ export const pellsLanding: WorldFixture = {
     heatLevel: "fade_to_black",
     romancePacing: "steady",
     loveInterestMode: "single",
+    twistRevealMode: "sealed",
+    twistRevealEarn: "discovery_first",
+    twistRevealNote: "",
     magicTechLevel: 22,
     centralConflict: "The river is vanishing and nobody official will admit why.",
     worldBible: {

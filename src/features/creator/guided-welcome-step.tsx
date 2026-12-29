@@ -18,6 +18,7 @@ export function GuidedWelcomeStep() {
           <li>Start fresh or branch a saved academy into a what-if term.</li>
           <li>Set cast size, POV, and how far scenes roam.</li>
           <li>Choose solo play, pass-and-play, or partner library co-op.</li>
+          <li>Decide whether a sealed secret stays hidden until you earn the reveal.</li>
           <li>Choose one of six academy presets and a library title.</li>
           <li>Confirm story mode and relationship rules.</li>
           <li>Cast yourself with traits from the preset pool.</li>
@@ -25,20 +26,22 @@ export function GuidedWelcomeStep() {
         </ol>
       </div>
 
-      <div>
-        <h3 className="text-sm font-medium text-muted">Coming in later updates</h3>
-        <ul className="mt-2 flex flex-col gap-2">
-          {ROMANCE_V2_UPCOMING.map(({ id, label, blurb }) => (
-            <li
-              key={id}
-              className="rounded-lg border border-dashed border-line px-3 py-2.5 text-sm leading-snug text-muted"
-            >
-              <span className="font-medium text-ink/70">{label}</span>
-              <span className="mt-0.5 block text-muted">{blurb}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {ROMANCE_V2_UPCOMING.length > 0 ? (
+        <div>
+          <h3 className="text-sm font-medium text-muted">Coming in later updates</h3>
+          <ul className="mt-2 flex flex-col gap-2">
+            {ROMANCE_V2_UPCOMING.map(({ id, label, blurb }) => (
+              <li
+                key={id}
+                className="rounded-lg border border-dashed border-line px-3 py-2.5 text-sm leading-snug text-muted"
+              >
+                <span className="font-medium text-ink/70">{label}</span>
+                <span className="mt-0.5 block text-muted">{blurb}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </section>
   );
 }

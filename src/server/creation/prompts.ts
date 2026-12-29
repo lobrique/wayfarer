@@ -5,6 +5,7 @@ import {
   describeCastScope,
   describeInspiredBy,
   describeSharedCoop,
+  describeTwistReveal,
 } from "@/contracts";
 import type { GeneratedWorld } from "@/contracts/server";
 import { encodePronouns } from "@/server/characters/pronouns";
@@ -96,6 +97,8 @@ ${request.centralConflict}${
       describeCastScope(request.castScope) ? `\n\n${describeCastScope(request.castScope)}` : ""
     }${
       describeSharedCoop(request.sharedCoop) ? `\n\n${describeSharedCoop(request.sharedCoop)}` : ""
+    }${
+      describeTwistReveal(request.settings) ? `\n\n${describeTwistReveal(request.settings)}` : ""
     }`,
   };
 }

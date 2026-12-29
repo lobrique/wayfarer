@@ -31,13 +31,21 @@ import {
   SETTING_NAMES,
   STORY_MODE,
   STRUCTURE,
+  TWIST_REVEAL_EARN,
+  TWIST_REVEAL_MODE,
 } from "../setting-options";
 import { adventureSystemsEnabled } from "../story-mode-ui";
 import type { SettingName, SettingsEditor } from "../use-world-settings";
 import { SectionHeading } from "./section-parts";
 
 /** Locked after world creation; shown in the drawer but not sent on reset. */
-const READ_ONLY_SETTINGS = new Set<SettingName>(["storyMode", "heatLevel"]);
+const READ_ONLY_SETTINGS = new Set<SettingName>([
+  "storyMode",
+  "heatLevel",
+  "twistRevealMode",
+  "twistRevealEarn",
+  "twistRevealNote",
+]);
 
 const STATUS_TEXT = {
   idle: "Changes save right away and apply from the next turn.",
@@ -179,6 +187,7 @@ export function SettingsSection({
           Romance is for adults 18+. Intimacy stays within the heat level you pick.
         </p>
         <ReadOnlyHeatLevel settings={settings} />
+        <ReadOnlyTwistReveal settings={settings} />
         <OptionGroup
           name="romancePacing"
           options={ROMANCE_PACING}
@@ -219,6 +228,37 @@ function ReadOnlyHeatLevel({ settings }: { settings: WorldSettings }) {
       description={option.description}
       value={describeSetting("heatLevel", settings)}
     />
+  );
+}
+
+function ReadOnlyTwistReveal({ settings }: { settings: WorldSettings }) {
+  const mode = TWIST_REVEAL_MODE[settings.twistRevealMode];
+  const earn =
+    settings.twistRevealMode === "plain_sight" ? null : TWIST_REVEAL_EARN[settings.twistRevealEarn];
+  const note =
+    settings.twistRevealMode === "shape_hint" && settings.twistRevealNote.trim()
+      ? settings.twistRevealNote.trim()
+      : null;
+  return (
+    <div className="rounded-lg border border-line bg-canvas p-3">
+      <p className="font-medium">{SETTING_NAMES.twistRevealMode}</p>
+      <p className="text-sm text-muted">{mode.description}</p>
+      <p className="mt-1 text-sm">{mode.label}</p>
+      {earn ? (
+        <p className="mt-2 text-sm text-muted">
+          {SETTING_NAMES.twistRevealEarn}: {earn.label}
+        </p>
+      ) : null}
+      {note ? (
+        <p className="mt-2 text-sm text-muted">
+          {SETTING_NAMES.twistRevealNote}: {note}
+        </p>
+      ) : null}
+      <p className="mt-2 text-xs text-muted">
+        Set when you created this world and cannot be changed. The sealed beat itself never appears
+        here.
+      </p>
+    </div>
   );
 }
 

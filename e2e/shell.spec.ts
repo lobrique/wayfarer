@@ -36,13 +36,15 @@ test("opens guided romance setup with academy presets only", async ({ page }) =>
   await page.goto("/worlds/new/romance");
   await page.getByRole("button", { name: "Begin guided setup" }).click();
   await expect(page.getByRole("heading", { name: "Inspired by" })).toBeVisible();
-  await expect(page.getByText("Step 1 of 9")).toBeVisible();
+  await expect(page.getByText("Step 1 of 10")).toBeVisible();
   await page.getByRole("button", { name: "Next: Branch" }).click();
   await expect(page.getByRole("heading", { name: "Branch world" })).toBeVisible();
   await page.getByRole("button", { name: "Next: Cast" }).click();
   await expect(page.getByRole("heading", { name: "Cast & scope" })).toBeVisible();
   await page.getByRole("button", { name: "Next: Co-op" }).click();
   await expect(page.getByRole("heading", { name: "Shared co-op" })).toBeVisible();
+  await page.getByRole("button", { name: "Next: Twist" }).click();
+  await expect(page.getByRole("heading", { name: "Twist reveal" })).toBeVisible();
   await page.getByRole("button", { name: "Next: Academy" }).click();
   await expect(page.getByText("Starlight Academy")).toBeVisible();
   await expect(page.getByText("Cyberpunk Noir")).toHaveCount(0);
