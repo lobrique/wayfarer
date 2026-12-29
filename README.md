@@ -13,16 +13,56 @@ pnpm db:seed                 # optional: adds a sample world
 pnpm dev
 ```
 
-To try the app on a phone over Wi‑Fi, run `pnpm dev -- --hostname 0.0.0.0`, open `http://<your-lan-ip>:3000`, and set `ALLOWED_DEV_ORIGINS` in `.env.local` to that hostname (see `.env.example`). Without it, Next.js blocks dev JavaScript from the LAN IP and pages such as **New world** can look stuck on a loading skeleton even though `localhost` on your computer works.
+Outside production, stories stay canned until you pick a model provider below. Postgres is optional in dev; without `DATABASE_URL`, the app keeps data in `.data/dev`.
 
-Stories are canned until you add a model key. To use real models for free:
+## Happy paths
 
-1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey), in a project without billing.
-2. In `.env.local`, set `GEMINI_API_KEY` and `MODEL_PROVIDER=router`. The suggested models are already filled in.
+These are the setups that work well in practice. Copy variable names from `.env.example`; values below are the ideas, not a full env file.
 
-On this free tier, Google may use your stories to improve its products, and people may read them, so leave out anything private. It also limits requests per day. `.env.example` lists a private, paid alternative.
+### Production PWA (Vercel)
 
-To run the story on this machine instead, install [Ollama](https://ollama.com), pull one model, and set `MODEL_PROVIDER=ollama` and `OLLAMA_MODEL_FAST` to that model's name. The world and dialogue slots use the same model unless you name others, so a laptop such as an 18GB M3 Pro keeps a single model loaded. `.env.example` lists the URL, the slot names and how long the model stays in memory.
+**Smoke test the deploy:** Import the repo into [Vercel](https://vercel.com/new), point `DATABASE_URL` at [Neon](https://neon.com), set passcodes and `SESSION_SECRET`, and set `MODEL_PROVIDER=fake`. Unlock the site, create a world, and play a turn with canned text. No API keys and no Ollama—Vercel cannot reach a model on your laptop.
+
+**Real stories away from home:** When smoke testing looks good, set `MODEL_PROVIDER=router` (or leave it unset; production defaults to `router`), add `GEMINI_API_KEY`, and copy the six `*_MODEL` lines from `.env.example`. Redeploy. See [Gemini production checklist](#gemini-production-checklist) and the [deploy variable table](#deploy-to-vercel-and-neon).
+
+Ollama only runs on a machine you control; do not set `MODEL_PROVIDER=ollama` on Vercel.
+
+### Local studio (Mac + Ollama)
+
+Install [Ollama](https://ollama.com), pull a model (`ollama pull llama3.1:8b` or similar), and confirm the name with `ollama list`.
+
+In `.env.local`:
+
+- `MODEL_PROVIDER=ollama`
+- `OLLAMA_MODEL_FAST` must match the **NAME** column from `ollama list` exactly (for example `llama3.1:8b`).
+
+Restart `pnpm dev` after any `.env.local` change. The first world creation and first turn can be slow while Ollama loads the model.
+
+Optional: set `OLLAMA_MODEL_WORLD` to a larger or different model if you want stronger world JSON; leave `OLLAMA_MODEL_DIALOGUE` empty to reuse `OLLAMA_MODEL_FAST` so only one model stays loaded. Slot details and `OLLAMA_KEEP_ALIVE` are in `.env.example`.
+
+### Hybrid (fake worlds, Ollama turns)
+
+On the same machine and the same local database (unset `DATABASE_URL` or keep your dev Postgres), create worlds quickly with `MODEL_PROVIDER=fake`, then switch to `MODEL_PROVIDER=ollama` with `OLLAMA_MODEL_FAST` set and restart `pnpm dev`. Existing worlds and runs stay in the DB; only new generation uses Ollama.
+
+### iPhone
+
+**Production or any HTTPS deploy:** Open the site in Safari, tap Share, then **Add to Home Screen**. The installed PWA may ask for the passcode again.
+
+**Dev over Wi‑Fi (optional):** Run `pnpm dev -- --hostname 0.0.0.0`, open `http://<your-lan-ip>:3000` on the phone, and set `ALLOWED_DEV_ORIGINS` in `.env.local` to that hostname (no `http://` or port). Restart dev after editing. Without the allowlist, Next.js blocks dev assets from the LAN IP and pages such as **New world** can look stuck on a loading skeleton even though `localhost` on your Mac works. Patterns and examples are in `.env.example`.
+
+Add to Home Screen over plain HTTP on a LAN dev URL is unreliable; use HTTPS on Vercel (or similar) for the install you keep.
+
+## Gemini production checklist
+
+When you move from `fake` smoke tests to hosted models on Vercel:
+
+1. Create a Postgres database in Neon and set `DATABASE_URL` (and optionally `DATABASE_URL_UNPOOLED`) for **Production** in Vercel.
+2. Set `WAYFARER_PASSCODE` (at least 8 characters) and `SESSION_SECRET` (at least 32 characters, for example `openssl rand -base64 48`). Optionally set a different `WAYFARER_PARTNER_PASSCODE` for a second library.
+3. Unset `MODEL_PROVIDER=fake` or set `MODEL_PROVIDER=router` (production default when unset).
+4. Create a key in [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY`.
+5. Copy `FAST_MODEL`, `WORLD_MODEL`, `DIALOGUE_MODEL`, and the three `*_BACKUP_MODEL` values from `.env.example` into Vercel unless you use a paid provider block there instead.
+6. Redeploy, unlock the site, and play a turn to confirm routing works.
+7. On Gemini’s free tier, Google may use your stories to improve its products, and people may read them—leave out anything private. Daily limits apply; `.env.example` notes a billed, private alternative.
 
 ## Deploy to Vercel and Neon
 
@@ -44,7 +84,7 @@ Vercel runs the `vercel-build` script, which applies new database migrations and
 
 Preview deployments do not migrate, because they may share the production database. If yours have their own, such as a Neon branch for each preview, set `MIGRATE_PREVIEW=true` for the Preview environment.
 
-To install on an iPhone, open the site in Safari, then choose Share and **Add to Home Screen**. The installed app may ask for the passcode again.
+For free local development with hosted models instead of Ollama, set `GEMINI_API_KEY` and `MODEL_PROVIDER=router` in `.env.local`; the same privacy note as step 7 above applies.
 
 ## More
 
