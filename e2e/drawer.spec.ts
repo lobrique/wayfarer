@@ -40,8 +40,8 @@ test.describe("reading the seeded world", () => {
     await expect(panel.getByRole("meter")).toHaveCount(3);
   });
 
-  test("shows the inventory", async ({ page }) => {
-    const panel = await openDrawer(page, "Inventory");
+  test("shows the inventory under You", async ({ page }) => {
+    const panel = await openDrawer(page, "You");
     const items = panel.getByRole("listitem");
     await expect(items).toHaveCount(4);
     await expect(items.first()).toContainText("Brass Key");
@@ -49,8 +49,8 @@ test.describe("reading the seeded world", () => {
     await expect(items.filter({ hasText: "Silver Marks" })).toContainText("× 10");
   });
 
-  test("shows reputation, including a negative score", async ({ page }) => {
-    const panel = await openDrawer(page, "Reputation");
+  test("shows reputation under You, including a negative score", async ({ page }) => {
+    const panel = await openDrawer(page, "You");
     await expect(
       panel.getByRole("meter", { name: "Reputation with River Toll Office" }),
     ).toHaveAttribute("aria-valuetext", "\u22122, Suspicious");
@@ -62,15 +62,15 @@ test.describe("reading the seeded world", () => {
     await trigger.focus();
     await page.keyboard.press("Enter");
     const tab = (name: string) => drawer(page).getByRole("tab", { name });
-    await expect(tab("Character")).toBeFocused();
+    await expect(tab("You")).toBeFocused();
 
     await page.keyboard.press("ArrowRight");
     await expect(tab("People")).toBeFocused();
     await expect(drawer(page).getByRole("meter")).toHaveCount(3);
     await page.keyboard.press("End");
-    await expect(tab("Story")).toBeFocused();
+    await expect(tab("Settings")).toBeFocused();
     await page.keyboard.press("ArrowRight");
-    await expect(tab("Character")).toHaveAttribute("aria-selected", "true");
+    await expect(tab("You")).toHaveAttribute("aria-selected", "true");
 
     for (let i = 0; i < 8; i++) {
       await page.keyboard.press("Tab");
@@ -105,7 +105,7 @@ test.describe("reading the seeded world", () => {
     }).toPass();
     await expect(drawer(page).getByRole("tab", { name: "People" })).toBeFocused();
 
-    for (const name of ["Character", "People", "Inventory", "Reputation", "Settings", "Story"]) {
+    for (const name of ["You", "People", "Story", "Settings"]) {
       const tab = drawer(page).getByRole("tab", { name });
       await tab.click();
       expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -261,7 +261,7 @@ test.describe("changing a world", () => {
     await box.fill("Half a thought");
 
     // Looking at another section keeps the edit.
-    await drawer(page).getByRole("tab", { name: "Inventory" }).click();
+    await drawer(page).getByRole("tab", { name: "People" }).click();
     await drawer(page)
       .getByRole("tab", { name: /Story.*unsaved edits/ })
       .click();

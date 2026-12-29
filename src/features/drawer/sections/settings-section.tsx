@@ -10,7 +10,7 @@ import {
 import { ChangedMarker } from "@/features/rules/changed-marker";
 import { CONSEQUENCE_DETAIL_ROWS } from "@/features/rules/consequence-details";
 import {
-  hasChangedRules,
+  changedRuleKeys,
   isRuleChangedFromPreset,
   resetRulesPatch,
 } from "@/features/rules/preset-diff";
@@ -30,8 +30,12 @@ import {
   STORY_MODE,
   STRUCTURE,
 } from "../setting-options";
+import { adventureSystemsEnabled } from "../story-mode-ui";
 import type { SettingName, SettingsEditor } from "../use-world-settings";
 import { SectionHeading } from "./section-parts";
+
+/** Locked after world creation; shown in the drawer but not sent on reset. */
+const READ_ONLY_SETTINGS = new Set<SettingName>(["storyMode", "heatLevel"]);
 
 const STATUS_TEXT = {
   idle: "Changes save right away and apply from the next turn.",
@@ -57,7 +61,14 @@ export function SettingsSection({
     );
 
   const changed = (key: SettingName) => isRuleChangedFromPreset(preset, settings, key);
-  const canReset = hasChangedRules(preset, settings);
+  const editableChanged = changedRuleKeys(preset, settings).some((key) => !READ_ONLY_SETTINGS.has(key));
+  const showAdventureRules = adventureSystemsEnabled(settings.storyMode);
+
+  const resetToPreset = () => {
+    const patch = resetRulesPatch(preset, settings);
+    for (const key of READ_ONLY_SETTINGS) delete patch[key];
+    if (Object.keys(patch).length > 0) savePatch(patch);
+  };
 
   return (
     <>
@@ -66,10 +77,10 @@ export function SettingsSection({
         {STATUS_TEXT[editor.status === "saving" ? "saving" : "idle"]}
       </p>
 
-      {canReset && (
+      {editableChanged && (
         <button
           type="button"
-          onClick={() => savePatch(resetRulesPatch(preset, settings))}
+          onClick={resetToPreset}
           className="mt-4 min-h-11 w-full rounded-lg border border-line bg-canvas text-sm font-medium"
         >
           Reset all rules to preset defaults
@@ -77,11 +88,7 @@ export function SettingsSection({
       )}
 
       <div className="mt-5 space-y-7">
-        <div className="rounded-lg border border-line bg-canvas p-3">
-          <p className="font-medium">{SETTING_NAMES.storyMode}</p>
-          <p className="text-sm text-muted">{STORY_MODE[settings.storyMode].description}</p>
-          <p className="mt-1 text-sm">{describeSetting("storyMode", settings)}</p>
-        </div>
+        <ReadOnlyStoryMode settings={settings} />
         <div>
           <ModelUsageSlider
             value={settings.modelUsageStop}
@@ -96,14 +103,16 @@ export function SettingsSection({
           <ModelUsageBudgetMeter meter={modelUsageMeter} />
           {failure("modelUsageStop")}
         </div>
-        <OptionGroup
-          name="rngFrequency"
-          options={RNG_FREQUENCY}
-          settings={settings}
-          onChange={save}
-          failure={failure("rngFrequency")}
-          changed={changed("rngFrequency")}
-        />
+        {showAdventureRules && (
+          <OptionGroup
+            name="rngFrequency"
+            options={RNG_FREQUENCY}
+            settings={settings}
+            onChange={save}
+            failure={failure("rngFrequency")}
+            changed={changed("rngFrequency")}
+          />
+        )}
         <ToneField
           preset={preset}
           tone={settings.tone}
@@ -149,14 +158,7 @@ export function SettingsSection({
         <p className="text-sm text-muted">
           Romance is for adults 18+. Intimacy stays within the heat level you pick.
         </p>
-        <OptionGroup
-          name="heatLevel"
-          options={HEAT_LEVEL}
-          settings={settings}
-          onChange={save}
-          failure={failure("heatLevel")}
-          changed={changed("heatLevel")}
-        />
+        <ReadOnlyHeatLevel settings={settings} />
         <OptionGroup
           name="romancePacing"
           options={ROMANCE_PACING}
@@ -178,13 +180,53 @@ export function SettingsSection({
   );
 }
 
+function ReadOnlyStoryMode({ settings }: { settings: WorldSettings }) {
+  const option = STORY_MODE[settings.storyMode];
+  return (
+    <ReadOnlySettingCard
+      title={SETTING_NAMES.storyMode}
+      description={option.description}
+      value={describeSetting("storyMode", settings)}
+    />
+  );
+}
+
+function ReadOnlyHeatLevel({ settings }: { settings: WorldSettings }) {
+  const option = HEAT_LEVEL[settings.heatLevel];
+  return (
+    <ReadOnlySettingCard
+      title={SETTING_NAMES.heatLevel}
+      description={option.description}
+      value={describeSetting("heatLevel", settings)}
+    />
+  );
+}
+
+function ReadOnlySettingCard({
+  title,
+  description,
+  value,
+}: {
+  title: string;
+  description: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-lg border border-line bg-canvas p-3">
+      <p className="font-medium">{title}</p>
+      <p className="text-sm text-muted">{description}</p>
+      <p className="mt-1 text-sm">{value}</p>
+      <p className="mt-2 text-xs text-muted">Set when you created this world and cannot be changed.</p>
+    </div>
+  );
+}
+
 function OptionGroup<
   Name extends
     | "rngFrequency"
     | "structure"
     | "consequences"
     | "turnLength"
-    | "heatLevel"
     | "romancePacing"
     | "loveInterestMode",
 >({

@@ -1,9 +1,7 @@
 "use client";
 
 import {
-  Backpack,
   BookUser,
-  Flag,
   ScrollText,
   SlidersHorizontal,
   User,
@@ -25,27 +23,24 @@ import type { DrawerData } from "@/contracts";
 import { DiscardDialog } from "./discard-dialog";
 import {
   DRAWER_SECTIONS,
+  normalizeDrawerSection,
   onOpenWorldDrawer,
   type DrawerSection,
   type OpenWorldDrawerRequest,
 } from "./open-world-drawer";
-import { CharacterSection } from "./sections/character-section";
-import { InventorySection } from "./sections/inventory-section";
 import { PeopleSection } from "./sections/people-section";
-import { ReputationSection } from "./sections/reputation-section";
 import { SettingsSection } from "./sections/settings-section";
 import { StorySection } from "./sections/story-section";
+import { YouSection } from "./sections/you-section";
 import { SETTING_NAMES } from "./setting-options";
 import { useStoryEditor } from "./use-story-editor";
 import { useWorldSettings, type SettingName } from "./use-world-settings";
 
 const TABS: Record<DrawerSection, { label: string; Icon: LucideIcon }> = {
-  character: { label: "Character", Icon: User },
+  you: { label: "You", Icon: User },
   people: { label: "People", Icon: Users },
-  inventory: { label: "Inventory", Icon: Backpack },
-  reputation: { label: "Reputation", Icon: Flag },
-  settings: { label: "Settings", Icon: SlidersHorizontal },
   story: { label: "Story", Icon: ScrollText },
+  settings: { label: "Settings", Icon: SlidersHorizontal },
 };
 
 /**
@@ -61,7 +56,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
   const activeTab = useRef<HTMLButtonElement>(null);
   const pressedBackdrop = useRef(false);
 
-  const [section, setSection] = useState<DrawerSection>("character");
+  const [section, setSection] = useState<DrawerSection>("you");
   const [rowHighlight, setRowHighlight] = useState<string | undefined>();
   // "closing" keeps the contents in place while the panel slides away.
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
@@ -86,7 +81,8 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
     // Rendered before the dialog opens, so there is something to focus.
     flushSync(() => {
       const hasRestoredEdits = story.restore();
-      setSection(requested ?? (hasRestoredEdits ? "story" : section));
+      if (requested !== undefined) setSection(normalizeDrawerSection(requested) ?? "you");
+      else if (hasRestoredEdits) setSection("story");
       setRowHighlight(highlight);
       setPhase("open");
     });
@@ -217,6 +213,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
             </div>
             <Tabs
               id={id}
+              sections={DRAWER_SECTIONS}
               selected={section}
               selectedRef={activeTab}
               hasUnsavedStory={story.isDirty}
@@ -230,17 +227,17 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
               tabIndex={0}
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] outline-offset-[-2px]"
             >
-              {section === "character" && (
-                <CharacterSection character={data.character} world={data.world} />
+              {section === "you" && (
+                <YouSection
+                  character={data.character}
+                  world={data.world}
+                  inventory={data.inventory}
+                  factions={data.factions}
+                  highlightName={rowHighlight}
+                />
               )}
               {section === "people" && (
                 <PeopleSection npcs={data.npcs} highlightName={rowHighlight} />
-              )}
-              {section === "inventory" && (
-                <InventorySection items={data.inventory} highlightName={rowHighlight} />
-              )}
-              {section === "reputation" && (
-                <ReputationSection factions={data.factions} highlightName={rowHighlight} />
               )}
               {section === "settings" && (
                 <SettingsSection
@@ -274,20 +271,22 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
 
 function Tabs({
   id,
+  sections,
   selected,
   selectedRef,
   hasUnsavedStory,
   onSelect,
 }: {
   id: string;
+  sections: DrawerSection[];
   selected: DrawerSection;
   selectedRef: React.RefObject<HTMLButtonElement | null>;
   hasUnsavedStory: boolean;
   onSelect: (section: DrawerSection) => void;
 }) {
   const onKeyDown = (event: KeyboardEvent) => {
-    const last = DRAWER_SECTIONS.length - 1;
-    const index = DRAWER_SECTIONS.indexOf(selected);
+    const last = sections.length - 1;
+    const index = sections.indexOf(selected);
     const target = {
       ArrowRight: index === last ? 0 : index + 1,
       ArrowLeft: index === 0 ? last : index - 1,
@@ -296,7 +295,7 @@ function Tabs({
     }[event.key];
     if (target === undefined) return;
     event.preventDefault();
-    flushSync(() => onSelect(DRAWER_SECTIONS[target]!));
+    flushSync(() => onSelect(sections[target]!));
     selectedRef.current?.focus();
   };
 
@@ -305,9 +304,9 @@ function Tabs({
       role="tablist"
       aria-label="World details sections"
       onKeyDown={onKeyDown}
-      className="grid shrink-0 grid-cols-3 gap-1 border-b border-line px-3 pb-2"
+      className="grid shrink-0 grid-cols-4 gap-1 border-b border-line px-3 pb-2"
     >
-      {DRAWER_SECTIONS.map((section) => {
+      {sections.map((section) => {
         const { label, Icon } = TABS[section];
         const isSelected = section === selected;
         const isUnsaved = section === "story" && hasUnsavedStory;
@@ -325,10 +324,10 @@ function Tabs({
             className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm text-muted hover:text-ink aria-selected:bg-accent aria-selected:font-medium aria-selected:text-on-accent"
           >
             <Icon aria-hidden className="size-4 shrink-0" />
-            {label}
+            <span className="truncate">{label}</span>
             {isUnsaved && (
               <>
-                <span aria-hidden className="size-2 rounded-full bg-current" />
+                <span aria-hidden className="size-2 shrink-0 rounded-full bg-current" />
                 <span className="sr-only">(unsaved edits)</span>
               </>
             )}

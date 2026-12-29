@@ -9,13 +9,11 @@ function sectionFor(change: StateChange): DrawerSection | null {
       return "people";
     case "item_gained":
     case "item_lost":
-      return "inventory";
     case "faction_met":
     case "reputation":
-      return "reputation";
     case "location":
     case "status":
-      return "character";
+      return "you";
     case "world_ended":
       return null;
   }
