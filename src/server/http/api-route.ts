@@ -38,18 +38,26 @@ export function toApiErrorBody(error: unknown): ApiErrorBody {
   }
   console.error(error);
   if (error instanceof ModelError) {
-    return error.code === "rate_limited"
-      ? {
-          code: "model_rate_limited",
-          message: `The storyteller has reached its limit. ${describeWait(error.retryAt)}`,
-          retryable: true,
-          retryAt: error.retryAt?.toISOString(),
-        }
-      : {
-          code: "model_unavailable",
-          message: "The storyteller could not answer. Try again.",
-          retryable: error.code !== "misconfigured",
-        };
+    if (error.code === "rate_limited") {
+      return {
+        code: "model_rate_limited",
+        message: `The storyteller has reached its limit. ${describeWait(error.retryAt)}`,
+        retryable: true,
+        retryAt: error.retryAt?.toISOString(),
+      };
+    }
+    const retryable = error.code !== "misconfigured";
+    if (
+      process.env.NODE_ENV !== "production" &&
+      (error.code === "misconfigured" || error.code === "unavailable")
+    ) {
+      return { code: "model_unavailable", message: error.message, retryable };
+    }
+    return {
+      code: "model_unavailable",
+      message: "The storyteller could not answer. Try again.",
+      retryable,
+    };
   }
   return { code: "internal", message: "Something went wrong. Try again.", retryable: true };
 }

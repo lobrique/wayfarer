@@ -71,6 +71,37 @@ describe("apiRoute", () => {
     expect(error.message).not.toMatch(/account 123|db\.internal/);
   });
 
+  it("passes safe ModelError text in development for local setup failures", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const message =
+      "Ollama is unreachable at http://127.0.0.1:11434. Start it with `ollama serve`, or set OLLAMA_BASE_URL.";
+    expect(toApiErrorBody(new ModelError("unavailable", message))).toEqual({
+      code: "model_unavailable",
+      message,
+      retryable: true,
+    });
+    expect(
+      toApiErrorBody(new ModelError("misconfigured", "OLLAMA_MODEL_FAST is not set.")),
+    ).toEqual({
+      code: "model_unavailable",
+      message: "OLLAMA_MODEL_FAST is not set.",
+      retryable: false,
+    });
+  });
+
+  it("keeps model errors generic in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(
+      toApiErrorBody(
+        new ModelError("unavailable", "Ollama is unreachable at http://127.0.0.1:11434."),
+      ),
+    ).toEqual({
+      code: "model_unavailable",
+      message: "The storyteller could not answer. Try again.",
+      retryable: true,
+    });
+  });
+
   it.each([
     [undefined, "Try again later."],
     [20, "Try again in a minute."],
