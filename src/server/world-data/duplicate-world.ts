@@ -94,6 +94,7 @@ export async function duplicateWorld(
           modelUsageStop: source.modelUsageStop,
           undoUsedThisTurn: source.undoUsedThisTurn,
           mechanicsMode: source.mechanicsMode,
+          storyMode: source.storyMode,
           heatLevel: source.heatLevel,
           romancePacing: source.romancePacing,
           loveInterestMode: source.loveInterestMode,

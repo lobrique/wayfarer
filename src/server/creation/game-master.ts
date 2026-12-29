@@ -6,6 +6,7 @@ import type {
   TurnLength,
   RomancePacing,
   RngFrequency,
+  StoryMode,
   Structure,
   WorldSettings,
 } from "@/contracts";
@@ -50,6 +51,14 @@ const ROMANCE_PACING: Record<RomancePacing, string> = {
   fast: "Fast. Chemistry and relationship milestones may escalate quickly when pursued.",
 };
 
+const STORY_MODE: Record<StoryMode, string> = {
+  adventure:
+    "Adventure. Exploration, danger, and mechanical stakes (dice, gear, factions) stay in play.",
+  relationship:
+    "Relationship. Center romance and social drama. Do not kill the player character. Do not lean on inventory, faction reputation, or death endings.",
+  both: "Both. Blend relationship beats with full adventure systems when they serve the scene.",
+};
+
 const LOVE_INTEREST: Record<LoveInterestMode, string> = {
   single:
     "Single love interest. Center one primary romantic arc unless the player clearly opens another.",
@@ -69,6 +78,7 @@ export function describeRomanceSettings(settings: WorldSettings): string {
 
 export function describeSettings(settings: WorldSettings): string {
   const lines = [
+    `Story mode: ${STORY_MODE[settings.storyMode]}`,
     `Tone: ${settings.tone}`,
     `Structure: ${STRUCTURE[settings.structure]}`,
     `Consequences: ${CONSEQUENCES[settings.consequences]}`,

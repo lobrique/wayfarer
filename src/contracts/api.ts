@@ -95,6 +95,7 @@ export type CreateWorldEvent = z.infer<typeof createWorldEventSchema>;
 // Drop setting defaults before making the object partial. Otherwise an update that
 // omits a field would reset narrative-only worlds (or romance picks) to schema defaults.
 export const updateSettingsRequestSchema = worldSettingsSchema
+  .omit({ storyMode: true })
   .extend({
     mechanicsMode: mechanicsModeSchema,
     heatLevel: heatLevelSchema,

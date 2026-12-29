@@ -6,6 +6,7 @@ import {
   type ModelUsageStop,
   type RomancePacing,
   type RngFrequency,
+  type StoryMode,
   type Structure,
   type TurnLength,
   type WorldPreset,
@@ -29,26 +30,52 @@ export interface PresetOption extends Option<WorldPreset> {
   traits: readonly string[];
 }
 
+export const STORY_MODES: readonly Option<StoryMode>[] = [
+  {
+    value: "adventure",
+    label: "Adventure",
+    description: "Exploration, danger, dice, gear, and factions.",
+  },
+  {
+    value: "relationship",
+    label: "Relationship",
+    description: "Romance and social drama without adventure mechanics.",
+  },
+  {
+    value: "both",
+    label: "Both",
+    description: "Blend relationship beats with full adventure systems.",
+  },
+];
+
 export const PRESETS: readonly PresetOption[] = [
   {
     value: "low_magic_frontier",
     label: "Low-Magic Frontier",
     description: "Hard country, thin law, and magic that always costs something.",
-    presetRuleDefaults: {},
+    presetRuleDefaults: { storyMode: "adventure" },
     traits: ["Trail-Hardened", "Plain-Spoken"],
   },
   {
     value: "cyberpunk_noir",
     label: "Cyberpunk Noir",
     description: "Wet neon, old debts, and a case nobody wants solved.",
-    presetRuleDefaults: { tone: "Gritty & Noir", structure: "focused_questline" },
+    presetRuleDefaults: {
+      tone: "Gritty & Noir",
+      structure: "focused_questline",
+      storyMode: "adventure",
+    },
     traits: ["Street-Smart", "Wired"],
   },
   {
     value: "deep_space_drift",
     label: "Deep-Space Drift",
     description: "A tired ship, a long dark, and not quite enough air.",
-    presetRuleDefaults: { tone: "Pulpy & Cinematic", rngFrequency: "frequent" },
+    presetRuleDefaults: {
+      tone: "Pulpy & Cinematic",
+      rngFrequency: "frequent",
+      storyMode: "adventure",
+    },
     traits: ["Cool Under Pressure", "Tinkerer"],
   },
   {
@@ -60,6 +87,7 @@ export const PRESETS: readonly PresetOption[] = [
       structure: "open_sandbox",
       consequences: "forgiving",
       rngFrequency: "off",
+      storyMode: "both",
     },
     traits: ["Warm", "Overcommitted"],
   },
@@ -70,6 +98,7 @@ export const PRESETS: readonly PresetOption[] = [
       "A hilltop boarding school where exams, rumors, and the night sky compete for attention.",
     presetRuleDefaults: {
       mechanicsMode: "narrative_only",
+      storyMode: "relationship",
       tone: "Grounded & Literary",
       structure: "sandbox_with_plot",
       consequences: "forgiving",
@@ -87,6 +116,7 @@ export const PRESETS: readonly PresetOption[] = [
     description: "Old stone, clipped hedges, and affection guarded behind good manners.",
     presetRuleDefaults: {
       mechanicsMode: "narrative_only",
+      storyMode: "relationship",
       tone: "Cozy & Relaxed",
       structure: "open_sandbox",
       consequences: "forgiving",
@@ -104,6 +134,7 @@ export const PRESETS: readonly PresetOption[] = [
     description: "A conservatory of spellcraft where every lecture could rewrite your future.",
     presetRuleDefaults: {
       mechanicsMode: "narrative_only",
+      storyMode: "relationship",
       tone: "Pulpy & Cinematic",
       structure: "focused_questline",
       consequences: "realistic",
@@ -121,6 +152,7 @@ export const PRESETS: readonly PresetOption[] = [
     description: "One term of pretending to be together—until the performance stops feeling false.",
     presetRuleDefaults: {
       mechanicsMode: "narrative_only",
+      storyMode: "relationship",
       tone: "Cozy & Relaxed",
       structure: "focused_questline",
       consequences: "forgiving",
@@ -139,6 +171,7 @@ export const PRESETS: readonly PresetOption[] = [
       "A disciplined academy where duty, rivalry, and quiet longing share the courtyard.",
     presetRuleDefaults: {
       mechanicsMode: "narrative_only",
+      storyMode: "relationship",
       tone: "Grounded & Literary",
       structure: "sandbox_with_plot",
       consequences: "realistic",
@@ -157,6 +190,7 @@ export const PRESETS: readonly PresetOption[] = [
       "Rival dormitories, shared traditions, and dances where allegiances get complicated.",
     presetRuleDefaults: {
       mechanicsMode: "narrative_only",
+      storyMode: "relationship",
       tone: "Pulpy & Cinematic",
       structure: "sandbox_with_plot",
       consequences: "forgiving",
@@ -171,7 +205,7 @@ export const PRESETS: readonly PresetOption[] = [
     value: "custom",
     label: "Custom Blank Canvas",
     description: "No template. Your premise decides everything.",
-    presetRuleDefaults: {},
+    presetRuleDefaults: { storyMode: "both" },
     traits: ["Curious", "Restless"],
   },
 ];

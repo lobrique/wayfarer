@@ -44,6 +44,7 @@ export function toWorldSummary(row: WorldRowForClient): WorldSummary {
         ? { endedAt: row.endedAt.toISOString(), reason: row.endedReason }
         : null,
     bannerSeed: row.bannerSeed,
+    storyMode: row.storyMode,
     lastTeaser: row.lastTeaser,
     lastPlayedAt: row.lastPlayedAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -62,6 +63,7 @@ export function toWorldSettings(row: WorldRowForClient): WorldSettings {
     tapToRoll: row.tapToRoll,
     modelUsageStop: row.modelUsageStop,
     mechanicsMode: row.mechanicsMode,
+    storyMode: row.storyMode,
     heatLevel: row.heatLevel,
     romancePacing: row.romancePacing,
     loveInterestMode: row.loveInterestMode,

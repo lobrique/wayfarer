@@ -19,6 +19,11 @@ import {
 import type { FortuneLedger } from "@/server/rules/trait-modifiers";
 import type { RollDie } from "@/server/rules/dice";
 import { ownedActiveWorld } from "@/server/world-data/scope";
+import {
+  stripSceneForStoryMode,
+  stripWorldSummaryForStoryMode,
+  turnRulesSettings,
+} from "@/server/world-data/story-mode";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
 import { actionCheckPrompt, narrationPrompt, sceneOutcomePrompt, summaryPrompt } from "./prompts";
 import { describeUserAction, findSceneByRequestId, loadTurnContext } from "./load";
@@ -55,13 +60,14 @@ export async function runTurn(
     if (!savedWorld) throw new ApiError("not_found", "That world no longer exists.");
     sink({
       type: "turn_completed",
-      scene: toScene(existing),
-      world: toWorldSummary(savedWorld),
+      scene: stripSceneForStoryMode(toScene(existing), savedWorld.storyMode),
+      world: stripWorldSummaryForStoryMode(toWorldSummary(savedWorld), savedWorld.storyMode),
     });
     return;
   }
 
   const ctx = await loadTurnContext(worldId, userId, deps.db);
+  const rulesSettings = turnRulesSettings(ctx.settings);
   if (ctx.world.turnCount + 1 !== request.turnNumber) {
     throw new ApiError("stale_turn", "That turn has passed.");
   }
@@ -82,7 +88,7 @@ export async function runTurn(
 
   sink({ type: "turn_started", requestId: request.requestId, turnNumber: request.turnNumber });
 
-  const checkPrompt = actionCheckPrompt(ctx, userAction, ctx.settings);
+  const checkPrompt = actionCheckPrompt(ctx, userAction, rulesSettings);
   const { object: check } = await provider.generateObject({
     task: "action_check",
     routing: { usageStop },
@@ -109,7 +115,7 @@ export async function runTurn(
   };
   const roll = rollForAction(
     check,
-    { rngFrequency: ctx.settings.rngFrequency, state: rollState, fortune: fortuneLedger },
+    { rngFrequency: rulesSettings.rngFrequency, state: rollState, fortune: fortuneLedger },
     deps.rollDie,
   );
   if (roll) sink({ type: "roll", roll });
@@ -146,14 +152,14 @@ export async function runTurn(
   await recordModelUsage(userId, "scene_outcome", outcomeRouting, deps.db);
 
   const forcedDeath = hardcoreDeathFromRoll({
-    consequences: ctx.settings.consequences,
+    consequences: rulesSettings.consequences,
     deathWarningIssued: hardcoreDeathWarningIssued(ctx.latestScene.choices),
     actionRisky: actionIsRisky(request.action, ctx.latestScene.choices),
     roll,
   });
   const stateDiff = {
     ...outcome.stateDiff,
-    ending: reconcileTurnEnding(ctx.settings.consequences, outcome.stateDiff.ending, forcedDeath),
+    ending: reconcileTurnEnding(rulesSettings.consequences, outcome.stateDiff.ending, forcedDeath),
   };
 
   const choices = stateDiff.ending
@@ -207,7 +213,11 @@ export async function runTurn(
     deps.db,
   );
 
-  sink({ type: "turn_completed", scene: saved.scene, world: saved.world });
+  sink({
+    type: "turn_completed",
+    scene: stripSceneForStoryMode(saved.scene, ctx.settings.storyMode),
+    world: stripWorldSummaryForStoryMode(saved.world, ctx.settings.storyMode),
+  });
 }
 
 async function readNarration(

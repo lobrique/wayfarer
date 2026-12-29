@@ -491,6 +491,7 @@ export const pellsLanding: WorldFixture = {
     modelUsageStop: "balanced",
     undoUsedThisTurn: false,
     mechanicsMode: "full_rpg",
+    storyMode: "both",
     heatLevel: "fade_to_black",
     romancePacing: "steady",
     loveInterestMode: "single",

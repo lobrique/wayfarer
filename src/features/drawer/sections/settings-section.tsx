@@ -27,6 +27,7 @@ import {
   RNG_FREQUENCY,
   ROMANCE_PACING,
   SETTING_NAMES,
+  STORY_MODE,
   STRUCTURE,
 } from "../setting-options";
 import type { SettingName, SettingsEditor } from "../use-world-settings";
@@ -76,6 +77,11 @@ export function SettingsSection({
       )}
 
       <div className="mt-5 space-y-7">
+        <div className="rounded-lg border border-line bg-canvas p-3">
+          <p className="font-medium">{SETTING_NAMES.storyMode}</p>
+          <p className="text-sm text-muted">{STORY_MODE[settings.storyMode].description}</p>
+          <p className="mt-1 text-sm">{describeSetting("storyMode", settings)}</p>
+        </div>
         <div>
           <ModelUsageSlider
             value={settings.modelUsageStop}

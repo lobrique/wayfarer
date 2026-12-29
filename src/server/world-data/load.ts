@@ -9,6 +9,11 @@ import { ApiError } from "@/server/http/api-route";
 import { loadModelUsageMeter } from "@/server/model/usage-budget";
 import { canUndoTurn } from "@/server/rules/consequences";
 import { activeLibraryWorlds, ownedActiveWorld } from "./scope";
+import {
+  stripDrawerDataForStoryMode,
+  stripPlayDataForStoryMode,
+  stripSceneForStoryMode,
+} from "./story-mode";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
 const SCENE_PAGE_SIZE = 20;
@@ -58,7 +63,7 @@ export async function loadScenes(
   const database = db ?? (await getDb());
   const limit = options.limit ?? SCENE_PAGE_SIZE;
   const owned = await database.query.worlds.findFirst({
-    columns: { id: true },
+    columns: { id: true, storyMode: true },
     where: ownedActiveWorld(worldId, userId),
   });
   if (!owned) return { scenes: [], hasEarlier: false };
@@ -72,7 +77,10 @@ export async function loadScenes(
     limit: limit + 1,
   });
   return {
-    scenes: rows.slice(0, limit).reverse().map(toScene),
+    scenes: rows
+      .slice(0, limit)
+      .reverse()
+      .map((row) => stripSceneForStoryMode(toScene(row), owned.storyMode)),
     hasEarlier: rows.length > limit,
   };
 }
@@ -93,12 +101,12 @@ export async function loadPlayData(
   ]);
   if (!world) return null;
   const settings = toWorldSettings(world);
-  return {
+  return stripPlayDataForStoryMode({
     world: toWorldSummary(world),
     settings,
     undoAvailable: canUndoTurn(settings.consequences, world.turnCount, world.undoUsedThisTurn),
     ...page,
-  };
+  });
 }
 
 /** Null when this user has no such world. */
@@ -123,15 +131,17 @@ export async function loadDrawerData(
   if (!character) throw new Error(`World ${worldId} has no character`);
   const { traits, ...characterRow } = character;
   const modelUsageMeter = await loadModelUsageMeter(userId, database);
-  return toDrawerData(
-    {
-      world,
-      character: characterRow,
-      traits,
-      npcs: npcRows,
-      inventory,
-      factions,
-    },
-    modelUsageMeter,
+  return stripDrawerDataForStoryMode(
+    toDrawerData(
+      {
+        world,
+        character: characterRow,
+        traits,
+        npcs: npcRows,
+        inventory,
+        factions,
+      },
+      modelUsageMeter,
+    ),
   );
 }
