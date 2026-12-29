@@ -68,6 +68,8 @@ export function toWorldSettings(row: WorldRowForClient): WorldSettings {
     heatLevel: row.heatLevel,
     romancePacing: row.romancePacing,
     loveInterestMode: row.loveInterestMode,
+    playerRomancePairing: row.playerRomancePairing,
+    npcRomancePairing: row.npcRomancePairing,
     twistRevealMode: row.twistRevealMode,
     twistRevealEarn: row.twistRevealEarn,
     twistRevealNote: row.twistRevealNote,

@@ -64,6 +64,8 @@ export async function mirrorWorldToPartnerLibrary(worldId: string, db: Db): Prom
           heatLevel: source.heatLevel,
           romancePacing: source.romancePacing,
           loveInterestMode: source.loveInterestMode,
+          playerRomancePairing: source.playerRomancePairing,
+          npcRomancePairing: source.npcRomancePairing,
           twistRevealMode: source.twistRevealMode,
           twistRevealEarn: source.twistRevealEarn,
           twistRevealNote: source.twistRevealNote,

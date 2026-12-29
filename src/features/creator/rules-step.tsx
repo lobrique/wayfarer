@@ -10,6 +10,7 @@ import { ChangedMarker } from "@/features/rules/changed-marker";
 import { CONSEQUENCE_DETAIL_ROWS } from "@/features/rules/consequence-details";
 import { hasChangedRules, isRuleChangedFromPreset } from "@/features/rules/preset-diff";
 import { MagicTechSlider } from "@/features/rules/magic-tech-slider";
+import { RomancePairingPolicyHint } from "@/features/rules/romance-pairing-policy-hint";
 import { TonePreviewField } from "@/features/rules/tone-preview-field";
 import { changeSettings, resetRulesToPreset } from "./draft";
 import { FieldError, INPUT, OptionGroup } from "./fields";
@@ -180,6 +181,7 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
       <p className="text-sm text-muted">
         Romance settings apply to adults 18+ only. Heat and intimacy stay within your choices below.
       </p>
+      <RomancePairingPolicyHint settings={settings} />
       <OptionGroup
         legend="Heat level"
         name="heat"
