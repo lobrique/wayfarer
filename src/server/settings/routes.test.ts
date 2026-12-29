@@ -84,6 +84,9 @@ describe("PATCH settings", () => {
       rngFrequency: "off",
       modelUsageTier: 3,
       mechanicsMode: "narrative_only" as const,
+      heatLevel: "steamy" as const,
+      romancePacing: "slow_burn" as const,
+      loveInterestMode: "triangle" as const,
     };
     const response = await call(PATCH, settings);
     expect(await response.json()).toEqual(settings);

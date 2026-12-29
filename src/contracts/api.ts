@@ -1,7 +1,14 @@
 import { z } from "zod";
 import { characterInputSchema } from "./entities";
 import { apiErrorSchema } from "./errors";
-import { mechanicsModeSchema, worldPresetSchema, worldSettingsSchema } from "./settings";
+import {
+  heatLevelSchema,
+  loveInterestModeSchema,
+  mechanicsModeSchema,
+  romancePacingSchema,
+  worldPresetSchema,
+  worldSettingsSchema,
+} from "./settings";
 
 /** Every JSON endpoint. AGENTS.md says which slice implements each one. */
 export const apiPaths = {
@@ -52,10 +59,15 @@ export const createWorldEventSchema = z.discriminatedUnion("type", [
 ]);
 export type CreateWorldEvent = z.infer<typeof createWorldEventSchema>;
 
-// Drop the mechanics-mode default before making the object partial. Otherwise an
-// update that does not mention it would reset a narrative-only world to full RPG.
+// Drop setting defaults before making the object partial. Otherwise an update that
+// omits a field would reset narrative-only worlds (or romance picks) to schema defaults.
 export const updateSettingsRequestSchema = worldSettingsSchema
-  .extend({ mechanicsMode: mechanicsModeSchema })
+  .extend({
+    mechanicsMode: mechanicsModeSchema,
+    heatLevel: heatLevelSchema,
+    romancePacing: romancePacingSchema,
+    loveInterestMode: loveInterestModeSchema,
+  })
   .partial();
 export type UpdateSettingsRequest = z.infer<typeof updateSettingsRequestSchema>;
 

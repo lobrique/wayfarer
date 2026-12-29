@@ -4,9 +4,12 @@ import { ModelUsageSlider } from "../model-usage-slider";
 import {
   CONSEQUENCES,
   describeSetting,
+  HEAT_LEVEL,
+  LOVE_INTEREST_MODE,
   MODEL_USAGE,
   PACING,
   RNG_FREQUENCY,
+  ROMANCE_PACING,
   SETTING_NAMES,
   STRUCTURE,
 } from "../setting-options";
@@ -76,12 +79,45 @@ export function SettingsSection({ editor }: { editor: SettingsEditor }) {
           onChange={save}
           failure={failure("pacing")}
         />
+        <p className="text-sm text-muted">
+          Romance is for adults 18+. Intimacy stays within the heat level you pick.
+        </p>
+        <OptionGroup
+          name="heatLevel"
+          options={HEAT_LEVEL}
+          settings={settings}
+          onChange={save}
+          failure={failure("heatLevel")}
+        />
+        <OptionGroup
+          name="romancePacing"
+          options={ROMANCE_PACING}
+          settings={settings}
+          onChange={save}
+          failure={failure("romancePacing")}
+        />
+        <OptionGroup
+          name="loveInterestMode"
+          options={LOVE_INTEREST_MODE}
+          settings={settings}
+          onChange={save}
+          failure={failure("loveInterestMode")}
+        />
       </div>
     </>
   );
 }
 
-function OptionGroup<Name extends "rngFrequency" | "structure" | "consequences" | "pacing">({
+function OptionGroup<
+  Name extends
+    | "rngFrequency"
+    | "structure"
+    | "consequences"
+    | "pacing"
+    | "heatLevel"
+    | "romancePacing"
+    | "loveInterestMode",
+>({
   name,
   options,
   settings,

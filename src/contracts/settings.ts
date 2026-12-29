@@ -35,6 +35,15 @@ export type ModelUsageTier = z.infer<typeof modelUsageTierSchema>;
 export const mechanicsModeSchema = z.enum(["narrative_only", "full_rpg"]);
 export type MechanicsMode = z.infer<typeof mechanicsModeSchema>;
 
+export const heatLevelSchema = z.enum(["fade_to_black", "steamy", "explicit"]);
+export type HeatLevel = z.infer<typeof heatLevelSchema>;
+
+export const romancePacingSchema = z.enum(["slow_burn", "steady", "fast"]);
+export type RomancePacing = z.infer<typeof romancePacingSchema>;
+
+export const loveInterestModeSchema = z.enum(["single", "triangle", "harem"]);
+export type LoveInterestMode = z.infer<typeof loveInterestModeSchema>;
+
 /** Tone is free text. These are the presets the UI offers. */
 export const TONE_PRESETS = [
   "Grounded & Literary",
@@ -56,6 +65,9 @@ export const worldSettingsSchema = z.object({
    * the field out does not change a world that was set to narrative only.
    */
   mechanicsMode: mechanicsModeSchema.default("full_rpg"),
+  heatLevel: heatLevelSchema.default("fade_to_black"),
+  romancePacing: romancePacingSchema.default("steady"),
+  loveInterestMode: loveInterestModeSchema.default("single"),
 });
 export type WorldSettings = z.infer<typeof worldSettingsSchema>;
 
@@ -67,4 +79,7 @@ export const DEFAULT_WORLD_SETTINGS: WorldSettings = {
   rngFrequency: "key_moments",
   modelUsageTier: 2,
   mechanicsMode: "full_rpg",
+  heatLevel: "fade_to_black",
+  romancePacing: "steady",
+  loveInterestMode: "single",
 };

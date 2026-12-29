@@ -1,7 +1,17 @@
 import { modelUsageTierSchema, TONE_PRESETS } from "@/contracts";
 import { changeSettings } from "./draft";
 import { FieldError, INPUT, OptionGroup } from "./fields";
-import { CONSEQUENCES, DICE, MODEL_USAGE, PACINGS, STRUCTURES, type Option } from "./options";
+import {
+  CONSEQUENCES,
+  DICE,
+  HEAT_LEVELS,
+  LOVE_INTEREST_MODES,
+  MODEL_USAGE,
+  PACINGS,
+  ROMANCE_PACINGS,
+  STRUCTURES,
+  type Option,
+} from "./options";
 import type { StepProps } from "./world-creator";
 
 const OWN_TONE = "own";
@@ -74,6 +84,31 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
         options={DICE}
         value={settings.rngFrequency}
         onChange={(rngFrequency) => onChange(changeSettings(draft, { rngFrequency }))}
+      />
+
+      <p className="text-sm text-muted">
+        Romance settings apply to adults 18+ only. Heat and intimacy stay within your choices below.
+      </p>
+      <OptionGroup
+        legend="Heat level"
+        name="heat"
+        options={HEAT_LEVELS}
+        value={settings.heatLevel}
+        onChange={(heatLevel) => onChange(changeSettings(draft, { heatLevel }))}
+      />
+      <OptionGroup
+        legend="Romance pacing"
+        name="romance-pacing"
+        options={ROMANCE_PACINGS}
+        value={settings.romancePacing}
+        onChange={(romancePacing) => onChange(changeSettings(draft, { romancePacing }))}
+      />
+      <OptionGroup
+        legend="Love interests"
+        name="love-interests"
+        options={LOVE_INTEREST_MODES}
+        value={settings.loveInterestMode}
+        onChange={(loveInterestMode) => onChange(changeSettings(draft, { loveInterestMode }))}
       />
 
       <div>

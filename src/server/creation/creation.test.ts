@@ -148,6 +148,27 @@ describe("creating a world", () => {
     expect(narration.system).toContain("the player character can die");
   });
 
+  it("includes romance settings and adult content rules in the Game Master prompt", async () => {
+    const provider = createFakeModelProvider();
+    await create(
+      request(
+        {},
+        {
+          heatLevel: "steamy",
+          romancePacing: "slow_burn",
+          loveInterestMode: "triangle",
+        },
+      ),
+      provider,
+    ).result;
+    const narration = provider.calls.find((call) => call.task === "narration")!;
+    expect(narration.system).toContain("Adults only");
+    expect(narration.system).toContain("Content limits");
+    expect(narration.system).toContain("Steamy");
+    expect(narration.system).toContain("Slow burn");
+    expect(narration.system).toContain("Love triangle");
+  });
+
   it("keeps secrets out of the event stream, the client data and the opening prompts", async () => {
     const world = await worldWithMarkedSecrets();
     const provider = createFakeModelProvider({ world_bible: () => world });
