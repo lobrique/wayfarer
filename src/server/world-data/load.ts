@@ -14,6 +14,7 @@ import {
   stripPlayDataForStoryMode,
   stripSceneForStoryMode,
 } from "./story-mode";
+import { preparePlayRecap } from "./play-recap";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
 const SCENE_PAGE_SIZE = 20;
@@ -92,19 +93,21 @@ export async function loadPlayData(
   db?: Db,
 ): Promise<PlayData | null> {
   const database = db ?? (await getDb());
-  const [world, page] = await Promise.all([
-    database.query.worlds.findFirst({
-      columns: { worldBible: false },
-      where: ownedActiveWorld(worldId, userId),
-    }),
-    loadScenes(worldId, userId, {}, database),
-  ]);
+  const world = await database.query.worlds.findFirst({
+    where: ownedActiveWorld(worldId, userId),
+  });
   if (!world) return null;
-  const settings = toWorldSettings(world);
+  const [page, playRecap] = await Promise.all([
+    loadScenes(worldId, userId, {}, database),
+    preparePlayRecap(world, userId, database),
+  ]);
+  const { worldBible: _bible, ...worldForClient } = world;
+  const settings = toWorldSettings(worldForClient);
   return stripPlayDataForStoryMode({
-    world: toWorldSummary(world),
+    world: toWorldSummary(worldForClient),
     settings,
     undoAvailable: canUndoTurn(settings.consequences, world.turnCount, world.undoUsedThisTurn),
+    playRecap,
     ...page,
   });
 }

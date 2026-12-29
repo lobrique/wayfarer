@@ -26,4 +26,13 @@ tapToRoll.world.userId = "primary";
 tapToRoll.world.tapToRoll = true;
 await insertWorldFixture(connection.db, tapToRoll);
 
+const staleRecap = copyWorldFixture(pellsLanding, 7, "Stale recap e2e");
+staleRecap.world.userId = "primary";
+staleRecap.world.lastOpenedAt = new Date(Date.now() - 45 * 60 * 1000);
+staleRecap.world.recapCache = {
+  text: "You questioned the toll keeper and the rain kept on.",
+  turnCount: staleRecap.world.turnCount,
+};
+await insertWorldFixture(connection.db, staleRecap);
+
 await connection.close();

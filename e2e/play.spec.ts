@@ -48,6 +48,14 @@ test.describe("reading the seeded world", () => {
       await expect(risky).toBeVisible();
     });
 
+    test("shows a stale reopen recap after a long break", async ({ page }) => {
+      await page.goto("/worlds/a0000000-0007-4000-8000-000000000007");
+      await expect(page.getByTestId("play-recap-card")).toBeVisible();
+      await expect(page.getByText("You questioned the toll keeper")).toBeVisible();
+      await page.getByRole("button", { name: "Continue reading" }).click();
+      await expect(page.getByTestId("play-recap-card")).toHaveCount(0);
+    });
+
     test("collapses the choice footer for more reading space", async ({ page }) => {
       await page.goto(SEEDED_WORLD.path);
       const choice = page.getByRole("button", { name: /Ask him who pays him/ });

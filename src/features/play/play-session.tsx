@@ -15,6 +15,7 @@ import { randomRequestId } from "@/random-request-id";
 import type { ModelUsageStop } from "@/contracts";
 import { loadEarlierScenes } from "./load-scenes";
 import { OpeningCard, persistOpeningCardDismissed, readOpeningCardDismissed } from "./opening-card";
+import { RecapCard, persistRecapCardDismissed, readRecapCardDismissed } from "./recap-card";
 import { PlayEndedFooter, PlayFooter } from "./play-footer";
 import { PlayHeader } from "./play-header";
 import { NpcBottomSheet } from "./npc-bottom-sheet";
@@ -75,12 +76,18 @@ export function PlaySession({
   const [openingDismissed, setOpeningDismissed] = useState(() =>
     readOpeningCardDismissed(data.world.id),
   );
+  const [recapDismissed, setRecapDismissed] = useState(() => readRecapCardDismissed(data.world.id));
   const [sheetNpc, setSheetNpc] = useState<Npc | null>(null);
   const tapToRoll = data.settings.tapToRoll;
 
   const dismissOpeningCard = useCallback(() => {
     persistOpeningCardDismissed(worldId);
     setOpeningDismissed(true);
+  }, [worldId]);
+
+  const dismissRecapCard = useCallback(() => {
+    persistRecapCardDismissed(worldId);
+    setRecapDismissed(true);
   }, [worldId]);
 
   useEffect(() => {
@@ -254,6 +261,7 @@ export function PlaySession({
   };
 
   const showOpeningCard = world.turnCount === 0 && !openingDismissed && !ended;
+  const showRecapCard = Boolean(data.playRecap) && !recapDismissed && !showOpeningCard && !ended;
 
   return (
     <PlayShell
@@ -295,6 +303,9 @@ export function PlaySession({
     >
       <div className="flex flex-col gap-8">
         {showOpeningCard && <OpeningCard world={world} onDismiss={dismissOpeningCard} />}
+        {showRecapCard && data.playRecap && (
+          <RecapCard text={data.playRecap} onDismiss={dismissRecapCard} />
+        )}
         {ended && (
           <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted">
             This story has ended: {world.ending!.reason}

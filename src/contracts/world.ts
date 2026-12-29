@@ -58,8 +58,15 @@ export const playDataSchema = scenePageSchema.extend({
   settings: worldSettingsSchema,
   /** False when consequence rules block another rewind right now. */
   undoAvailable: z.boolean(),
+  /**
+   * Short recap after a long break since the last play open. Null when fresh or
+   * at turn zero.
+   */
+  playRecap: z.string().min(1).max(2000).nullable(),
 });
 export type PlayData = z.infer<typeof playDataSchema>;
+
+export const RECAP_STALE_MS = 30 * 60 * 1000;
 
 export const drawerDataSchema = z.object({
   world: worldSummarySchema,

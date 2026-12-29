@@ -73,6 +73,7 @@ describe("story mode client payload", () => {
       undoAvailable: false,
       scenes: [baseScene],
       hasEarlier: false,
+      playRecap: null,
     };
     const stripped = stripPlayDataForStoryMode(play);
     expect(stripped.world.ending).toBeNull();

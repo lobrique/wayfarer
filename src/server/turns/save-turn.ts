@@ -101,6 +101,7 @@ export async function saveTurn(input: SaveTurnInput, db: Db) {
           undoUsedThisTurn: false,
           lastPlayedAt: playedAt,
           lastTeaser: input.lastTeaser,
+          recapCache: null,
         })
         .where(eq(worlds.id, input.worldId));
 

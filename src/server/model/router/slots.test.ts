@@ -22,6 +22,7 @@ const TABLE: Row[] = [
   ["scene_outcome", {}, "fast", "fast", "fast", "fast"],
   ["summary", {}, "fast", "fast", "fast", "fast"],
   ["library_teaser", {}, "fast", "fast", "fast", "fast"],
+  ["play_recap", {}, "fast", "fast", "fast", "fast"],
   ["custom_trait", {}, "fast", "fast", "fast", "fast"],
   ["tone_preview", {}, "fast", "fast", "fast", "fast"],
   ["premise_preview", {}, "fast", "fast", "fast", "fast"],
