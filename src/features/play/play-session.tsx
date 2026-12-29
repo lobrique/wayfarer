@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ApiErrorBody, Choice, PlayData, RollResult, TurnAction } from "@/contracts";
+import { randomRequestId } from "@/random-request-id";
 import type { ModelUsageTier } from "@/contracts";
 import { AppShell } from "@/components/app-shell";
 import { loadEarlierScenes } from "./load-scenes";
@@ -80,7 +81,7 @@ export function PlaySession({
   const runTurn = useCallback(
     async (action: TurnAction) => {
       if (busy || ended || !latestScene) return;
-      const requestId = crypto.randomUUID();
+      const requestId = randomRequestId();
       const turnNumber = world.turnCount + 1;
       const userAction = actionLabel(action, latestScene.choices);
       setBusy(true);
