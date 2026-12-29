@@ -4,7 +4,7 @@ A private, mobile-first app for choose-your-own-adventure stories in worlds that
 
 ## Run it locally
 
-You need Node 22 or later and pnpm (`corepack enable`). No database or model keys are required.
+You need Node 22 or later and pnpm (`corepack enable`). Run `nvm use` in the repo (`.nvmrc` pins Node 22 LTS; avoid Node 24 for local dev). No database or model keys are required.
 
 ```bash
 pnpm install
@@ -14,6 +14,18 @@ pnpm dev
 ```
 
 Outside production, stories stay canned until you pick a model provider below. Postgres is optional in dev; without `DATABASE_URL`, the app keeps data in `.data/dev`.
+
+### Empty reply or no lines in the `pnpm dev` terminal
+
+When a request reaches Next, the dev terminal prints a line such as `GET /unlock 200 in … (… proxy.ts: …)`. If `curl` or the browser connects but that terminal stays silent, something else is probably bound to port 3000, or you are not hitting the Node process you started (common on Mac with `localhost` vs `127.0.0.1`).
+
+In a second terminal, while `pnpm dev` is running:
+
+1. `lsof -iTCP:3000 -sTCP:LISTEN` — note the listening PID and command.
+2. `curl -v http://127.0.0.1:3000/unlock` — expect HTTP 200 and HTML.
+3. In the `pnpm dev` terminal — a new `GET /unlock …` line (with `proxy.ts` in the timing) means Next received the request.
+
+If step 3 stays empty while step 2 connects, port 3000 is not your Wayfarer dev server (or you are hitting a different address than the one Node bound). Stop the stray listener, prefer `127.0.0.1` over `localhost`, then retry. If the PID matches but there is still no log, try `pnpm dev -- --no-turbopack` or `pnpm dev -- -p 3001`. For a phone on Wi‑Fi, use `pnpm dev -- --hostname 0.0.0.0` and `ALLOWED_DEV_ORIGINS` as in [iPhone](#iphone).
 
 ## Happy paths
 
