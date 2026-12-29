@@ -25,7 +25,7 @@ In a second terminal, while `pnpm dev` is running:
 2. `curl -v http://127.0.0.1:3000/unlock` — expect HTTP 200 and HTML.
 3. In the `pnpm dev` terminal — a new `GET /unlock …` line (with `proxy.ts` in the timing) means Next received the request.
 
-If step 3 stays empty while step 2 connects, port 3000 is not your Wayfarer dev server (or you are hitting a different address than the one Node bound). Stop the stray listener, prefer `127.0.0.1` over `localhost`, then retry. If the PID matches but there is still no log, try `pnpm dev -- --no-turbopack` or `pnpm dev -- -p 3001`. For a phone on Wi‑Fi, use `pnpm dev -- --hostname 0.0.0.0` and `ALLOWED_DEV_ORIGINS` as in [iPhone](#iphone).
+If step 3 stays empty while step 2 connects, you are probably not talking to the `node` from `pnpm dev`. A common Mac case: **Cursor** (or another IDE) listens on `localhost:3000` while Next listens on `*:3000` — same port, different sockets, so `curl` to `127.0.0.1` can reach Cursor and return an empty reply while the Wayfarer terminal stays silent. In `lsof`, look for a `Cursor` line beside `node`; close the editor’s port forward or Simple Browser tab, or run on a free port: `pnpm dev -- -p 3001` and use `http://127.0.0.1:3001/unlock`. If the only listener is wrong, stop it and restart `pnpm dev`. Otherwise try `pnpm dev -- --no-turbopack`. For a phone on Wi‑Fi, use `pnpm dev -- --hostname 0.0.0.0` and `ALLOWED_DEV_ORIGINS` as in [iPhone](#iphone).
 
 ## Happy paths
 
