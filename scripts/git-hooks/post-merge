@@ -1,0 +1,14 @@
+#!/bin/sh
+# Opt-in: git config core.hooksPath scripts/git-hooks
+# After a merge (including git pull), apply migrations when new SQL landed.
+set -e
+
+if ! git rev-parse --verify ORIG_HEAD >/dev/null 2>&1; then
+  exit 0
+fi
+
+if git diff-tree -r --name-only --no-commit-id ORIG_HEAD HEAD | grep -q '^drizzle/.*\.sql$'; then
+  echo "Wayfarer: drizzle migrations changed — running pnpm db:migrate…"
+  pnpm db:migrate
+  echo "Wayfarer: migrations applied."
+fi

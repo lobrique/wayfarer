@@ -15,6 +15,29 @@ pnpm dev
 
 Outside production, stories stay canned until you pick a model provider below. Postgres is optional in dev; without `DATABASE_URL`, the app keeps data in `.data/dev`.
 
+### After merging on GitHub
+
+When a PR lands on `main`, sync your machine before you keep developing:
+
+```bash
+git pull
+pnpm sync          # pnpm install && pnpm db:migrate
+pnpm dev           # restart if it was already running
+```
+
+**Production:** Vercel runs `vercel-build`, which applies migrations before each deploy. You do not migrate Neon by hand for normal deploys.
+
+**Merge notes:** When a PR adds or changes files under `drizzle/`, the coordinator should call that out in the merge summary so you know `pnpm sync` (or the hook below) is required.
+
+**Optional — migrate on pull:** To run `pnpm db:migrate` automatically when `git pull` merges commits that touch `drizzle/*.sql`, enable the repo hook path once:
+
+```bash
+git config core.hooksPath scripts/git-hooks
+chmod +x scripts/git-hooks/post-merge
+```
+
+Hooks are local and opt-in (not Husky). `pnpm sync` is enough if you prefer one explicit step after every pull.
+
 ### Empty reply or no lines in the `pnpm dev` terminal
 
 When a request reaches Next, the dev terminal prints a line such as `GET /unlock 200 in … (… proxy.ts: …)`. If `curl` or the browser connects but that terminal stays silent, something else is probably bound to port 3000, or you are not hitting the Node process you started (common on Mac with `localhost` vs `127.0.0.1`).
@@ -80,13 +103,7 @@ If dev assets are blocked, the document loads but client JavaScript never runs.
 
 ### After pulling C1/C2 (character schema)
 
-Character fields and traits need the latest schema in your local database:
-
-```bash
-git pull
-pnpm install
-pnpm db:migrate
-```
+Character fields and traits need the latest schema in your local database. After [merging on GitHub](#after-merging-on-github), `git pull` and `pnpm sync` are enough; the steps below are the same migrate path if you already pulled.
 
 If migrate errors mention missing tables or bad columns against an old in-process DB, stop `pnpm dev` and reset dev storage:
 
