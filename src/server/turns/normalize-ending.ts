@@ -1,13 +1,6 @@
 import "server-only";
 
-const PLACEHOLDER_ENDING_REASONS = new Set([
-  "",
-  "-",
-  "n/a",
-  "na",
-  "none",
-  "null",
-]);
+const PLACEHOLDER_ENDING_REASONS = new Set(["", "-", "n/a", "na", "none", "null"]);
 
 /** Returns a real ending reason, or null when the model sent a placeholder. */
 export function normalizeEndingReason(reason: string): string | null {
