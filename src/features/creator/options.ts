@@ -3,11 +3,11 @@ import {
   type Consequences,
   type HeatLevel,
   type LoveInterestMode,
-  type ModelUsageTier,
-  type Pacing,
+  type ModelUsageStop,
   type RomancePacing,
   type RngFrequency,
   type Structure,
+  type TurnLength,
   type WorldPreset,
   type WorldSettings,
 } from "@/contracts";
@@ -20,8 +20,11 @@ export interface Option<T extends string> {
 
 export interface PresetOption extends Option<WorldPreset> {
   description: string;
-  /** What this preset changes from the defaults. It leaves pacing and model usage alone. */
-  settings: Partial<Omit<WorldSettings, "pacing" | "modelUsageTier">>;
+  /**
+   * Full rule defaults for this preset (`preset_rule_defaults` in the preset pack).
+   * Omitted fields keep {@link DEFAULT_WORLD_SETTINGS}.
+   */
+  presetRuleDefaults: Partial<WorldSettings>;
   /** Shown first among the trait suggestions. */
   traits: readonly string[];
 }
@@ -31,28 +34,28 @@ export const PRESETS: readonly PresetOption[] = [
     value: "low_magic_frontier",
     label: "Low-Magic Frontier",
     description: "Hard country, thin law, and magic that always costs something.",
-    settings: {},
+    presetRuleDefaults: {},
     traits: ["Trail-Hardened", "Plain-Spoken"],
   },
   {
     value: "cyberpunk_noir",
     label: "Cyberpunk Noir",
     description: "Wet neon, old debts, and a case nobody wants solved.",
-    settings: { tone: "Gritty & Noir", structure: "focused_questline" },
+    presetRuleDefaults: { tone: "Gritty & Noir", structure: "focused_questline" },
     traits: ["Street-Smart", "Wired"],
   },
   {
     value: "deep_space_drift",
     label: "Deep-Space Drift",
     description: "A tired ship, a long dark, and not quite enough air.",
-    settings: { tone: "Pulpy & Cinematic", rngFrequency: "frequent" },
+    presetRuleDefaults: { tone: "Pulpy & Cinematic", rngFrequency: "frequent" },
     traits: ["Cool Under Pressure", "Tinkerer"],
   },
   {
     value: "modern_slice_of_life",
     label: "Modern Slice-of-Life",
     description: "Rent, neighbours, second chances. Small stakes that matter.",
-    settings: {
+    presetRuleDefaults: {
       tone: "Cozy & Relaxed",
       structure: "open_sandbox",
       consequences: "forgiving",
@@ -65,7 +68,7 @@ export const PRESETS: readonly PresetOption[] = [
     label: "Starlight Academy",
     description:
       "A hilltop boarding school where exams, rumors, and the night sky compete for attention.",
-    settings: {
+    presetRuleDefaults: {
       mechanicsMode: "narrative_only",
       tone: "Grounded & Literary",
       structure: "sandbox_with_plot",
@@ -73,6 +76,8 @@ export const PRESETS: readonly PresetOption[] = [
       rngFrequency: "off",
       romancePacing: "slow_burn",
       loveInterestMode: "single",
+      modelUsageStop: "saver",
+      turnLength: "snappy",
     },
     traits: ["Stargazer", "Night-Owl Scholar"],
   },
@@ -80,7 +85,7 @@ export const PRESETS: readonly PresetOption[] = [
     value: "rose_hall_university",
     label: "Rose Hall University",
     description: "Old stone, clipped hedges, and affection guarded behind good manners.",
-    settings: {
+    presetRuleDefaults: {
       mechanicsMode: "narrative_only",
       tone: "Cozy & Relaxed",
       structure: "open_sandbox",
@@ -88,6 +93,8 @@ export const PRESETS: readonly PresetOption[] = [
       rngFrequency: "off",
       romancePacing: "slow_burn",
       loveInterestMode: "single",
+      modelUsageStop: "saver",
+      turnLength: "novel",
     },
     traits: ["Soft-Spoken", "Secret Romantic"],
   },
@@ -95,7 +102,7 @@ export const PRESETS: readonly PresetOption[] = [
     value: "arcane_collegium",
     label: "Arcane Collegium",
     description: "A conservatory of spellcraft where every lecture could rewrite your future.",
-    settings: {
+    presetRuleDefaults: {
       mechanicsMode: "narrative_only",
       tone: "Pulpy & Cinematic",
       structure: "focused_questline",
@@ -103,6 +110,8 @@ export const PRESETS: readonly PresetOption[] = [
       rngFrequency: "key_moments",
       romancePacing: "slow_burn",
       loveInterestMode: "triangle",
+      modelUsageStop: "balanced",
+      tapToRoll: true,
     },
     traits: ["Spell-Prone", "Rule-Bender"],
   },
@@ -110,7 +119,7 @@ export const PRESETS: readonly PresetOption[] = [
     value: "fake_dating_semester",
     label: "Fake Dating Semester",
     description: "One term of pretending to be together—until the performance stops feeling false.",
-    settings: {
+    presetRuleDefaults: {
       mechanicsMode: "narrative_only",
       tone: "Cozy & Relaxed",
       structure: "focused_questline",
@@ -119,6 +128,7 @@ export const PRESETS: readonly PresetOption[] = [
       romancePacing: "steady",
       heatLevel: "steamy",
       loveInterestMode: "single",
+      modelUsageStop: "balanced",
     },
     traits: ["Quick-Witted", "Guarded Heart"],
   },
@@ -127,7 +137,7 @@ export const PRESETS: readonly PresetOption[] = [
     label: "Shogun Academy",
     description:
       "A disciplined academy where duty, rivalry, and quiet longing share the courtyard.",
-    settings: {
+    presetRuleDefaults: {
       mechanicsMode: "narrative_only",
       tone: "Grounded & Literary",
       structure: "sandbox_with_plot",
@@ -135,6 +145,8 @@ export const PRESETS: readonly PresetOption[] = [
       rngFrequency: "key_moments",
       romancePacing: "slow_burn",
       loveInterestMode: "single",
+      modelUsageStop: "balanced",
+      tapToRoll: true,
     },
     traits: ["Steadfast", "Restrained"],
   },
@@ -143,7 +155,7 @@ export const PRESETS: readonly PresetOption[] = [
     label: "Academy of Houses",
     description:
       "Rival dormitories, shared traditions, and dances where allegiances get complicated.",
-    settings: {
+    presetRuleDefaults: {
       mechanicsMode: "narrative_only",
       tone: "Pulpy & Cinematic",
       structure: "sandbox_with_plot",
@@ -151,6 +163,7 @@ export const PRESETS: readonly PresetOption[] = [
       rngFrequency: "off",
       romancePacing: "steady",
       loveInterestMode: "triangle",
+      modelUsageStop: "saver",
     },
     traits: ["House Loyal", "Politically Savvy"],
   },
@@ -158,7 +171,7 @@ export const PRESETS: readonly PresetOption[] = [
     value: "custom",
     label: "Custom Blank Canvas",
     description: "No template. Your premise decides everything.",
-    settings: {},
+    presetRuleDefaults: {},
     traits: ["Curious", "Restless"],
   },
 ];
@@ -168,7 +181,7 @@ export const presetOption = (preset: WorldPreset): PresetOption =>
 
 export const presetSettings = (preset: WorldPreset): WorldSettings => ({
   ...DEFAULT_WORLD_SETTINGS,
-  ...presetOption(preset).settings,
+  ...presetOption(preset).presetRuleDefaults,
 });
 
 export const STRUCTURES: readonly Option<Structure>[] = [
@@ -199,10 +212,13 @@ export const CONSEQUENCES: readonly Option<Consequences>[] = [
   { value: "hardcore", label: "Hardcore", description: "Mistakes are permanent. You can die." },
 ];
 
-export const PACINGS: readonly Option<Pacing>[] = [
+export const TURN_LENGTHS: readonly Option<TurnLength>[] = [
   { value: "snappy", label: "Snappy", description: "2–3 short paragraphs a turn." },
   { value: "novel", label: "Novel", description: "4–6 paragraphs a turn." },
 ];
+
+/** @deprecated Use {@link TURN_LENGTHS}. */
+export const PACINGS = TURN_LENGTHS;
 
 export const DICE: readonly Option<RngFrequency>[] = [
   { value: "off", label: "Off", description: "No dice. The story decides." },
@@ -252,11 +268,28 @@ export const LOVE_INTEREST_MODES: readonly Option<LoveInterestMode>[] = [
   },
 ];
 
-export const MODEL_USAGE: Record<ModelUsageTier, { label: string; description: string }> = {
-  1: { label: "Eco", description: "Fast, low-cost models for almost everything." },
-  2: { label: "Balanced", description: "Stronger models for scenes, the best for turning points." },
-  3: {
+export const MODEL_USAGE_STOPS: readonly ModelUsageStop[] = ["saver", "balanced", "rich", "max"];
+
+export const MODEL_USAGE: Record<ModelUsageStop, { label: string; description: string }> = {
+  saver: { label: "Saver", description: "Fast, low-cost models for almost everything." },
+  balanced: {
+    label: "Balanced",
+    description: "Stronger models for scenes, the best for turning points.",
+  },
+  rich: {
     label: "Rich",
-    description: "The best models for dialogue and major turns. Costs the most.",
+    description: "The best models for dialogue and major turns. Costs more.",
+  },
+  max: {
+    label: "Max",
+    description: "Top-tier models for narration whenever you play. Highest cost.",
   },
 };
+
+export function modelUsageStopIndex(stop: ModelUsageStop): number {
+  return MODEL_USAGE_STOPS.indexOf(stop) + 1;
+}
+
+export function modelUsageStopFromIndex(index: number): ModelUsageStop {
+  return MODEL_USAGE_STOPS[Math.min(MODEL_USAGE_STOPS.length, Math.max(1, index)) - 1]!;
+}

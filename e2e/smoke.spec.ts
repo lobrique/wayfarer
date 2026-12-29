@@ -168,7 +168,7 @@ test("keeps the primary and partner libraries apart", async ({ page, browser, se
       scenes: await request.get(`${api}/scenes`),
       turns: await request.post(`${api}/turns`, { data: turn }),
       undo: await request.post(`${api}/undo`, { data: { turnNumber: 1 } }),
-      settings: await request.patch(`${api}/settings`, { data: { pacing: "novel" } }),
+      settings: await request.patch(`${api}/settings`, { data: { turnLength: "novel" } }),
       story: await request.put(`${api}/story`, {
         data: { storySoFar: "Not yours.", baseStorySoFar: "" },
       }),

@@ -177,7 +177,7 @@ export function WorldCreator() {
               <p className="text-sm text-muted">
                 {failure.code === "unauthorized" ? (
                   <>
-                    <Link href="/unlock?next=/worlds/new" className="underline text-danger">
+                    <Link href="/unlock?next=/worlds/new" className="text-danger underline">
                       Unlock Wayfarer
                     </Link>
                   </>

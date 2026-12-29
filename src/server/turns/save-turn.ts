@@ -85,7 +85,7 @@ export async function saveTurn(input: SaveTurnInput, db: Db) {
 
       await tx
         .update(worlds)
-        .set({ turnCount: input.turnNumber })
+        .set({ turnCount: input.turnNumber, undoUsedThisTurn: false })
         .where(eq(worlds.id, input.worldId));
 
       await tx

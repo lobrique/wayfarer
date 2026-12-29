@@ -2,11 +2,11 @@ import type {
   Consequences,
   HeatLevel,
   LoveInterestMode,
-  ModelUsageTier,
-  Pacing,
+  ModelUsageStop,
   RomancePacing,
   RngFrequency,
   Structure,
+  TurnLength,
   WorldSettings,
 } from "@/contracts";
 
@@ -15,10 +15,14 @@ interface Option {
   description: string;
 }
 
-export const MODEL_USAGE: Record<ModelUsageTier, Option> = {
-  1: { label: "Eco", description: "Uses the fast model for almost everything. Lowest cost." },
-  2: { label: "Balanced", description: "Uses a stronger model, and the best one for big moments." },
-  3: { label: "Rich", description: "Uses the best model for all dialogue and major turns." },
+export const MODEL_USAGE: Record<ModelUsageStop, Option> = {
+  saver: { label: "Saver", description: "Uses the fast model for almost everything. Lowest cost." },
+  balanced: {
+    label: "Balanced",
+    description: "Uses a stronger model, and the best one for big moments.",
+  },
+  rich: { label: "Rich", description: "Uses the best model for dialogue and major turns." },
+  max: { label: "Max", description: "Top-tier models for narration whenever you play." },
 };
 
 export const RNG_FREQUENCY: Record<RngFrequency, Option> = {
@@ -42,10 +46,13 @@ export const CONSEQUENCES: Record<Consequences, Option> = {
   hardcore: { label: "Hardcore", description: "Your character can die, and the story ends." },
 };
 
-export const PACING: Record<Pacing, Option> = {
+export const TURN_LENGTH: Record<TurnLength, Option> = {
   snappy: { label: "Snappy", description: "2 to 3 short paragraphs a turn." },
   novel: { label: "Novel", description: "4 to 6 paragraphs a turn." },
 };
+
+/** @deprecated Use {@link TURN_LENGTH}. */
+export const PACING = TURN_LENGTH;
 
 export const HEAT_LEVEL: Record<HeatLevel, Option> = {
   fade_to_black: {
@@ -75,12 +82,15 @@ export const LOVE_INTEREST_MODE: Record<LoveInterestMode, Option> = {
 };
 
 export const SETTING_NAMES: Record<keyof WorldSettings, string> = {
-  modelUsageTier: "Model usage",
+  modelUsageStop: "Model usage",
   rngFrequency: "Dice rolls",
+  tapToRoll: "Tap to roll",
   tone: "Tone",
+  toneCustom: "Custom tone",
   structure: "Structure",
   consequences: "Consequences",
-  pacing: "Turn length",
+  turnLength: "Turn length",
+  turnLengthAdaptive: "Adaptive turn length",
   mechanicsMode: "Mechanics",
   heatLevel: "Heat level",
   romancePacing: "Romance pacing",
@@ -92,16 +102,20 @@ export function describeSetting<Name extends keyof WorldSettings>(
   settings: WorldSettings,
 ): string {
   switch (name) {
-    case "modelUsageTier":
-      return MODEL_USAGE[settings.modelUsageTier].label;
+    case "modelUsageStop":
+      return MODEL_USAGE[settings.modelUsageStop].label;
     case "rngFrequency":
       return RNG_FREQUENCY[settings.rngFrequency].label;
+    case "tapToRoll":
+      return settings.tapToRoll ? "On" : "Off";
     case "structure":
       return STRUCTURE[settings.structure].label;
     case "consequences":
       return CONSEQUENCES[settings.consequences].label;
-    case "pacing":
-      return PACING[settings.pacing].label;
+    case "turnLength":
+      return TURN_LENGTH[settings.turnLength].label;
+    case "turnLengthAdaptive":
+      return settings.turnLengthAdaptive ? "On" : "Off";
     case "mechanicsMode":
       return settings.mechanicsMode === "narrative_only" ? "Narrative only" : "Full RPG";
     case "heatLevel":
@@ -110,6 +124,8 @@ export function describeSetting<Name extends keyof WorldSettings>(
       return ROMANCE_PACING[settings.romancePacing].label;
     case "loveInterestMode":
       return LOVE_INTEREST_MODE[settings.loveInterestMode].label;
+    case "toneCustom":
+      return settings.toneCustom ?? settings.tone;
     default:
       return settings.tone;
   }

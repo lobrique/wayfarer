@@ -11,6 +11,7 @@ import { getDb, type Db } from "@/db/client";
 import { worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
+import { normalizeToneFields } from "@/contracts/settings";
 import { toWorldSettings } from "@/server/world-data/views";
 
 const { worldBible: _worldBible, ...clientColumns } = getTableColumns(worlds);
@@ -35,9 +36,15 @@ export async function updateSettings(
   db?: Db,
 ): Promise<WorldSettings> {
   requireWorldId(worldId);
+  const tonePatch =
+    patch.tone !== undefined
+      ? normalizeToneFields(patch.tone, patch.toneCustom)
+      : patch.toneCustom !== undefined
+        ? { toneCustom: patch.toneCustom }
+        : {};
   const [row] = await (db ?? (await getDb()))
     .update(worlds)
-    .set({ ...patch, ...keepUpdatedAt })
+    .set({ ...patch, ...tonePatch, ...keepUpdatedAt })
     .where(ownedWorld(worldId, userId))
     .returning(clientColumns);
   if (!row) throw worldNotFound();

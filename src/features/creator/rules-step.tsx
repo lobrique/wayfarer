@@ -1,4 +1,4 @@
-import { modelUsageTierSchema, TONE_PRESETS } from "@/contracts";
+import { isPresetTone, normalizeToneFields, TONE_PRESETS } from "@/contracts";
 import { changeSettings } from "./draft";
 import { FieldError, INPUT, OptionGroup } from "./fields";
 import {
@@ -7,7 +7,10 @@ import {
   HEAT_LEVELS,
   LOVE_INTEREST_MODES,
   MODEL_USAGE,
-  PACINGS,
+  MODEL_USAGE_STOPS,
+  modelUsageStopFromIndex,
+  modelUsageStopIndex,
+  TURN_LENGTHS,
   ROMANCE_PACINGS,
   STRUCTURES,
   type Option,
@@ -22,8 +25,10 @@ const TONES: readonly Option<string>[] = [
 
 export function RulesStep({ draft, onChange, errors }: StepProps) {
   const { settings } = draft;
-  const isPresetTone = TONE_PRESETS.some((tone) => tone === settings.tone);
-  const usage = MODEL_USAGE[settings.modelUsageTier];
+  const isPresetToneSelected = isPresetTone(settings.tone);
+  const usage = MODEL_USAGE[settings.modelUsageStop];
+
+  const setTone = (tone: string) => onChange(changeSettings(draft, normalizeToneFields(tone)));
 
   return (
     <>
@@ -33,12 +38,10 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
           name="tone"
           layout="grid"
           options={TONES}
-          value={isPresetTone ? settings.tone : OWN_TONE}
-          onChange={(tone) =>
-            onChange(changeSettings(draft, { tone: tone === OWN_TONE ? "" : tone }))
-          }
+          value={isPresetToneSelected ? settings.tone : OWN_TONE}
+          onChange={(tone) => setTone(tone === OWN_TONE ? "" : tone)}
         />
-        {!isPresetTone && (
+        {!isPresetToneSelected && (
           <>
             <input
               id="field-tone"
@@ -46,7 +49,7 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
               aria-invalid={errors.tone ? true : undefined}
               aria-describedby={errors.tone ? "error-tone" : undefined}
               value={settings.tone}
-              onChange={(event) => onChange(changeSettings(draft, { tone: event.target.value }))}
+              onChange={(event) => setTone(event.target.value)}
               maxLength={200}
               placeholder="Dry, wistful, a little absurd"
               className={`${INPUT} mt-2 h-12`}
@@ -73,11 +76,22 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
       />
       <OptionGroup
         legend="Turn length"
-        name="pacing"
-        options={PACINGS}
-        value={settings.pacing}
-        onChange={(pacing) => onChange(changeSettings(draft, { pacing }))}
+        name="turn-length"
+        options={TURN_LENGTHS}
+        value={settings.turnLength}
+        onChange={(turnLength) => onChange(changeSettings(draft, { turnLength }))}
       />
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+        <input
+          type="checkbox"
+          checked={settings.turnLengthAdaptive}
+          onChange={(event) =>
+            onChange(changeSettings(draft, { turnLengthAdaptive: event.target.checked }))
+          }
+          className="size-5 accent-accent"
+        />
+        Adaptive turn length (story can stretch or shorten when the moment needs it)
+      </label>
       <OptionGroup
         legend="Dice rolls"
         name="dice"
@@ -85,6 +99,19 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
         value={settings.rngFrequency}
         onChange={(rngFrequency) => onChange(changeSettings(draft, { rngFrequency }))}
       />
+      {settings.rngFrequency !== "off" && (
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={settings.tapToRoll}
+            onChange={(event) =>
+              onChange(changeSettings(draft, { tapToRoll: event.target.checked }))
+            }
+            className="size-5 accent-accent"
+          />
+          Tap to roll (reveal the d20 yourself before narration)
+        </label>
+      )}
 
       <p className="text-sm text-muted">
         Romance settings apply to adults 18+ only. Heat and intimacy stay within your choices below.
@@ -122,14 +149,14 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
           id="field-usage"
           type="range"
           min={1}
-          max={3}
+          max={MODEL_USAGE_STOPS.length}
           step={1}
-          value={settings.modelUsageTier}
+          value={modelUsageStopIndex(settings.modelUsageStop)}
           aria-valuetext={usage.label}
           onChange={(event) =>
             onChange(
               changeSettings(draft, {
-                modelUsageTier: modelUsageTierSchema.parse(event.target.valueAsNumber),
+                modelUsageStop: modelUsageStopFromIndex(event.target.valueAsNumber),
               }),
             )
           }

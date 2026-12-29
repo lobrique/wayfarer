@@ -1,6 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import type { CreateWorldRequest } from "@/contracts";
+import { normalizeToneFields } from "@/contracts/settings";
 import { emptyStateDiff } from "@/contracts/server";
 import type { Db } from "@/db/client";
 import { characters, factionsReputation, inventoryItems, npcs, scenes, worlds } from "@/db/schema";
@@ -38,6 +39,10 @@ export async function saveWorld(
 ): Promise<string> {
   try {
     return await db.transaction(async (tx) => {
+      const settings = {
+        ...request.settings,
+        ...normalizeToneFields(request.settings.tone, request.settings.toneCustom),
+      };
       const [row] = await tx
         .insert(worlds)
         .values({
@@ -45,7 +50,7 @@ export async function saveWorld(
           title: world.title,
           preset: request.preset,
           genre: world.genre,
-          ...request.settings,
+          ...settings,
           worldBible: world.bible,
           currentLocation: world.currentLocation,
           currentTimeLabel: world.currentTimeLabel,

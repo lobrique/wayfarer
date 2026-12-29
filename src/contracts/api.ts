@@ -6,6 +6,7 @@ import {
   loveInterestModeSchema,
   mechanicsModeSchema,
   romancePacingSchema,
+  turnLengthSchema,
   worldPresetSchema,
   worldSettingsSchema,
 } from "./settings";
@@ -67,6 +68,10 @@ export const updateSettingsRequestSchema = worldSettingsSchema
     heatLevel: heatLevelSchema,
     romancePacing: romancePacingSchema,
     loveInterestMode: loveInterestModeSchema,
+    turnLength: turnLengthSchema,
+    turnLengthAdaptive: z.boolean(),
+    tapToRoll: z.boolean(),
+    toneCustom: worldSettingsSchema.shape.toneCustom,
   })
   .partial();
 export type UpdateSettingsRequest = z.infer<typeof updateSettingsRequestSchema>;

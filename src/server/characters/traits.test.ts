@@ -15,9 +15,12 @@ describe("assertValidCharacterTraits", () => {
       tone: "Grounded & Literary",
       structure: "open_sandbox",
       consequences: "realistic",
-      pacing: "snappy",
+      turnLength: "snappy",
+      turnLengthAdaptive: false,
       rngFrequency: "key_moments",
-      modelUsageTier: 2,
+      tapToRoll: false,
+      modelUsageStop: "balanced",
+      toneCustom: null,
     },
   });
 

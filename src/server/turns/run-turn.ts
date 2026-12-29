@@ -1,5 +1,6 @@
 import "server-only";
 import type { TurnEvent, TurnRequest } from "@/contracts";
+import { modelUsageTierFromStop } from "@/contracts/settings";
 import { actionCheckSchema, sceneOutcomeSchema } from "@/contracts/server";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
@@ -61,7 +62,8 @@ export async function runTurn(
     throw new ApiError("world_ended", "This story has ended.");
   }
 
-  const usageTier = request.modelUsageTier ?? ctx.settings.modelUsageTier;
+  const stop = request.modelUsageStop ?? ctx.settings.modelUsageStop;
+  const usageTier = modelUsageTierFromStop(stop);
   const rollingSummaryAtStart = ctx.world.rollingSummary;
   const userAction = describeUserAction(request.action, ctx.latestScene);
   const stateBefore = buildStateBefore(

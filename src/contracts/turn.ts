@@ -2,7 +2,7 @@ import { z } from "zod";
 import { apiErrorSchema } from "./errors";
 import { JSON_LINES_CONTENT_TYPE, readJsonLines } from "./json-lines";
 import { rollResultSchema, sceneSchema } from "./scene";
-import { modelUsageTierSchema } from "./settings";
+import { modelUsageStopSchema } from "./settings";
 import { worldSummarySchema } from "./world";
 
 export const turnActionSchema = z.discriminatedUnion("kind", [
@@ -18,7 +18,7 @@ export const turnRequestSchema = z.object({
   turnNumber: z.number().int().positive(),
   action: turnActionSchema,
   /** The quick-control slider: applies to this turn only. Omit to use the saved setting. */
-  modelUsageTier: modelUsageTierSchema.optional(),
+  modelUsageStop: modelUsageStopSchema.optional(),
   /** "Deep Scene": use the dialogue model for this one turn. */
   deepScene: z.boolean(),
 });

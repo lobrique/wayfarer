@@ -21,15 +21,31 @@ export type Structure = z.infer<typeof structureSchema>;
 export const consequencesSchema = z.enum(["forgiving", "realistic", "hardcore"]);
 export type Consequences = z.infer<typeof consequencesSchema>;
 
-export const pacingSchema = z.enum(["snappy", "novel"]);
-export type Pacing = z.infer<typeof pacingSchema>;
+/** Paragraph depth per turn. */
+export const turnLengthSchema = z.enum(["snappy", "novel"]);
+export type TurnLength = z.infer<typeof turnLengthSchema>;
 
 export const rngFrequencySchema = z.enum(["off", "key_moments", "frequent"]);
 export type RngFrequency = z.infer<typeof rngFrequencySchema>;
 
-/** 1 Eco, 2 Balanced, 3 Rich. */
+export const modelUsageStopSchema = z.enum(["saver", "balanced", "rich", "max"]);
+export type ModelUsageStop = z.infer<typeof modelUsageStopSchema>;
+
+/** Legacy router tiers 1–3 (Eco / Balanced / Rich). Max maps to tier 3 until the R3 matrix ships. */
 export const modelUsageTierSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 export type ModelUsageTier = z.infer<typeof modelUsageTierSchema>;
+
+export function modelUsageTierFromStop(stop: ModelUsageStop): ModelUsageTier {
+  switch (stop) {
+    case "saver":
+      return 1;
+    case "balanced":
+      return 2;
+    case "rich":
+    case "max":
+      return 3;
+  }
+}
 
 /** Narrative-only worlds skip dice and stats. Full RPG is how every world plays today. */
 export const mechanicsModeSchema = z.enum(["narrative_only", "full_rpg"]);
@@ -52,13 +68,21 @@ export const TONE_PRESETS = [
   "Cozy & Relaxed",
 ] as const;
 
+export function isPresetTone(tone: string): boolean {
+  return (TONE_PRESETS as readonly string[]).includes(tone);
+}
+
 export const worldSettingsSchema = z.object({
   tone: z.string().trim().min(1).max(200),
+  /** Set when the player typed their own tone instead of a preset label. */
+  toneCustom: z.string().trim().min(1).max(200).nullable().optional(),
   structure: structureSchema,
   consequences: consequencesSchema,
-  pacing: pacingSchema,
+  turnLength: turnLengthSchema,
+  turnLengthAdaptive: z.boolean().default(false),
   rngFrequency: rngFrequencySchema,
-  modelUsageTier: modelUsageTierSchema,
+  tapToRoll: z.boolean().default(false),
+  modelUsageStop: modelUsageStopSchema,
   /**
    * Omitted means full RPG, including worlds saved before the field existed.
    * A partial settings update uses the enum without this default, so leaving
@@ -73,13 +97,31 @@ export type WorldSettings = z.infer<typeof worldSettingsSchema>;
 
 export const DEFAULT_WORLD_SETTINGS: WorldSettings = {
   tone: "Grounded & Literary",
+  toneCustom: null,
   structure: "sandbox_with_plot",
   consequences: "realistic",
-  pacing: "snappy",
+  turnLength: "snappy",
+  turnLengthAdaptive: false,
   rngFrequency: "key_moments",
-  modelUsageTier: 2,
+  tapToRoll: false,
+  modelUsageStop: "balanced",
   mechanicsMode: "full_rpg",
   heatLevel: "fade_to_black",
   romancePacing: "steady",
   loveInterestMode: "single",
 };
+
+/** Normalizes tone fields from a preset pick or custom text. */
+export function normalizeToneFields(
+  tone: string,
+  toneCustom?: string | null,
+): Pick<WorldSettings, "tone" | "toneCustom"> {
+  const trimmed = tone.trim();
+  if (toneCustom?.trim()) {
+    return { tone: toneCustom.trim(), toneCustom: toneCustom.trim() };
+  }
+  if (isPresetTone(trimmed)) {
+    return { tone: trimmed, toneCustom: null };
+  }
+  return { tone: trimmed, toneCustom: trimmed };
+}

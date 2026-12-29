@@ -22,9 +22,13 @@ export const worldRequest = () => ({
     tone: "Grounded & Literary",
     structure: "open_sandbox",
     consequences: "realistic",
-    pacing: "snappy",
+    toneCustom: null,
+    turnLength: "snappy",
+    turnLengthAdaptive: false,
     rngFrequency: "key_moments",
-    modelUsageTier: 2,
+    tapToRoll: false,
+    modelUsageStop: "balanced",
+    undoUsedThisTurn: false,
   },
 });
 
