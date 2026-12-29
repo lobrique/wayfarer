@@ -11,6 +11,7 @@ import {
   type WorldPreset,
   type WorldSettings,
 } from "@/contracts";
+import { randomRequestId } from "@/random-request-id";
 import { poolTraitById, type PoolTrait } from "./trait-pools";
 import { presetSettings } from "./options";
 
@@ -43,7 +44,7 @@ export type Draft = z.infer<typeof draftSchema>;
 const STARTING_PRESET: WorldPreset = "low_magic_frontier";
 
 export const newDraft = (): Draft => ({
-  requestId: crypto.randomUUID(),
+  requestId: randomRequestId(),
   preset: STARTING_PRESET,
   name: "",
   bio: "",
@@ -59,7 +60,7 @@ export const newDraft = (): Draft => ({
 });
 
 export function editDraft(draft: Draft, changes: Partial<Omit<Draft, "requestId">>): Draft {
-  return { ...draft, ...changes, requestId: crypto.randomUUID() };
+  return { ...draft, ...changes, requestId: randomRequestId() };
 }
 
 export function choosePreset(draft: Draft, preset: WorldPreset): Draft {
