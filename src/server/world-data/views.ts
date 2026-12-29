@@ -43,6 +43,7 @@ export function toWorldSummary(row: WorldRowForClient): WorldSummary {
       row.endedAt && row.endedReason !== null
         ? { endedAt: row.endedAt.toISOString(), reason: row.endedReason }
         : null,
+    bannerSeed: row.bannerSeed,
     updatedAt: row.updatedAt.toISOString(),
   };
 }

@@ -23,6 +23,8 @@ export const worldSummarySchema = z.object({
   turnCount: z.number().int().nonnegative(),
   /** Null while the story is still going. */
   ending: worldEndingSchema.nullable(),
+  /** Stable after create; drives the library card banner on the client. */
+  bannerSeed: z.number().int().positive(),
   updatedAt: z.iso.datetime(),
 });
 export type WorldSummary = z.infer<typeof worldSummarySchema>;
