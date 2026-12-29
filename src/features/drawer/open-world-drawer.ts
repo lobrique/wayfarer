@@ -1,15 +1,25 @@
-export const DRAWER_SECTIONS = [
-  "character",
-  "people",
-  "inventory",
-  "reputation",
-  "settings",
-  "story",
-] as const;
+export const DRAWER_SECTIONS = ["you", "people", "story", "settings"] as const;
 export type DrawerSection = (typeof DRAWER_SECTIONS)[number];
 
-/** Event detail: a section id (legacy) or section plus an optional row name to highlight. */
-export type OpenWorldDrawerDetail = DrawerSection | { section?: DrawerSection; highlight?: string };
+/** Pre–P2 section ids still accepted from play pills and older callers. */
+const LEGACY_DRAWER_SECTIONS = {
+  character: "you",
+  inventory: "you",
+  reputation: "you",
+} as const satisfies Record<string, DrawerSection>;
+
+export function normalizeDrawerSection(
+  section: string | undefined,
+): DrawerSection | undefined {
+  if (section === undefined) return undefined;
+  if ((DRAWER_SECTIONS as readonly string[]).includes(section)) return section as DrawerSection;
+  return LEGACY_DRAWER_SECTIONS[section as keyof typeof LEGACY_DRAWER_SECTIONS];
+}
+
+/** Event detail: a section id (legacy names ok) or section plus an optional row name to highlight. */
+export type OpenWorldDrawerDetail =
+  | string
+  | { section?: string; highlight?: string };
 
 export type OpenWorldDrawerRequest = {
   section?: DrawerSection;
@@ -22,14 +32,16 @@ export function parseOpenWorldDrawerDetail(
   detail: OpenWorldDrawerDetail | undefined,
 ): OpenWorldDrawerRequest {
   if (detail === undefined) return {};
-  if (typeof detail === "string") return { section: detail };
-  return { section: detail.section, highlight: detail.highlight };
+  if (typeof detail === "string") {
+    return { section: normalizeDrawerSection(detail) };
+  }
+  return { section: normalizeDrawerSection(detail.section), highlight: detail.highlight };
 }
 
 /**
  * Opens the drawer from anywhere on the play page, for example from a state-change
  * pill. Without a section it shows the one the player last looked at. Pass
- * `highlight` to scroll to a matching row in people, inventory, or reputation.
+ * `highlight` to scroll to a matching row in people or under You (inventory or reputation).
  *
  * To refresh what it shows after a turn or an undo, call `router.refresh()`.
  */

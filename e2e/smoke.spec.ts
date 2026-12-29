@@ -130,7 +130,7 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await page.reload();
   await expect(scenes).toHaveCount(2);
   await expect(page.getByText(action)).toHaveCount(0);
-  await openDrawer("Inventory");
+  await openDrawer("You");
   await expect(panel.getByText("Travel Papers")).toBeVisible();
   await expect(panel.getByText("Bent Coin")).toHaveCount(0);
   await drawer.getByRole("tab", { name: "Settings" }).click();
