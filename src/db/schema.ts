@@ -17,6 +17,12 @@ import {
 // Relative imports: drizzle-kit loads this file without the "@/" alias. The server
 // contracts must stay type-only here because drizzle-kit cannot load "server-only".
 import {
+  npcRomancePairingSchema,
+  playerRomancePairingSchema,
+  type NpcRomancePairing,
+  type PlayerRomancePairing,
+} from "../contracts/romance-pairing";
+import {
   consequencesSchema,
   heatLevelSchema,
   loveInterestModeSchema,
@@ -94,6 +100,14 @@ export const worlds = pgTable(
       .$type<LoveInterestMode>()
       .notNull()
       .default("single"),
+    playerRomancePairing: text("player_romance_pairing")
+      .$type<PlayerRomancePairing>()
+      .notNull()
+      .default("man_with_woman_only"),
+    npcRomancePairing: text("npc_romance_pairing")
+      .$type<NpcRomancePairing>()
+      .notNull()
+      .default("woman_woman_and_man_woman_only"),
     twistRevealMode: text("twist_reveal_mode").$type<TwistRevealMode>().notNull().default("sealed"),
     twistRevealEarn: text("twist_reveal_earn")
       .$type<TwistRevealEarn>()
@@ -147,6 +161,14 @@ export const worlds = pgTable(
     check(
       "worlds_love_interest_mode_check",
       oneOf(t.loveInterestMode, loveInterestModeSchema.options),
+    ),
+    check(
+      "worlds_player_romance_pairing_check",
+      oneOf(t.playerRomancePairing, playerRomancePairingSchema.options),
+    ),
+    check(
+      "worlds_npc_romance_pairing_check",
+      oneOf(t.npcRomancePairing, npcRomancePairingSchema.options),
     ),
     check(
       "worlds_twist_reveal_mode_check",

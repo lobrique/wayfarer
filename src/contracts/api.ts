@@ -128,6 +128,8 @@ export type CreateWorldEvent = z.infer<typeof createWorldEventSchema>;
 export const updateSettingsRequestSchema = worldSettingsSchema
   .omit({
     storyMode: true,
+    playerRomancePairing: true,
+    npcRomancePairing: true,
     twistRevealMode: true,
     twistRevealEarn: true,
     twistRevealNote: true,

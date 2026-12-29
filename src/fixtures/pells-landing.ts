@@ -513,6 +513,8 @@ export const pellsLanding: WorldFixture = {
     heatLevel: "fade_to_black",
     romancePacing: "steady",
     loveInterestMode: "single",
+    playerRomancePairing: "man_with_woman_only",
+    npcRomancePairing: "woman_woman_and_man_woman_only",
     twistRevealMode: "sealed",
     twistRevealEarn: "discovery_first",
     twistRevealNote: "",

@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { DEFAULT_MAGIC_TECH_LEVEL } from "./magic-tech";
+import {
+  DEFAULT_NPC_ROMANCE_PAIRING,
+  DEFAULT_PLAYER_ROMANCE_PAIRING,
+  npcRomancePairingSchema,
+  playerRomancePairingSchema,
+} from "./romance-pairing";
 import { twistRevealEarnSchema, twistRevealModeSchema } from "./twist-reveal";
 
 export const worldPresetSchema = z.enum([
@@ -96,6 +102,8 @@ export const worldSettingsSchema = z.object({
   heatLevel: heatLevelSchema.default("fade_to_black"),
   romancePacing: romancePacingSchema.default("steady"),
   loveInterestMode: loveInterestModeSchema.default("single"),
+  playerRomancePairing: playerRomancePairingSchema.default(DEFAULT_PLAYER_ROMANCE_PAIRING),
+  npcRomancePairing: npcRomancePairingSchema.default(DEFAULT_NPC_ROMANCE_PAIRING),
   twistRevealMode: twistRevealModeSchema.default("sealed"),
   twistRevealEarn: twistRevealEarnSchema.default("discovery_first"),
   /** Vague fiction-only hint when twistRevealMode is shape_hint. */
@@ -120,6 +128,8 @@ export const DEFAULT_WORLD_SETTINGS: WorldSettings = {
   heatLevel: "fade_to_black",
   romancePacing: "steady",
   loveInterestMode: "single",
+  playerRomancePairing: DEFAULT_PLAYER_ROMANCE_PAIRING,
+  npcRomancePairing: DEFAULT_NPC_ROMANCE_PAIRING,
   twistRevealMode: "sealed",
   twistRevealEarn: "discovery_first",
   twistRevealNote: "",

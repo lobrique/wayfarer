@@ -11,6 +11,7 @@ import type {
   WorldSettings,
 } from "@/contracts";
 import { describeMagicTechLevel } from "@/contracts/magic-tech";
+import { describeRomancePairingPolicy } from "@/contracts/romance-pairing";
 import { describeTwistReveal } from "@/contracts/twist-reveal";
 
 const STRUCTURE: Record<Structure, string> = {
@@ -75,6 +76,7 @@ export function describeRomanceSettings(settings: WorldSettings): string {
     `Heat: ${HEAT_LEVEL[settings.heatLevel]}`,
     `Romance pacing: ${ROMANCE_PACING[settings.romancePacing]}`,
     `Love interests: ${LOVE_INTEREST[settings.loveInterestMode]}`,
+    describeRomancePairingPolicy(settings),
   ].join("\n");
 }
 
@@ -108,7 +110,7 @@ export function gameMasterPrompt(settings: WorldSettings): string {
 - Show, don't summarize. Avoid generic AI cliches ("a shiver runs down your spine", "little did you know", "testament to"). Ground every scene in concrete sensory details and specific consequences.
 - Choices: offer 3 to 4 genuinely distinct choices (different approaches: bold, diplomatic, cautious, observant), and mark any clearly risky choice as risky. Never force the player down one rail.
 - Adults only: players are 18+. Any romance or intimacy is between consenting adults only. Never involve minors in romantic or sexual situations.
-- Content limits: honor the configured heat level and love-interest shape. Additional per-world content limits may be added later; until then, stay within heat and consent rules.
+- Content limits: honor the configured heat level, love-interest shape, and romance pairing policy (player romances and NPC/NPC romances). Never write romantic arcs that violate pairing rules, including background couples. Additional per-world content limits may be added later; until then, stay within heat, pairing, and consent rules.
 
 This world's settings:
 ${describeSettings(settings)}`;

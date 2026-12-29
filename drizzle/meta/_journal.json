@@ -113,6 +113,13 @@
       "when": 1798544034976,
       "tag": "0015_twist_reveal_way_62",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798549768344,
+      "tag": "0016_romance_pairing_way_71",
+      "breakpoints": true
     }
   ]
 }

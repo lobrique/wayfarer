@@ -95,6 +95,8 @@ describe("PATCH settings", () => {
     expect(await response.json()).toEqual({
       ...settings,
       storyMode: "both",
+      playerRomancePairing: pellsLanding.world.playerRomancePairing,
+      npcRomancePairing: pellsLanding.world.npcRomancePairing,
       twistRevealMode: pellsLanding.world.twistRevealMode,
       twistRevealEarn: pellsLanding.world.twistRevealEarn,
       twistRevealNote: pellsLanding.world.twistRevealNote,

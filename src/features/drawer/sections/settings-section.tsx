@@ -16,6 +16,7 @@ import {
   resetRulesPatch,
 } from "@/features/rules/preset-diff";
 import { MagicTechSlider } from "@/features/rules/magic-tech-slider";
+import { RomancePairingPolicyHint } from "@/features/rules/romance-pairing-policy-hint";
 import { TonePreviewField } from "@/features/rules/tone-preview-field";
 import { ModelUsageMeter as ModelUsageBudgetMeter } from "../model-usage-meter";
 import { ModelUsageSlider } from "../model-usage-slider";
@@ -186,6 +187,7 @@ export function SettingsSection({
         <p className="text-sm text-muted">
           Romance is for adults 18+. Intimacy stays within the heat level you pick.
         </p>
+        <RomancePairingPolicyHint settings={settings} />
         <ReadOnlyHeatLevel settings={settings} />
         <ReadOnlyTwistReveal settings={settings} />
         <OptionGroup

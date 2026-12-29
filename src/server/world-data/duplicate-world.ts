@@ -98,6 +98,8 @@ export async function duplicateWorld(
           heatLevel: source.heatLevel,
           romancePacing: source.romancePacing,
           loveInterestMode: source.loveInterestMode,
+          playerRomancePairing: source.playerRomancePairing,
+          npcRomancePairing: source.npcRomancePairing,
           twistRevealMode: source.twistRevealMode,
           twistRevealEarn: source.twistRevealEarn,
           twistRevealNote: source.twistRevealNote,

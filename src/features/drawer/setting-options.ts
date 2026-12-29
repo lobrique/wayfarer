@@ -13,6 +13,7 @@ import type {
   WorldSettings,
 } from "@/contracts";
 import { magicTechShortLabel } from "@/contracts/magic-tech";
+import { NPC_ROMANCE_PAIRING_UI, PLAYER_ROMANCE_PAIRING_UI } from "@/contracts/romance-pairing";
 
 interface Option {
   label: string;
@@ -136,6 +137,8 @@ export const SETTING_NAMES: Record<keyof WorldSettings, string> = {
   heatLevel: "Heat level",
   romancePacing: "Romance pacing",
   loveInterestMode: "Love interests",
+  playerRomancePairing: "Lead romance pairing",
+  npcRomancePairing: "Other romance pairing",
   twistRevealMode: "Twist reveal",
   twistRevealEarn: "Earn the reveal",
   twistRevealNote: "Twist shape hint",
@@ -171,6 +174,10 @@ export function describeSetting<Name extends keyof WorldSettings>(
       return ROMANCE_PACING[settings.romancePacing].label;
     case "loveInterestMode":
       return LOVE_INTEREST_MODE[settings.loveInterestMode].label;
+    case "playerRomancePairing":
+      return PLAYER_ROMANCE_PAIRING_UI[settings.playerRomancePairing].label;
+    case "npcRomancePairing":
+      return NPC_ROMANCE_PAIRING_UI[settings.npcRomancePairing].label;
     case "twistRevealMode":
       return TWIST_REVEAL_MODE[settings.twistRevealMode].label;
     case "twistRevealEarn":
