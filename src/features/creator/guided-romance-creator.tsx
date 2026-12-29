@@ -1,0 +1,125 @@
+"use client";
+
+import { BookHeart, Globe, ScrollText, SlidersHorizontal, User } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  DRAFT_STORAGE_KEYS,
+  loadDraft,
+  newRomanceGuidedDraft,
+  romanceGuidedDraftHasProgress,
+} from "./draft";
+import { CreatorWizard, type WizardStepDef } from "./creator-wizard";
+import { ROMANCE_GUIDED_STEPS, romanceGuidedStepIndex } from "./guided-setup";
+import { GuidedWelcomeStep } from "./guided-welcome-step";
+import { ROMANCE_ACADEMY_PRESETS } from "./options";
+import { CharacterStep } from "./character-step";
+import { RulesStep } from "./rules-step";
+import { PremiseStep } from "./premise-step";
+import { StoryModeStep } from "./story-mode-step";
+import { WorldStep } from "./world-step";
+
+const GUIDED_STEPS: WizardStepDef[] = [
+  {
+    step: "world",
+    label: "Academy",
+    Icon: Globe,
+    Panel: WorldStep,
+    presets: ROMANCE_ACADEMY_PRESETS,
+  },
+  { step: "story", label: "Story", Icon: BookHeart, Panel: StoryModeStep },
+  { step: "character", label: "You", Icon: User, Panel: CharacterStep },
+  { step: "rules", label: "Rules", Icon: SlidersHorizontal, Panel: RulesStep },
+  { step: "premise", label: "Opening", Icon: ScrollText, Panel: PremiseStep },
+];
+
+function GuidedStepProgress({ stepIndex, stepCount }: { stepIndex: number; stepCount: number }) {
+  return (
+    <p className="text-center text-xs font-medium tracking-wide text-muted uppercase">
+      Step {stepIndex + 1} of {stepCount}
+      <span className="mt-1 block font-normal text-muted normal-case">
+        {ROMANCE_GUIDED_STEPS[stepIndex]?.label ?? "Setup"}
+      </span>
+    </p>
+  );
+}
+
+function GuidedWelcome({
+  onBegin,
+  onResume,
+  canResume,
+}: {
+  onBegin: () => void;
+  onResume: () => void;
+  canResume: boolean;
+}) {
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (canResume) onResume();
+    else onBegin();
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="pb-32">
+      <GuidedWelcomeStep />
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-canvas px-safe pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-3">
+          <button type="submit" className="btn-primary min-h-12">
+            {canResume ? "Continue guided setup" : "Begin guided setup"}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+export function GuidedRomanceCreator() {
+  const [phase, setPhase] = useState<"welcome" | "wizard">("welcome");
+  const [canResume, setCanResume] = useState(false);
+
+  const loadRomance = useCallback(() => loadDraft(DRAFT_STORAGE_KEYS.romanceGuided), []);
+
+  useEffect(() => {
+    const saved = loadRomance();
+    const resume = romanceGuidedDraftHasProgress(saved);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only gate for welcome
+    setCanResume(resume);
+    if (resume) setPhase("wizard");
+  }, [loadRomance]);
+
+  if (phase === "welcome") {
+    return (
+      <GuidedWelcome
+        canResume={canResume}
+        onBegin={() => {
+          loadRomance();
+          setPhase("wizard");
+        }}
+        onResume={() => setPhase("wizard")}
+      />
+    );
+  }
+
+  return (
+    <CreatorWizard
+      storageKey={DRAFT_STORAGE_KEYS.romanceGuided}
+      initialDraft={newRomanceGuidedDraft}
+      loadDraft={loadRomance}
+      steps={GUIDED_STEPS}
+      unlockPath="/worlds/new/romance"
+      startOverDraft={newRomanceGuidedDraft}
+      topBanner={
+        <p className="mb-2 text-sm leading-relaxed text-muted">
+          Guided romance setup — academy presets and relationship-forward defaults.
+        </p>
+      }
+      footerHint={({ step, stepCount }) => {
+        const index = romanceGuidedStepIndex(step);
+        if (index < 0) return null;
+        return <GuidedStepProgress stepIndex={index} stepCount={stepCount} />;
+      }}
+      primaryCtaLabel={({ nextLabel, failed }) =>
+        nextLabel ? `Next: ${nextLabel}` : failed ? "Try Again" : "Create academy world"
+      }
+    />
+  );
+}

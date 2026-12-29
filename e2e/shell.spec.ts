@@ -23,11 +23,21 @@ test("never sends the hidden plot to the browser", async ({ page }) => {
   expect(html).not.toMatch(/Aldous Venn|silver seam|hiddenPlot|worldBible|isSecret/);
 });
 
-test("reaches the world creator", async ({ page }) => {
+test("reaches the new world entry", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "New World" }).click();
   await expect(page).toHaveURL("/worlds/new");
   await expect(page.getByRole("heading", { name: "New world" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Guided romance academy/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Classic creator/ })).toBeVisible();
+});
+
+test("opens guided romance setup with academy presets only", async ({ page }) => {
+  await page.goto("/worlds/new/romance");
+  await page.getByRole("button", { name: "Begin guided setup" }).click();
+  await expect(page.getByText("Starlight Academy")).toBeVisible();
+  await expect(page.getByText("Cyberpunk Noir")).toHaveCount(0);
+  await expect(page.getByText("Step 1 of 5")).toBeVisible();
 });
 
 test("shows a not-found page for an unknown world or address", async ({ page }) => {

@@ -15,7 +15,7 @@ import { FieldError, INPUT, OptionGroup } from "./fields";
 import type { Option } from "./options";
 import { rollForItPremise } from "./premise-rolls";
 import { requestPremisePolish, requestPremisePreview } from "./request-premise";
-import type { StepProps } from "./world-creator";
+import type { StepProps } from "./creator-wizard";
 
 const PREMISE_MODES: readonly Option<PremiseMode>[] = [
   {

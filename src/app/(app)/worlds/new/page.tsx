@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
 import { BackLink } from "@/components/back-link";
-import { WorldCreator } from "@/features/creator/world-creator";
+import { NewWorldEntry } from "@/features/creator/new-world-entry";
 
 export const metadata: Metadata = { title: "New world" };
 
@@ -15,7 +15,7 @@ export default function NewWorldPage() {
         </>
       }
     >
-      <WorldCreator />
+      <NewWorldEntry />
     </AppShell>
   );
 }

@@ -58,6 +58,14 @@ const draftSchema = z.object({
 export type Draft = z.infer<typeof draftSchema>;
 
 const STARTING_PRESET: WorldPreset = "low_magic_frontier";
+const ROMANCE_STARTING_PRESET: WorldPreset = "starlight_academy";
+
+export const DRAFT_STORAGE_KEYS = {
+  classic: "wayfarer.new-world",
+  romanceGuided: "wayfarer.new-world.romance-guided",
+} as const;
+
+export type DraftStorageKey = (typeof DRAFT_STORAGE_KEYS)[keyof typeof DRAFT_STORAGE_KEYS];
 
 export const newDraft = (): Draft => {
   const titleSeed = freshTitleSeed();
@@ -79,6 +87,41 @@ export const newDraft = (): Draft => {
     centralConflict: "",
     premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
     settings: presetSettings(STARTING_PRESET),
+    changedSettings: [],
+  };
+};
+
+export function romanceGuidedDraftHasProgress(draft: Draft): boolean {
+  return (
+    draft.name.trim() !== "" ||
+    draft.premise.trim() !== "" ||
+    draft.traits.length > 0 ||
+    draft.preset !== ROMANCE_STARTING_PRESET ||
+    draft.changedSettings.length > 0 ||
+    draft.premiseMode !== "surprise"
+  );
+}
+
+export const newRomanceGuidedDraft = (): Draft => {
+  const titleSeed = freshTitleSeed();
+  return {
+    requestId: randomRequestId(),
+    preset: ROMANCE_STARTING_PRESET,
+    name: "",
+    bio: "",
+    goal: "",
+    fear: "",
+    pronouns: DEFAULT_PRONOUNS,
+    traits: [],
+    traitSeed: Math.floor(Math.random() * 2 ** 31),
+    titleSeed,
+    title: titleForDraft(ROMANCE_STARTING_PRESET, titleSeed),
+    premiseMode: "surprise",
+    premise: "",
+    premiseHookType: null,
+    centralConflict: "",
+    premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
+    settings: presetSettings(ROMANCE_STARTING_PRESET),
     changedSettings: [],
   };
 };
@@ -327,8 +370,6 @@ export function premisePolishRequest(draft: Draft): GeneratePremisePolishRequest
   return { ...premisePreviewRequest(draft, "single"), draftPremise };
 }
 
-const STORAGE_KEY = "wayfarer.new-world";
-
 /** The draft survives a reload or the phone closing the app. Storage can be full or blocked. */
 const legacyDraftSchema = z
   .object({
@@ -336,9 +377,11 @@ const legacyDraftSchema = z
   })
   .passthrough();
 
-export function loadDraft(): Draft {
+export function loadDraft(storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.classic): Draft {
+  const fallback =
+    storageKey === DRAFT_STORAGE_KEYS.romanceGuided ? newRomanceGuidedDraft : newDraft;
   try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    const raw = JSON.parse(localStorage.getItem(storageKey) ?? "null");
     const saved = draftSchema.safeParse(raw);
     if (saved.success) return saved.data;
     const legacy = legacyDraftSchema.safeParse(raw);
@@ -354,17 +397,20 @@ export function loadDraft(): Draft {
       if (migrated.success) return migrated.data;
     }
   } catch {}
-  return newDraft();
+  return fallback();
 }
 
-export function storeDraft(draft: Draft): void {
+export function storeDraft(
+  draft: Draft,
+  storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.classic,
+): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    localStorage.setItem(storageKey, JSON.stringify(draft));
   } catch {}
 }
 
-export function clearDraft(): void {
+export function clearDraft(storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.classic): void {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(storageKey);
   } catch {}
 }

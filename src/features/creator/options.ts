@@ -219,6 +219,20 @@ export const PRESETS: readonly PresetOption[] = [
   },
 ];
 
+/** Six academy romance presets from the v2 preset pack (fiction-only blurbs). */
+export const ROMANCE_ACADEMY_PRESET_IDS = [
+  "starlight_academy",
+  "rose_hall_university",
+  "arcane_collegium",
+  "fake_dating_semester",
+  "shogun_academy",
+  "academy_of_houses",
+] as const satisfies readonly WorldPreset[];
+
+export const ROMANCE_ACADEMY_PRESETS = PRESETS.filter((preset) =>
+  (ROMANCE_ACADEMY_PRESET_IDS as readonly WorldPreset[]).includes(preset.value),
+);
+
 export const presetOption = (preset: WorldPreset): PresetOption =>
   PRESETS.find(({ value }) => value === preset)!;
 

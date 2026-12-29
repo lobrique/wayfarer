@@ -72,6 +72,7 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await unlock(page, passcode());
 
   await page.getByRole("link", { name: "New World" }).click();
+  await page.getByRole("link", { name: /Classic creator/ }).click();
   await page.getByRole("button", { name: "Next: Story" }).click();
   await page.getByRole("button", { name: "Next: Character" }).click();
   await page.getByLabel("Name").fill("Ansel Birch");
