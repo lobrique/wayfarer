@@ -17,6 +17,8 @@ export const apiPaths = {
   worlds: () => "/api/worlds",
   /** POST generateCustomTraitRequest -> generatedCustomTrait */
   customTrait: () => "/api/traits/custom",
+  /** POST generateTonePreviewRequest -> generatedTonePreview */
+  tonePreview: () => "/api/tone/preview",
   /** PATCH updateSettingsRequest -> worldSettings */
   settings: (worldId: string) => `/api/worlds/${worldId}/settings`,
   /** PUT updateStoryRequest -> updateStoryResponse, or `edit_conflict` */

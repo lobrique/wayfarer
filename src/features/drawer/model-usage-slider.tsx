@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import type { ModelUsageStop } from "@/contracts";
+import { ChangedMarker } from "@/features/rules/changed-marker";
 import {
   MODEL_USAGE,
   MODEL_USAGE_STOPS,
@@ -22,10 +23,12 @@ export function ModelUsageSlider({
   value,
   onChange,
   disabled,
+  changed,
 }: {
   value: ModelUsageStop;
   onChange: (stop: ModelUsageStop) => void;
   disabled?: boolean;
+  changed?: boolean;
 }) {
   const id = useId();
   const index = modelUsageStopIndex(value);
@@ -33,6 +36,7 @@ export function ModelUsageSlider({
     <div>
       <label htmlFor={id} className="font-medium">
         Model usage
+        <ChangedMarker changed={changed === true} />
       </label>
       <input
         id={id}

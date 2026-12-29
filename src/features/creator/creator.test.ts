@@ -13,6 +13,7 @@ import {
   editDraft,
   findProblems,
   newDraft,
+  resetRulesToPreset,
   toggleTrait,
   toRequest,
 } from "./draft";
@@ -41,12 +42,21 @@ describe("presets", () => {
     expect(cozy.settings).toMatchObject({ consequences: "forgiving", rngFrequency: "off" });
 
     const changed = changeSettings(cozy, { consequences: "hardcore" });
+    expect(changed.changedSettings).toEqual(["consequences"]);
     const noir = choosePreset(changed, "cyberpunk_noir");
     expect(noir.settings).toMatchObject({
       tone: "Gritty & Noir",
       consequences: "hardcore",
       rngFrequency: "key_moments",
     });
+  });
+
+  it("clears customized rules when resetting to the preset", () => {
+    const cozy = choosePreset(newDraft(), "modern_slice_of_life");
+    const edited = changeSettings(cozy, { consequences: "hardcore", modelUsageStop: "max" });
+    const reset = resetRulesToPreset(edited);
+    expect(reset.settings).toEqual(cozy.settings);
+    expect(reset.changedSettings).toEqual([]);
   });
 });
 
