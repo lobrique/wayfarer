@@ -57,6 +57,7 @@ export function PlaySession({
   const [sceneAwaitingReveal, setSceneAwaitingReveal] = useState<Scene | null>(null);
   const [error, setError] = useState<ApiErrorBody | null>(null);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
+  const [undoAvailable, setUndoAvailable] = useState(data.undoAvailable);
   const tapToRoll = data.settings.tapToRoll;
 
   useEffect(() => {
@@ -68,10 +69,13 @@ export function PlaySession({
   const [loaded, setLoaded] = useState(data);
   if (data !== loaded) {
     setLoaded(data);
-    if (!busy && data.world.turnCount !== world.turnCount) {
-      setScenes(data.scenes);
-      setWorld(data.world);
-      setHasEarlier(data.hasEarlier);
+    if (!busy) {
+      if (data.world.turnCount !== world.turnCount) {
+        setScenes(data.scenes);
+        setWorld(data.world);
+        setHasEarlier(data.hasEarlier);
+      }
+      setUndoAvailable(data.undoAvailable);
     }
   }
 
@@ -134,6 +138,9 @@ export function PlaySession({
               setPending((current) => (current ? { ...current, narrative: "" } : current));
             } else if (event.type === "turn_completed") {
               setWorld(event.world);
+              if (data.settings.consequences !== "hardcore" && event.world.turnCount > 0) {
+                setUndoAvailable(true);
+              }
               const waitForReveal =
                 tapToRoll && event.scene.roll !== null && !rollRevealedRef.current;
               if (waitForReveal) {
@@ -178,6 +185,7 @@ export function PlaySession({
       worldId,
       modelUsageStop,
       data.settings.modelUsageStop,
+      data.settings.consequences,
       deepScene,
       router,
       showError,
@@ -193,12 +201,15 @@ export function PlaySession({
     if (result.ok) {
       setScenes((current) => current.slice(0, -1));
       setWorld(result.body.world);
+      setUndoAvailable(
+        data.settings.consequences === "forgiving" && result.body.world.turnCount > 0,
+      );
       router.refresh();
     } else {
       showError(result.error);
     }
     setBusy(false);
-  }, [busy, world.turnCount, worldId, router, showError]);
+  }, [busy, world.turnCount, worldId, router, showError, data.settings.consequences]);
 
   const loadEarlier = async () => {
     const first = scenes[0];
@@ -233,7 +244,7 @@ export function PlaySession({
       footer={
         ended ? (
           <PlayEndedFooter
-            canUndo={world.turnCount > 0}
+            canUndo={undoAvailable}
             onUndo={() => void handleUndo()}
             busy={busy}
             error={error}
@@ -245,7 +256,7 @@ export function PlaySession({
             onModelUsageStopChange={onModelUsageStopChange}
             deepScene={deepScene}
             onDeepSceneChange={onDeepSceneChange}
-            canUndo={world.turnCount > 0}
+            canUndo={undoAvailable}
             onUndo={() => void handleUndo()}
             onChoice={(choiceId) => void runTurn({ kind: "choice", choiceId })}
             onFreeform={(text) => void runTurn({ kind: "freeform", text })}

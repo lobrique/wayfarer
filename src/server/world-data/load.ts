@@ -7,6 +7,7 @@ import { factionsReputation, inventoryItems, npcs, scenes, worlds } from "@/db/s
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { loadModelUsageMeter } from "@/server/model/usage-budget";
+import { canUndoTurn } from "@/server/rules/consequences";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
 const SCENE_PAGE_SIZE = 20;
@@ -83,7 +84,13 @@ export async function loadPlayData(
     loadScenes(worldId, userId, {}, database),
   ]);
   if (!world) return null;
-  return { world: toWorldSummary(world), settings: toWorldSettings(world), ...page };
+  const settings = toWorldSettings(world);
+  return {
+    world: toWorldSummary(world),
+    settings,
+    undoAvailable: canUndoTurn(settings.consequences, world.turnCount, world.undoUsedThisTurn),
+    ...page,
+  };
 }
 
 /** Null when this user has no such world. */

@@ -8,6 +8,7 @@ import { scenes, worlds } from "@/db/schema";
 import { insertWorldFixture } from "@/fixtures/insert";
 import { pellsLanding } from "@/fixtures/pells-landing";
 import { createFakeModelProvider } from "@/server/model/fake";
+import { HARDCORE_DEATH_REASON } from "@/server/rules/consequences";
 import { updateStory } from "@/server/settings/update-world";
 import { createTestDb } from "@/test/db";
 import { loadTurnContext } from "./load";
@@ -339,6 +340,70 @@ describe("runTurn", () => {
     });
     expect(await connection.db.$count(scenes)).toBe(countAfterFirst);
     expect(events.at(-1)).toMatchObject({ type: "turn_completed" });
+  });
+});
+
+describe("consequence enforcement", () => {
+  beforeAll(async () => {
+    connection = await createTestDb();
+  });
+  afterAll(() => connection.close());
+  beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
+
+  it("ends Hardcore worlds only after warning, risky play, and a failed roll", async () => {
+    await connection.db
+      .update(worlds)
+      .set({ consequences: "hardcore" })
+      .where(eq(worlds.id, worldId));
+    const request = turnRequestSchema.parse({
+      requestId: crypto.randomUUID(),
+      turnNumber: 6,
+      action: { kind: "choice", choiceId: "1" },
+      deepScene: false,
+    });
+    const provider = createFakeModelProvider({
+      action_check: () => ({
+        roll: {
+          attempt: "Bluff the crossbow guard",
+          dc: 13,
+          isKeyMoment: true,
+          rollTag: "persuasion",
+          traits: [],
+          item: null,
+          npc: null,
+          faction: null,
+        },
+        sceneKind: "action",
+        isPivotal: false,
+      }),
+      scene_outcome: () => ({
+        choices: [],
+        stateDiff: { ...emptyStateDiff(), ending: { reason: "The model tried to end it." } },
+      }),
+    });
+    await runTurn(worldId, "primary", request, () => {}, undefined, {
+      db: connection.db,
+      provider,
+      rollDie: () => 3,
+    });
+    expect((await savedWorld())?.endedReason).toBe(HARDCORE_DEATH_REASON);
+  });
+
+  it("refuses undo in Hardcore", async () => {
+    await connection.db
+      .update(worlds)
+      .set({ consequences: "hardcore" })
+      .where(eq(worlds.id, worldId));
+    await expect(undoTurn(worldId, "primary", 5, connection.db)).rejects.toMatchObject({
+      code: "invalid_request",
+    });
+  });
+
+  it("allows one Realistic rewind per committed turn", async () => {
+    await undoTurn(worldId, "primary", 5, connection.db);
+    await expect(undoTurn(worldId, "primary", 4, connection.db)).rejects.toMatchObject({
+      code: "invalid_request",
+    });
   });
 });
 

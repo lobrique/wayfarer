@@ -43,6 +43,8 @@ export type ScenePage = z.infer<typeof scenePageSchema>;
 export const playDataSchema = scenePageSchema.extend({
   world: worldSummarySchema,
   settings: worldSettingsSchema,
+  /** False when consequence rules block another rewind right now. */
+  undoAvailable: z.boolean(),
 });
 export type PlayData = z.infer<typeof playDataSchema>;
 
