@@ -61,6 +61,12 @@ export function PlaySession({
   const worldId = data.world.id;
   const scrollEnd = useRef<HTMLDivElement>(null);
   const rollRevealedRef = useRef(false);
+  const prevSceneCountRef = useRef(data.scenes.length);
+  const scrollAfterSceneAppendRef = useRef(false);
+
+  const scrollToLatest = useCallback(() => {
+    scrollEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, []);
 
   const [scenes, setScenes] = useState(data.scenes);
   const [world, setWorld] = useState(data.world);
@@ -114,8 +120,17 @@ export function PlaySession({
   const footerChoices = ended || busy || pending ? [] : (latestScene?.choices ?? []);
 
   useEffect(() => {
-    scrollEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [scenes.length, pending?.narrative]);
+    if (pending?.narrative) scrollToLatest();
+  }, [pending?.narrative, scrollToLatest]);
+
+  useEffect(() => {
+    const previous = prevSceneCountRef.current;
+    prevSceneCountRef.current = scenes.length;
+    if (scenes.length > previous && scrollAfterSceneAppendRef.current) {
+      scrollAfterSceneAppendRef.current = false;
+      scrollToLatest();
+    }
+  }, [scenes.length, scrollToLatest]);
 
   const showError = useCallback((body: ApiErrorBody) => {
     setError(body);
@@ -125,6 +140,7 @@ export function PlaySession({
     rollRevealedRef.current = true;
     setRollRevealed(true);
     if (sceneAwaitingReveal) {
+      scrollAfterSceneAppendRef.current = true;
       setScenes((current) => [...current, sceneAwaitingReveal]);
       setSceneAwaitingReveal(null);
       setPending(null);
@@ -185,6 +201,7 @@ export function PlaySession({
                     : current,
                 );
               } else {
+                scrollAfterSceneAppendRef.current = true;
                 setScenes((current) => [...current, event.scene]);
                 setPending(null);
               }
@@ -302,7 +319,16 @@ export function PlaySession({
       }
     >
       <div className="flex flex-col gap-8 portrait-play:gap-6">
-        {showOpeningCard && <OpeningCard world={world} onDismiss={dismissOpeningCard} />}
+        {showOpeningCard && (
+          <OpeningCard
+            world={world}
+            protagonistName={data.protagonistName}
+            protagonistGoal={data.protagonistGoal}
+            openingPremise={data.openingPremise}
+            openingSetting={data.openingSetting}
+            onDismiss={dismissOpeningCard}
+          />
+        )}
         {showRecapCard && data.playRecap && (
           <RecapCard text={data.playRecap} onDismiss={dismissRecapCard} />
         )}

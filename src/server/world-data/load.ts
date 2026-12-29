@@ -95,19 +95,29 @@ export async function loadPlayData(
   const database = db ?? (await getDb());
   const world = await database.query.worlds.findFirst({
     where: ownedActiveWorld(worldId, userId),
+    with: {
+      character: {
+        columns: { name: true, goal: true },
+      },
+    },
   });
   if (!world) return null;
   const [page, playRecap] = await Promise.all([
     loadScenes(worldId, userId, {}, database),
     preparePlayRecap(world, userId, database),
   ]);
-  const { worldBible: _bible, ...worldForClient } = world;
+  const { worldBible, character, ...worldForClient } = world;
+  if (!character) throw new Error(`World ${worldId} has no character`);
   const settings = toWorldSettings(worldForClient);
   return stripPlayDataForStoryMode({
     world: toWorldSummary(worldForClient),
     settings,
     undoAvailable: canUndoTurn(settings.consequences, world.turnCount, world.undoUsedThisTurn),
     playRecap,
+    protagonistName: character.name,
+    protagonistGoal: character.goal ?? "",
+    openingPremise: worldBible.premise ?? null,
+    openingSetting: worldBible.setting ?? null,
     ...page,
   });
 }

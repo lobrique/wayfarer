@@ -78,6 +78,10 @@ describe("story mode client payload", () => {
       scenes: [baseScene],
       hasEarlier: false,
       playRecap: null,
+      protagonistName: pellsLanding.character.name,
+      protagonistGoal: pellsLanding.character.goal ?? "",
+      openingPremise: pellsLanding.world.worldBible.premise,
+      openingSetting: pellsLanding.world.worldBible.setting,
     };
     const stripped = stripPlayDataForStoryMode(play);
     expect(stripped.world.ending).toBeNull();

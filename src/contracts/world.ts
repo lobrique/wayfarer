@@ -65,6 +65,12 @@ export const playDataSchema = scenePageSchema.extend({
    * at turn zero.
    */
   playRecap: z.string().min(1).max(2000).nullable(),
+  /** Protagonist fields for the turn-zero opening overview. */
+  protagonistName: z.string().min(1),
+  protagonistGoal: z.string(),
+  /** Player-visible creation text from the world bible; null when missing. */
+  openingPremise: z.string().min(1).nullable(),
+  openingSetting: z.string().min(1).nullable(),
 });
 export type PlayData = z.infer<typeof playDataSchema>;
 

@@ -10,7 +10,40 @@ function teaserLine(world: WorldSummary): string {
   return "Your story begins here. Read the scene, then pick a choice or write your own action.";
 }
 
-export function OpeningCard({ world, onDismiss }: { world: WorldSummary; onDismiss: () => void }) {
+function premiseLine(premise: string | null, setting: string | null): string | null {
+  const p = premise?.trim() ?? "";
+  const s = setting?.trim() ?? "";
+  if (p && s && p !== s) return p;
+  if (p) return p;
+  if (s) return s;
+  return null;
+}
+
+export function OpeningCard({
+  world,
+  protagonistName,
+  protagonistGoal,
+  openingPremise,
+  openingSetting,
+  onDismiss,
+}: {
+  world: WorldSummary;
+  protagonistName: string;
+  protagonistGoal: string;
+  openingPremise: string | null;
+  openingSetting: string | null;
+  onDismiss: () => void;
+}) {
+  const conflict = world.centralConflict.trim();
+  const goal = protagonistGoal.trim();
+  const hook = premiseLine(openingPremise, openingSetting);
+  const settingBlurb =
+    openingPremise?.trim() &&
+    openingSetting?.trim() &&
+    openingPremise.trim() !== openingSetting.trim()
+      ? openingSetting.trim()
+      : null;
+
   return (
     <section
       aria-labelledby="opening-card-title"
@@ -43,6 +76,48 @@ export function OpeningCard({ world, onDismiss }: { world: WorldSummary; onDismi
           <span aria-hidden> · </span>
           {world.currentTimeLabel}
         </p>
+        {(conflict || goal || hook || settingBlurb) && (
+          <dl className="mt-4 space-y-3 border-t border-line pt-4 text-sm portrait-play:space-y-2.5">
+            {conflict && (
+              <div>
+                <dt className="text-xs font-medium tracking-wide text-muted uppercase">
+                  Central conflict
+                </dt>
+                <dd className="mt-1 leading-relaxed text-muted portrait-play:text-[0.9375rem] portrait-play:leading-[1.6]">
+                  {conflict}
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt className="text-xs font-medium tracking-wide text-muted uppercase">You</dt>
+              <dd className="mt-1 leading-relaxed text-muted portrait-play:text-[0.9375rem] portrait-play:leading-[1.6]">
+                <span className="text-ink">{protagonistName}</span>
+                {goal && (
+                  <>
+                    <span aria-hidden> — </span>
+                    {goal}
+                  </>
+                )}
+              </dd>
+            </div>
+            {hook && (
+              <div>
+                <dt className="text-xs font-medium tracking-wide text-muted uppercase">Premise</dt>
+                <dd className="mt-1 leading-relaxed text-muted portrait-play:text-[0.9375rem] portrait-play:leading-[1.6]">
+                  {hook}
+                </dd>
+              </div>
+            )}
+            {settingBlurb && (
+              <div>
+                <dt className="text-xs font-medium tracking-wide text-muted uppercase">Setting</dt>
+                <dd className="mt-1 leading-relaxed text-muted portrait-play:text-[0.9375rem] portrait-play:leading-[1.6]">
+                  {settingBlurb}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
         <p className="mt-3 text-sm leading-relaxed text-muted portrait-play:text-[0.9375rem] portrait-play:leading-[1.6]">
           {teaserLine(world)}
         </p>

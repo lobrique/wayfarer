@@ -36,6 +36,7 @@ test.describe("reading the seeded world", () => {
       await expect(page.getByTestId("play-header-status")).toContainText("Pell's Landing");
       await expect(page.getByTestId("play-header-status")).toContainText("Opening scene");
       await expect(page.getByTestId("play-opening-card")).toBeVisible();
+      await expect(page.getByText("The river is vanishing")).toBeVisible();
       await page.getByRole("button", { name: "Start reading" }).click();
       await expect(page.getByTestId("play-opening-card")).toHaveCount(0);
     });
