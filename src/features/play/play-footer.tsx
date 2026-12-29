@@ -2,19 +2,20 @@
 
 import { RotateCcw } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
-import type { Choice, ModelUsageTier } from "@/contracts";
+import type { ApiErrorBody, Choice, ModelUsageTier } from "@/contracts";
+import { PlayerErrorAlert } from "@/features/player-error-alert";
 import { PlayControls } from "./play-controls";
 
 export function PlayEndedFooter({
   canUndo,
   onUndo,
   busy,
-  errorMessage,
+  error,
 }: {
   canUndo: boolean;
   onUndo: () => void;
   busy: boolean;
-  errorMessage: string | null;
+  error: ApiErrorBody | null;
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -34,11 +35,7 @@ export function PlayEndedFooter({
           ? "Undo the last turn, or start a new world from your library."
           : "Start a new world from your library when you are ready."}
       </p>
-      {errorMessage && (
-        <p role="alert" className="text-sm text-danger">
-          {errorMessage}
-        </p>
-      )}
+      {error && <PlayerErrorAlert error={error} />}
     </div>
   );
 }
@@ -54,7 +51,7 @@ export function PlayFooter({
   onChoice,
   onFreeform,
   busy,
-  errorMessage,
+  error,
 }: {
   choices: Choice[];
   modelUsageTier: ModelUsageTier;
@@ -66,7 +63,7 @@ export function PlayFooter({
   onChoice: (choiceId: string) => void;
   onFreeform: (text: string) => void;
   busy: boolean;
-  errorMessage: string | null;
+  error: ApiErrorBody | null;
 }) {
   const inputId = useId();
   const [freeform, setFreeform] = useState("");
@@ -90,11 +87,7 @@ export function PlayFooter({
         onUndo={onUndo}
         disabled={busy}
       />
-      {errorMessage && (
-        <p role="alert" className="text-sm text-danger">
-          {errorMessage}
-        </p>
-      )}
+      {error && <PlayerErrorAlert error={error} />}
       {choices.length > 0 && (
         <ul className="flex flex-col gap-2" aria-label="Choices">
           {choices.map((choice) => (

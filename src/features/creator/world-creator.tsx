@@ -19,6 +19,7 @@ import {
   type Field,
   type Step,
 } from "./draft";
+import { PlayerErrorAlert } from "@/features/player-error-alert";
 import { WorldStep } from "./world-step";
 
 export interface StepProps {
@@ -171,16 +172,20 @@ export function WorldCreator() {
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-canvas px-safe pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-3">
           {failure && (
-            <p role="alert" className="text-sm leading-relaxed text-danger">
-              {failure.message}{" "}
-              {failure.code === "unauthorized" ? (
-                <Link href="/unlock?next=/worlds/new" className="underline">
-                  Unlock Wayfarer
-                </Link>
-              ) : (
-                "Your choices are all still here."
-              )}
-            </p>
+            <div className="flex flex-col gap-1">
+              <PlayerErrorAlert error={failure} />
+              <p className="text-sm text-muted">
+                {failure.code === "unauthorized" ? (
+                  <>
+                    <Link href="/unlock?next=/worlds/new" className="underline text-danger">
+                      Unlock Wayfarer
+                    </Link>
+                  </>
+                ) : (
+                  "Your choices are all still here."
+                )}
+              </p>
+            </div>
           )}
           <nav aria-label="Setup steps" className="flex gap-1">
             {STEPS.map(({ step: target, label, Icon }) => (
