@@ -27,6 +27,7 @@ test("creates a world, opens it and finds it in the library", async ({ page }) =
   await expect(page.getByRole("radio", { name: "Gritty & Noir" })).toBeChecked();
   await expect(page.getByText("Morally gray stakes")).toBeVisible();
   await page.getByText("Hardcore").click();
+  await page.getByRole("button", { name: "Premise" }).click();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
