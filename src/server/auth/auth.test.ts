@@ -108,9 +108,22 @@ describe("gate paths", () => {
     for (const path of ["/unlock", "/api/unlock", "/manifest.webmanifest", "/_next/static/a.js"]) {
       expect(isPublicPath(path)).toBe(true);
     }
-    for (const path of ["/", "/unlock/x", "/unlockx", "/api/unlock/x", "/icons", "/_next/image"]) {
+    for (const path of [
+      "/",
+      "/unlock/x",
+      "/unlockx",
+      "/api/unlock/x",
+      "/icons",
+      "/_next/image",
+      "/typography-preview.html",
+    ]) {
       expect(isPublicPath(path)).toBe(false);
     }
+  });
+
+  it("allows the typography mockup in development only", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    expect(isPublicPath("/typography-preview.html")).toBe(true);
   });
 
   it("only returns to pages on this site", () => {
