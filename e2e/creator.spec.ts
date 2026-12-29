@@ -13,8 +13,8 @@ async function fillInWorld(page: Page) {
   await primary(page, "Next: Story").click();
   await primary(page, "Next: Character").click();
   await page.getByLabel("Name").fill("Ansel Birch");
-  await page.getByRole("button", { name: /^Observant/ }).click();
-  await page.getByRole("button", { name: /^Stubborn/ }).click();
+  await page.getByRole("button", { name: /^Street-Smart/ }).click();
+  await page.getByRole("button", { name: /^Wired/ }).click();
   await primary(page, "Next: Rules").click();
   await primary(page, "Next: Premise").click();
   await page.getByRole("button", { name: "Preview a surprise premise" }).click();
@@ -79,7 +79,7 @@ test("shows progress, keeps the player's input after a failure, then retries", a
   await expect(page.getByRole("radio", { name: "Cyberpunk Noir" })).toBeChecked();
   await page.getByRole("button", { name: "Character", exact: true }).click();
   await expect(page.getByLabel("Name")).toHaveValue("Ansel Birch");
-  await expect(page.getByRole("button", { name: /^Stubborn/ })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: /^Wired/ })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
