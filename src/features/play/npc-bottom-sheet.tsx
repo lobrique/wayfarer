@@ -1,4 +1,5 @@
 import type { Npc } from "@/contracts";
+import { meterAxisLabel } from "@/features/drawer/npc-meter-label";
 import { ScoreMeter } from "@/features/drawer/score-meter";
 import { X } from "lucide-react";
 import { useEffect } from "react";
@@ -55,11 +56,24 @@ function SheetPanel({ npc, onClose }: { npc: Npc; onClose: () => void }) {
         </button>
       </div>
       {npc.whoSummary && <p className="text-base leading-relaxed">{npc.whoSummary}</p>}
-      <div className="mt-4">
+      <div className="mt-4 space-y-3">
         <ScoreMeter
-          name={`Relationship with ${npc.name}`}
+          axis="Trust"
+          name={`Trust with ${npc.name}`}
           score={npc.relationshipScore}
           standing={npc.relationshipLabel}
+        />
+        <ScoreMeter
+          axis="Affection"
+          name={`Affection for ${npc.name}`}
+          score={npc.affectionScore}
+          standing={meterAxisLabel(npc.affectionScore, "affection")}
+        />
+        <ScoreMeter
+          axis="Jealousy"
+          name={`Jealousy from ${npc.name}`}
+          score={npc.jealousyScore}
+          standing={meterAxisLabel(npc.jealousyScore, "jealousy")}
         />
       </div>
       {npc.lastInteraction && <p className="mt-3 text-sm leading-relaxed">{npc.lastInteraction}</p>}

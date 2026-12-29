@@ -36,6 +36,9 @@ export function captureSnapshot(
       whoSummary: npc.whoSummary,
       inScene: npc.inScene,
       isLoveInterest: npc.isLoveInterest,
+      affectionScore: npc.affectionScore,
+      jealousyScore: npc.jealousyScore,
+      factionName: npc.factionName,
     })),
     inventory: inventory.map((item) => ({
       id: item.id,

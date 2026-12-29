@@ -6,18 +6,25 @@ export function ScoreMeter({
   name,
   score,
   standing,
+  axis,
 }: {
   /** What is measured, for screen readers. */
   name: string;
   score: number;
   standing: string;
+  /** Short axis label shown beside the standing (Trust, Affection, …). */
+  axis?: string;
 }) {
   const { left, width } = scoreFill(score);
   return (
-    <div className="mt-3">
+    <div className={axis ? "" : "mt-3"}>
       <div aria-hidden className="flex items-baseline justify-between gap-3 text-sm">
-        <span>{standing}</span>
-        <span className="font-medium tabular-nums">{formatScore(score)}</span>
+        <span className="min-w-0 truncate">
+          {axis && <span className="text-muted">{axis}</span>}
+          {axis && <span aria-hidden> · </span>}
+          {standing}
+        </span>
+        <span className="shrink-0 font-medium tabular-nums">{formatScore(score)}</span>
       </div>
       <div
         role="meter"
