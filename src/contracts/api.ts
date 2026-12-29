@@ -10,6 +10,7 @@ import {
   worldPresetSchema,
   worldSettingsSchema,
 } from "./settings";
+import { premiseHookTypeSchema, premiseModeSchema } from "./premise";
 
 /** Every JSON endpoint. AGENTS.md says which slice implements each one. */
 export const apiPaths = {
@@ -23,6 +24,10 @@ export const apiPaths = {
   customTrait: () => "/api/traits/custom",
   /** POST generateTonePreviewRequest -> generatedTonePreview */
   tonePreview: () => "/api/tone/preview",
+  /** POST generatePremisePreviewRequest -> generatedPremisePreview */
+  premisePreview: () => "/api/premise/preview",
+  /** POST generatePremisePolishRequest -> generatedPremisePolish */
+  premisePolish: () => "/api/premise/polish",
   /** PATCH updateSettingsRequest -> worldSettings */
   settings: (worldId: string) => `/api/worlds/${worldId}/settings`,
   /** PUT updateStoryRequest -> updateStoryResponse, or `edit_conflict` */
@@ -44,8 +49,14 @@ export const createWorldRequestSchema = z.object({
   /** Seed for reshuffling the preset title generator in the creator and when duplicating. */
   titleSeed: z.number().int().nonnegative(),
   character: characterInputSchema,
-  /** The player's own pitch. Null means "Surprise Me". */
+  /**
+   * Confirmed opening premise from the premise step. Null only for legacy clients;
+   * the creator always sends the player's final pick.
+   */
   openingPremise: z.string().trim().min(1).max(2000).nullable(),
+  premiseMode: premiseModeSchema,
+  /** Set when premiseMode is pick_three; omitted otherwise. */
+  premiseHookType: premiseHookTypeSchema.nullable().optional(),
   settings: worldSettingsSchema,
 });
 export type CreateWorldRequest = z.infer<typeof createWorldRequestSchema>;

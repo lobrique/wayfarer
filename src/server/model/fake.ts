@@ -154,6 +154,46 @@ const defaultResponders: Record<ModelTask, FakeResponder> = {
       sample: `You pause at the threshold, weighing the ${tone.toLowerCase()} hush of the room.\n\nYou take one slow breath and step inside, ready for whatever detail the story offers next.`,
     };
   },
+
+  premise_preview: (request) => {
+    if (/Preview variant: triple/.test(lastUserMessage(request))) {
+      return {
+        variant: "triple" as const,
+        options: [
+          {
+            hookType: "rivalry_spark",
+            label: "Borrowed Notes",
+            premise: "Your new study partner marks your drafts in red until you mark theirs back.",
+          },
+          {
+            hookType: "forbidden_pull",
+            label: "After Hours",
+            premise:
+              "The library lets you stay late, but so does the person you were told to avoid.",
+          },
+          {
+            hookType: "quiet_pact",
+            label: "Quiet Ledger",
+            premise: "Someone leaves corrected proofs on your desk with no name, only a wax seal.",
+          },
+        ],
+      };
+    }
+    return {
+      variant: "single" as const,
+      hookType: "outsider_arrival",
+      centralConflict: "You must earn trust before the town shares what it knows.",
+      premise:
+        "The ferry brings you in after dusk, and every lantern dims when you ask directions.",
+    };
+  },
+
+  premise_polish: (request) => {
+    const draft = /Player's draft premise:\n([\s\S]+)/.exec(lastUserMessage(request))?.[1]?.trim();
+    return {
+      premise: draft ? `${draft} The detail holds until morning.` : "A bell rings under the lake.",
+    };
+  },
 };
 
 /**

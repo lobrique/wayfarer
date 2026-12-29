@@ -24,7 +24,11 @@ import { poolTraitByName } from "./trait-pools";
 import { TEST_TRAITS } from "./test-traits";
 
 const completeDraft = () =>
-  editDraft(newDraft(), { name: "Ansel Birch", traits: [...TEST_TRAITS] });
+  editDraft(newDraft(), {
+    name: "Ansel Birch",
+    traits: [...TEST_TRAITS],
+    premise: "The ferry brings you in after dusk.",
+  });
 
 describe("presets", () => {
   it("cover every preset with valid settings", () => {
@@ -66,7 +70,8 @@ describe("draft", () => {
   it("becomes a valid request", () => {
     const request = toRequest(completeDraft());
     expect(createWorldRequestSchema.parse(request)).toEqual(request);
-    expect(request.openingPremise).toBeNull();
+    expect(request.openingPremise).toBe("The ferry brings you in after dusk.");
+    expect(request.premiseMode).toBe("surprise");
     expect(request.title).toBeTruthy();
     expect(request.titleSeed).toBeGreaterThanOrEqual(0);
   });
@@ -80,12 +85,17 @@ describe("draft", () => {
     expect(switched.title).toBe(generateWorldTitle("cyberpunk_noir", switched.titleSeed));
   });
 
-  it("sends a premise only when the player chose to write one", () => {
-    const draft = editDraft(completeDraft(), { premise: "The lamp is already lit." });
-    expect(toRequest(draft).openingPremise).toBeNull();
-    expect(toRequest(editDraft(draft, { hasOwnPremise: true })).openingPremise).toBe(
-      "The lamp is already lit.",
-    );
+  it("sends a confirmed premise from the premise step", () => {
+    const draft = editDraft(completeDraft(), {
+      premiseMode: "own",
+      premise: "The lamp is already lit.",
+    });
+    expect(toRequest(draft).openingPremise).toBe("The lamp is already lit.");
+    expect(toRequest(draft).premiseMode).toBe("own");
+    expect(
+      toRequest(editDraft(draft, { premiseMode: "pick_three", premiseHookType: "rivalry_spark" }))
+        .premiseHookType,
+    ).toBe("rivalry_spark");
   });
 
   it("keeps its request id for a retry and renews it after an edit", () => {
@@ -103,7 +113,9 @@ describe("draft", () => {
   });
 
   it("lists what is missing in screen order", () => {
-    const blank = changeSettings(editDraft(newDraft(), { hasOwnPremise: true }), { tone: " " });
+    const blank = changeSettings(editDraft(newDraft(), { premiseMode: "own" as const }), {
+      tone: " ",
+    });
     expect(findProblems(blank).map(({ field }) => field)).toEqual([
       "premise",
       "name",

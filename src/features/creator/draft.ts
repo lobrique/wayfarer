@@ -3,11 +3,17 @@ import {
   createWorldRequestSchema,
   characterInputSchema,
   DEFAULT_PRONOUNS,
+  premiseHookTypeSchema,
+  premiseModeSchema,
   pronounsSchema,
   worldPresetSchema,
   worldSettingsSchema,
   type CharacterTraitEntry,
   type CreateWorldRequest,
+  type GeneratePremisePolishRequest,
+  type GeneratePremisePreviewRequest,
+  type PremiseHookType,
+  type PremiseMode,
   type WorldPreset,
   type WorldSettings,
 } from "@/contracts";
@@ -39,8 +45,10 @@ const draftSchema = z.object({
   traitSeed: z.number().int().nonnegative(),
   title: z.string(),
   titleSeed: z.number().int().nonnegative(),
-  hasOwnPremise: z.boolean(),
+  premiseMode: premiseModeSchema,
   premise: z.string(),
+  premiseHookType: premiseHookTypeSchema.nullable(),
+  premisePreviewSeed: z.number().int().nonnegative(),
   /** Tone may be blank while the player types their own. */
   settings: worldSettingsSchema.extend({ tone: z.string() }),
   /** Settings the player set by hand, which a change of preset leaves alone. */
@@ -64,8 +72,10 @@ export const newDraft = (): Draft => {
     traitSeed: Math.floor(Math.random() * 2 ** 31),
     titleSeed,
     title: titleForDraft(STARTING_PRESET, titleSeed),
-    hasOwnPremise: false,
+    premiseMode: "surprise",
     premise: "",
+    premiseHookType: null,
+    premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
     settings: presetSettings(STARTING_PRESET),
     changedSettings: [],
   };
@@ -172,7 +182,7 @@ export function poolTraitsInDraft(draft: Draft): PoolTrait[] {
     .filter((trait): trait is PoolTrait => trait !== undefined);
 }
 
-export type Step = "world" | "character" | "rules";
+export type Step = "world" | "character" | "rules" | "premise";
 export type Field =
   "premise" | "title" | "name" | "traits" | "tone" | "pronouns" | "goal" | "fear" | "bio";
 export interface Problem {
@@ -184,11 +194,18 @@ export interface Problem {
 /** What still needs filling in, in screen order. */
 export function findProblems(draft: Draft): Problem[] {
   const problems: Problem[] = [];
-  if (draft.hasOwnPremise && !draft.premise.trim()) {
+  if (draft.premiseMode === "own" && !draft.premise.trim()) {
     problems.push({
-      step: "world",
+      step: "premise",
       field: "premise",
-      message: "Write a premise, or choose Surprise Me.",
+      message: "Write your premise, or switch to Surprise Me.",
+    });
+  }
+  if (draft.premiseMode !== "own" && !draft.premise.trim()) {
+    problems.push({
+      step: "premise",
+      field: "premise",
+      message: "Generate a premise and pick one to continue.",
     });
   }
   if (!draft.title.trim()) {
@@ -227,18 +244,83 @@ export function toRequest(draft: Draft): CreateWorldRequest {
       pronouns: draft.pronouns,
       traits: draft.traits,
     },
-    openingPremise: draft.hasOwnPremise ? draft.premise : null,
+    openingPremise: draft.premise.trim() || null,
+    premiseMode: draft.premiseMode,
+    premiseHookType: draft.premiseMode === "pick_three" ? draft.premiseHookType : null,
     settings: draft.settings,
   });
+}
+
+export function setPremiseMode(draft: Draft, mode: PremiseMode): Draft {
+  const cleared =
+    mode === draft.premiseMode
+      ? draft
+      : editDraft(draft, { premiseMode: mode, premise: "", premiseHookType: null });
+  return mode === "own" ? cleared : bumpPremiseSeed(cleared);
+}
+
+export function bumpPremiseSeed(draft: Draft): Draft {
+  return editDraft(draft, { premisePreviewSeed: (draft.premisePreviewSeed + 1) >>> 0 });
+}
+
+export function acceptPremise(
+  draft: Draft,
+  premise: string,
+  hookType: PremiseHookType | null,
+): Draft {
+  return editDraft(draft, { premise: premise.trim(), premiseHookType: hookType });
+}
+
+export function premisePreviewRequest(
+  draft: Draft,
+  variant: GeneratePremisePreviewRequest["variant"],
+): GeneratePremisePreviewRequest {
+  return {
+    preset: draft.preset,
+    settings: draft.settings,
+    seed: draft.premisePreviewSeed,
+    variant,
+    character: {
+      name: draft.name,
+      bio: draft.bio,
+      goal: draft.goal,
+      fear: draft.fear,
+    },
+  };
+}
+
+export function premisePolishRequest(draft: Draft): GeneratePremisePolishRequest | null {
+  const draftPremise = draft.premise.trim();
+  if (!draftPremise) return null;
+  return { ...premisePreviewRequest(draft, "single"), draftPremise };
 }
 
 const STORAGE_KEY = "wayfarer.new-world";
 
 /** The draft survives a reload or the phone closing the app. Storage can be full or blocked. */
+const legacyDraftSchema = z
+  .object({
+    hasOwnPremise: z.boolean().optional(),
+  })
+  .passthrough();
+
 export function loadDraft(): Draft {
   try {
-    const saved = draftSchema.safeParse(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null"));
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    const saved = draftSchema.safeParse(raw);
     if (saved.success) return saved.data;
+    const legacy = legacyDraftSchema.safeParse(raw);
+    if (legacy.success && typeof raw === "object" && raw !== null) {
+      const { hasOwnPremise, ...rest } = raw as Record<string, unknown>;
+      const premiseMode: PremiseMode = hasOwnPremise ? "own" : "surprise";
+      const migrated = draftSchema.safeParse({
+        ...rest,
+        premiseMode,
+        premiseHookType: null,
+        premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
+      });
+      if (migrated.success) return migrated.data;
+    }
   } catch {}
   return newDraft();
 }

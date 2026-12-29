@@ -22,6 +22,8 @@ describe("model pricing config", () => {
   it("marks preview and custom traits as non-billable", () => {
     expect(billableModelTask("tone_preview")).toBe(false);
     expect(billableModelTask("custom_trait")).toBe(false);
+    expect(billableModelTask("premise_preview")).toBe(false);
+    expect(billableModelTask("premise_polish")).toBe(false);
     expect(billableModelTask("narration")).toBe(true);
   });
 

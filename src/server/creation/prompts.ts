@@ -76,7 +76,11 @@ ${describeSettings(request.settings)}`,
 Player character:
 ${describeCharacter(request)}
 
-Opening premise from the player: ${request.openingPremise ?? "None. Surprise them."}`,
+${
+  request.openingPremise
+    ? `The player locked in this opening premise before world generation. Use it as bible.premise, refined but not replaced:\n${request.openingPremise}`
+    : "Opening premise from the player: None. Surprise them with a fitting premise."
+}`,
   };
 }
 

@@ -15,6 +15,8 @@ import type { ModelUsageStop } from "@/contracts";
  * | `library_teaser`| `generateText`   | one-line library card hook           |
  * | `custom_trait`  | `generateObject` | `generatedCustomTraitSchema` (free)  |
  * | `tone_preview`  | `generateObject` | `generatedTonePreviewSchema` (free)    |
+ * | `premise_preview` | `generateObject` | `generatedPremisePreviewSchema` (free) |
+ * | `premise_polish`  | `generateObject` | `generatedPremisePolishSchema` (free)  |
  */
 export type ModelTask =
   | "world_bible"
@@ -24,7 +26,9 @@ export type ModelTask =
   | "summary"
   | "library_teaser"
   | "custom_trait"
-  | "tone_preview";
+  | "tone_preview"
+  | "premise_preview"
+  | "premise_polish";
 
 /**
  * Callers describe the situation and never name a model. The router turns this
