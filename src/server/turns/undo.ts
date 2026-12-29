@@ -6,7 +6,8 @@ import { getDb, type Db } from "@/db/client";
 import { characters, scenes, worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
-import { toScene, toWorldSummary } from "@/server/world-data/views";
+import { canUndoTurn, undoBlockedMessage } from "@/server/rules/consequences";
+import { toScene, toWorldSettings, toWorldSummary } from "@/server/world-data/views";
 import { restoreSnapshot } from "./restore";
 
 const worldNotFound = () => new ApiError("not_found", "That world no longer exists.");
@@ -30,6 +31,13 @@ export async function undoTurn(
       where: and(eq(worlds.id, worldId), eq(worlds.userId, userId)),
     });
     if (!world) throw worldNotFound();
+    const settings = toWorldSettings(world);
+    if (!canUndoTurn(settings.consequences, world.turnCount, world.undoUsedThisTurn)) {
+      throw new ApiError(
+        "invalid_request",
+        undoBlockedMessage(settings.consequences, world.undoUsedThisTurn),
+      );
+    }
     if (turnNumber !== world.turnCount || turnNumber < 1) {
       throw new ApiError("stale_turn", "That turn has passed.");
     }
@@ -50,6 +58,7 @@ export async function undoTurn(
     const restoreSummary = written !== undefined && world.rollingSummary === written;
 
     await restoreSnapshot(tx, worldId, character.id, scene.stateBefore, restoreSummary);
+    await tx.update(worlds).set({ undoUsedThisTurn: true }).where(eq(worlds.id, worldId));
     await tx.delete(scenes).where(eq(scenes.id, scene.id));
 
     const [previous] = await tx.query.scenes.findMany({

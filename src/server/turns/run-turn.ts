@@ -10,7 +10,14 @@ import { getModelProvider, type ModelProvider, type ModelStreamEvent } from "@/s
 import { recordModelUsage } from "@/server/model/usage-budget";
 import { flawFortunePool, fortuneBalanceForTurn } from "@/server/characters/fortune";
 import { traitsForRolls } from "@/server/characters/traits";
-import { rollForAction, type RollState } from "@/server/rules";
+import {
+  actionIsRisky,
+  hardcoreDeathFromRoll,
+  hardcoreDeathWarningIssued,
+  reconcileTurnEnding,
+  rollForAction,
+  type RollState,
+} from "@/server/rules";
 import type { FortuneLedger } from "@/server/rules/trait-modifiers";
 import type { RollDie } from "@/server/rules/dice";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
@@ -138,7 +145,18 @@ export async function runTurn(
   });
   await recordModelUsage(userId, "scene_outcome", outcomeRouting, deps.db);
 
-  const choices = outcome.stateDiff.ending
+  const forcedDeath = hardcoreDeathFromRoll({
+    consequences: ctx.settings.consequences,
+    deathWarningIssued: hardcoreDeathWarningIssued(ctx.latestScene.choices),
+    actionRisky: actionIsRisky(request.action, ctx.latestScene.choices),
+    roll,
+  });
+  const stateDiff = {
+    ...outcome.stateDiff,
+    ending: reconcileTurnEnding(ctx.settings.consequences, outcome.stateDiff.ending, forcedDeath),
+  };
+
+  const choices = stateDiff.ending
     ? []
     : outcome.choices.map((choice, index) => ({ id: String(index + 1), ...choice }));
 
@@ -168,7 +186,7 @@ export async function runTurn(
       roll,
       narrativeText: streamed.text,
       choices,
-      stateDiff: outcome.stateDiff,
+      stateDiff,
       stateBefore,
       modelUsed: streamed.modelId,
       rollingSummaryAtStart,

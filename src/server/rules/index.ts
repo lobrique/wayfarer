@@ -12,6 +12,15 @@ export {
   type TraitModifierSource,
 } from "./modifiers";
 export { TRAIT_MODIFIER_CAP } from "./trait-modifiers";
+export {
+  actionIsRisky,
+  canUndoTurn,
+  hardcoreDeathFromRoll,
+  hardcoreDeathWarningIssued,
+  HARDCORE_DEATH_REASON,
+  reconcileTurnEnding,
+  undoBlockedMessage,
+} from "./consequences";
 
 /** The roll to make, or null when the world's setting says the action simply happens. */
 export function gateRoll(check: ActionCheck, frequency: RngFrequency): RollRequest | null {
