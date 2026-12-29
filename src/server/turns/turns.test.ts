@@ -124,6 +124,7 @@ describe("turn save and story edits", () => {
         rollingSummaryNext: "Model compressed summary.",
         summaryChanged: true,
         fortunePointsAfter: ctx.character.fortunePoints,
+        lastTeaser: "You wait.",
       },
       connection.db,
     );
