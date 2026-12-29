@@ -9,15 +9,17 @@ async function fillInWorld(page: Page) {
   await page.goto("/");
   await page.getByRole("link", { name: "New World" }).click();
   await page.getByText("Cyberpunk Noir").click();
+  const title = await page.getByLabel("World title").inputValue();
   await primary(page, "Next: Character").click();
   await page.getByLabel("Name").fill("Ansel Birch");
   await page.getByRole("button", { name: /^Observant/ }).click();
   await page.getByRole("button", { name: /^Stubborn/ }).click();
   await primary(page, "Next: Rules").click();
+  return title;
 }
 
 test("creates a world, opens it and finds it in the library", async ({ page }) => {
-  await fillInWorld(page);
+  const title = await fillInWorld(page);
   await expect(page.getByRole("radio", { name: "Gritty & Noir" })).toBeChecked();
   await page.getByText("Hardcore").click();
   const overflow = await page.evaluate(
@@ -28,7 +30,7 @@ test("creates a world, opens it and finds it in the library", async ({ page }) =
   const reply = page.waitForResponse((response) => response.url().endsWith("/api/worlds"));
   await primary(page, "Create World").click();
   await expect(page.getByText("You duck under the lintel at Harrow's Rest")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "The Lantern Road" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
 
   // The fake provider's hidden plot and secret facts.
   const secrets = /mass grave|Warden Oske|road closed again|hiddenPlot|worldBible|isSecret/;
@@ -43,7 +45,7 @@ test("creates a world, opens it and finds it in the library", async ({ page }) =
   await expect(card).toContainText("Frontier fantasy");
   await expect(card).toContainText("Harrow's Rest · Day 1, evening");
   await expect(card).toContainText("Just begun");
-  await card.getByRole("link", { name: "Resume The Lantern Road" }).click();
+  await card.getByRole("link", { name: `Resume ${title}` }).click();
   await expect(page).toHaveURL(path);
 });
 

@@ -55,7 +55,7 @@ export function worldPrompt(request: CreateWorldRequest) {
 Make it specific. Prefer one odd, concrete detail to three grand ones. Avoid stock fantasy names, chosen ones, amnesia and prophecies. Use only invented people and organisations.
 
 What to return:
-- title: evocative, at most 6 words. genre: a tag of 1 to 3 words.
+- title: copy exactly "${request.title}" (the player fixed this name). genre: a tag of 1 to 3 words.
 - currentLocation: a place from bible.locations. currentTimeLabel: a day and time of day, for example "Day 1, dusk".
 - playerStatus: the player character's physical condition or circumstances, in a few words.
 - bible: premise, setting, 3 to 6 hard rules and 3 to 6 locations.

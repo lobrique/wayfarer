@@ -50,19 +50,19 @@ export async function saveWorld(
         ...normalizeToneFields(request.settings.tone, request.settings.toneCustom),
       };
       const createdAt = new Date();
-      const { titleSeed, bannerSeed } = newWorldSeeds();
+      const { bannerSeed } = newWorldSeeds();
       const [row] = await tx
         .insert(worlds)
         .values({
           userId,
-          title: world.title,
+          title: request.title,
           preset: request.preset,
           genre: world.genre,
           ...settings,
           worldBible: world.bible,
           currentLocation: world.currentLocation,
           currentTimeLabel: world.currentTimeLabel,
-          titleSeed,
+          titleSeed: request.titleSeed,
           bannerSeed,
           lastPlayedAt: createdAt,
         })

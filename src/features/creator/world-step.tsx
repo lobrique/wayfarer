@@ -1,5 +1,6 @@
 import type { RngFrequency, WorldPreset } from "@/contracts";
-import { choosePreset, editDraft } from "./draft";
+import { Shuffle } from "lucide-react";
+import { choosePreset, editDraft, reshuffleTitle } from "./draft";
 import { CHOICE, FieldError, INPUT, OptionGroup } from "./fields";
 import { CONSEQUENCES, PRESETS, STRUCTURES, type Option } from "./options";
 import { PresetScene } from "./preset-scene";
@@ -42,6 +43,39 @@ export function WorldStep({ draft, onChange, errors }: StepProps) {
           {DICE_SUMMARY[settings.rngFrequency]}. Change any of them in Rules.
         </p>
       </fieldset>
+
+      <div>
+        <label htmlFor="field-title" className="mb-2 block font-medium">
+          World title
+        </label>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+          <input
+            id="field-title"
+            aria-label="World title"
+            value={draft.title}
+            onChange={(event) => onChange(editDraft(draft, { title: event.target.value }))}
+            maxLength={80}
+            autoComplete="off"
+            autoCapitalize="words"
+            enterKeyHint="next"
+            aria-invalid={errors.title ? true : undefined}
+            aria-describedby={errors.title ? "error-title" : undefined}
+            className={`${INPUT} h-12 min-w-0 flex-1 font-serif text-lg`}
+          />
+          <button
+            type="button"
+            onClick={() => onChange(reshuffleTitle(draft))}
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium"
+          >
+            <Shuffle aria-hidden className="size-4" />
+            Shuffle title
+          </button>
+        </div>
+        <p className="mt-1.5 text-sm text-muted">
+          Shown in your library. Must be unique in this account.
+        </p>
+        {errors.title && <FieldError id="error-title">{errors.title}</FieldError>}
+      </div>
 
       <div>
         <OptionGroup

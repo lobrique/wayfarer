@@ -64,7 +64,7 @@ export function startCreation(
       AbortSignal.timeout(TIME_LIMIT_MS),
       { userId, db },
     );
-    report("saving", generated.world.title);
+    report("saving", request.title);
     return saveWorld(request, generated, db, userId);
   }
 

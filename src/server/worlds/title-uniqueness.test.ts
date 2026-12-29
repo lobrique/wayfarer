@@ -9,8 +9,7 @@ import { pellsLanding } from "@/fixtures/pells-landing";
 import { saveWorld } from "@/server/creation/save";
 import { createFakeModelProvider } from "@/server/model/fake";
 import { generateWorld } from "@/server/creation/generate";
-import { createWorldRequestSchema, DEFAULT_WORLD_SETTINGS } from "@/contracts";
-import { TEST_TRAITS } from "@/features/creator/test-traits";
+import { testCreateWorldRequest } from "@/test/create-world-request";
 import { createTestDb } from "@/test/db";
 import { loadLibrary } from "@/server/world-data/load";
 
@@ -75,23 +74,12 @@ describe("world title uniqueness per library", () => {
   });
 
   it("surfaces duplicate titles from saveWorld as invalid_request", async () => {
-    const request = createWorldRequestSchema.parse({
-      requestId: crypto.randomUUID(),
-      preset: "low_magic_frontier",
-      character: {
-        name: "Ansel Birch",
-        bio: "A retired bell-founder.",
-        traits: [...TEST_TRAITS],
-      },
-      openingPremise: null,
-      settings: DEFAULT_WORLD_SETTINGS,
-    });
+    const request = testCreateWorldRequest({ title: pellsLanding.world.title });
     const provider = createFakeModelProvider();
     const generated = await generateWorld(request, provider, () => {}, undefined, {
       userId: "primary",
       db: connection.db,
     });
-    generated.world.title = pellsLanding.world.title;
     try {
       await saveWorld(request, generated, connection.db, "primary");
       expect.fail("expected duplicate title to throw");

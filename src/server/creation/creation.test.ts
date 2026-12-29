@@ -1,12 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createWorldEventSchema,
-  createWorldRequestSchema,
-  DEFAULT_WORLD_SETTINGS,
   readJsonLines,
   type CreateWorldEvent,
   type CreateWorldRequest,
-  type WorldSettings,
 } from "@/contracts";
 import { emptyStateDiff, generatedWorldSchema, type GeneratedWorld } from "@/contracts/server";
 import type { DbConnection } from "@/db/client";
@@ -18,28 +15,13 @@ import {
   type FakeModelProvider,
 } from "@/server/model/fake";
 import { loadDrawerData, loadLibrary, loadPlayData } from "@/server/world-data/load";
-import { TEST_TRAITS } from "@/features/creator/test-traits";
 import { createTestDb } from "@/test/db";
+import { testCreateWorldRequest } from "@/test/create-world-request";
 import { startCreation, streamCreation } from "./create-world";
 import { generateWorld } from "./generate";
 import { saveWorld } from "./save";
 
-const request = (
-  overrides: Partial<CreateWorldRequest> = {},
-  settings: Partial<WorldSettings> = {},
-): CreateWorldRequest =>
-  createWorldRequestSchema.parse({
-    requestId: crypto.randomUUID(),
-    preset: "low_magic_frontier",
-    character: {
-      name: "Ansel Birch",
-      bio: "A retired bell-founder.",
-      traits: [...TEST_TRAITS],
-    },
-    openingPremise: null,
-    settings: { ...DEFAULT_WORLD_SETTINGS, ...settings },
-    ...overrides,
-  });
+const request = testCreateWorldRequest;
 
 /** The fake's own world, with every secret replaced by a marker that is easy to find. */
 async function worldWithMarkedSecrets(): Promise<GeneratedWorld> {
@@ -106,7 +88,8 @@ describe("creating a world", () => {
     });
     expect(row).toMatchObject({
       id: worldId,
-      title: "The Lantern Road",
+      title: input.title,
+      titleSeed: input.titleSeed,
       genre: "Frontier fantasy",
       preset: input.preset,
       ...input.settings,
@@ -203,12 +186,13 @@ describe("creating a world", () => {
   });
 
   it("reports each stage, then the new world", async () => {
-    const events = await eventsOf(streamCreation(create(request(), createFakeModelProvider())));
+    const input = request();
+    const events = await eventsOf(streamCreation(create(input, createFakeModelProvider())));
     expect(events.slice(0, -1)).toEqual([
       { type: "progress", stage: "world", title: null },
-      { type: "progress", stage: "opening", title: "The Lantern Road" },
-      { type: "progress", stage: "choices", title: "The Lantern Road" },
-      { type: "progress", stage: "saving", title: "The Lantern Road" },
+      { type: "progress", stage: "opening", title: input.title },
+      { type: "progress", stage: "choices", title: input.title },
+      { type: "progress", stage: "saving", title: input.title },
     ]);
     const [{ id }] = (await connection.db.select({ id: worlds.id }).from(worlds)) as [
       { id: string },
