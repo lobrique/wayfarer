@@ -1,18 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { Globe, SlidersHorizontal, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ComponentType,
-  type FormEvent,
-} from "react";
+import { useEffect, useRef, useState, type ComponentType, type FormEvent } from "react";
 import type { ApiErrorBody } from "@/contracts";
-import { CharacterStep } from "./character-step";
 import { createWorld, type CreationProgress } from "./create-world";
 import { CreationProgressView } from "./creation-progress";
 import {
@@ -26,7 +19,6 @@ import {
   type Field,
   type Step,
 } from "./draft";
-import { RulesStep } from "./rules-step";
 import { WorldStep } from "./world-step";
 
 export interface StepProps {
@@ -36,38 +28,39 @@ export interface StepProps {
   errors: Partial<Record<Field, string>>;
 }
 
-const STEPS: { step: Step; label: string; Icon: LucideIcon; Panel: ComponentType<StepProps> }[] = [
+function StepLoading() {
+  return (
+    <div role="status" className="flex flex-col gap-2" aria-label="Loading step">
+      <div className="h-20 rounded-lg border border-line bg-surface motion-safe:animate-pulse" />
+      <div className="h-20 rounded-lg border border-line bg-surface motion-safe:animate-pulse" />
+    </div>
+  );
+}
+
+const CharacterStep = dynamic(
+  () => import("./character-step").then((module) => module.CharacterStep),
+  { loading: StepLoading },
+);
+
+const RulesStep = dynamic(() => import("./rules-step").then((module) => module.RulesStep), {
+  loading: StepLoading,
+});
+
+const STEPS: {
+  step: Step;
+  label: string;
+  Icon: LucideIcon;
+  Panel: ComponentType<StepProps>;
+}[] = [
   { step: "world", label: "World", Icon: Globe, Panel: WorldStep },
   { step: "character", label: "Character", Icon: User, Panel: CharacterStep },
   { step: "rules", label: "Rules", Icon: SlidersHorizontal, Panel: RulesStep },
 ];
 
-const subscribeToNothing = () => () => {};
-
-/** Waits for the browser, because the saved draft is in its storage. */
+/** Restores a saved draft from browser storage after the server-rendered shell hydrates. */
 export function WorldCreator() {
-  const isInBrowser = useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  );
-  if (isInBrowser) return <CreatorForm />;
-  return (
-    <div role="status" className="flex flex-col gap-2">
-      <span className="sr-only">Loading</span>
-      {STEPS.map(({ step }) => (
-        <div
-          key={step}
-          className="h-20 rounded-lg border border-line bg-surface motion-safe:animate-pulse"
-        />
-      ))}
-    </div>
-  );
-}
-
-function CreatorForm() {
   const router = useRouter();
-  const [draft, setDraft] = useState(loadDraft);
+  const [draft, setDraft] = useState(newDraft);
   const [step, setStep] = useState<Step>("world");
   const [showsProblems, setShowsProblems] = useState(false);
   const [fieldToFocus, setFieldToFocus] = useState<{ field: Field } | null>(null);
@@ -75,6 +68,12 @@ function CreatorForm() {
   const [progress, setProgress] = useState<CreationProgress | null>(null);
   const [failure, setFailure] = useState<ApiErrorBody | null>(null);
   const attempt = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    // Restoring from localStorage cannot run during SSR and must not change the server HTML.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- single client-only restore after hydration
+    setDraft(loadDraft());
+  }, []);
 
   // Leaving the page stops listening. The server finishes the world regardless.
   useEffect(
