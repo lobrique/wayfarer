@@ -298,6 +298,32 @@ describe("runTurn", () => {
     expect((await savedWorld())?.turnCount).toBe(6);
   });
 
+  it("emits roll before narration when tap to roll is enabled", async () => {
+    await connection.db
+      .update(worlds)
+      .set({ tapToRoll: true, rngFrequency: "frequent" })
+      .where(eq(worlds.id, worldId));
+
+    const request = turnRequestSchema.parse({
+      ...turnRequest(6),
+      action: { kind: "freeform", text: "Sneak past the guard quietly." },
+    });
+    const events: TurnEvent[] = [];
+    await runTurn(worldId, "primary", request, (event) => events.push(event), undefined, {
+      db: connection.db,
+      provider: createFakeModelProvider(),
+      rollDie: () => 9,
+    });
+
+    const rollIndex = events.findIndex((event) => event.type === "roll");
+    const narrationIndex = events.findIndex((event) => event.type === "narration_delta");
+    expect(rollIndex).toBeGreaterThanOrEqual(0);
+    expect(narrationIndex).toBeGreaterThan(rollIndex);
+    const rollEvent = events[rollIndex];
+    expect(rollEvent?.type).toBe("roll");
+    if (rollEvent?.type === "roll") expect(rollEvent.roll.d20).toBe(9);
+  });
+
   it("returns the same scene for a repeated request id", async () => {
     const request = turnRequest(6);
     const provider = createFakeModelProvider();

@@ -9,6 +9,7 @@ import { pellsLanding } from "@/fixtures/pells-landing";
 // seeded world. e2e/drawer.spec.ts lists the paths.
 const COPIES = { 1: "Drawer test world, mobile", 2: "Drawer test world, desktop" };
 const PLAY_COPIES = { 3: "Play test world, mobile", 4: "Play test world, desktop" };
+const TAP_TO_ROLL_COPY = 6;
 
 const connection = await connect(databaseUrl());
 for (const [n, title] of Object.entries({ ...COPIES, ...PLAY_COPIES })) {
@@ -19,4 +20,10 @@ for (const [n, title] of Object.entries({ ...COPIES, ...PLAY_COPIES })) {
 const opening = copyOpeningWorldFixture(pellsLanding, 5, "Play at opening");
 opening.world.userId = "primary";
 await insertWorldFixture(connection.db, opening);
+
+const tapToRoll = copyWorldFixture(pellsLanding, TAP_TO_ROLL_COPY, "Tap to roll test world");
+tapToRoll.world.userId = "primary";
+tapToRoll.world.tapToRoll = true;
+await insertWorldFixture(connection.db, tapToRoll);
+
 await connection.close();
