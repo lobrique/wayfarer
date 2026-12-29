@@ -57,6 +57,13 @@
       "when": 1798534514460,
       "tag": "0007_library_l1",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798537519986,
+      "tag": "0008_story_mode_p1",
+      "breakpoints": true
     }
   ]
 }
