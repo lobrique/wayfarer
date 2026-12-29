@@ -252,7 +252,7 @@ test.describe("changing a world", () => {
 
   test("warns before unsaved story edits are lost", async ({ page }) => {
     const panel = await openDrawer(page, "Story");
-    const saved = await panel.locator("p.font-serif").innerText();
+    const saved = await panel.locator("p.prose-story").innerText();
     await panel.getByRole("button", { name: "Edit story so far" }).click();
     const box = panel.getByRole("textbox", { name: "Story so far" });
     await box.fill("Half a thought");
