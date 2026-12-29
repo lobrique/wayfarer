@@ -72,12 +72,16 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await unlock(page, passcode());
 
   await page.getByRole("link", { name: "New World" }).click();
+  await page.getByRole("button", { name: "Next: Story" }).click();
   await page.getByRole("button", { name: "Next: Character" }).click();
   await page.getByLabel("Name").fill("Ansel Birch");
   await page.getByRole("button", { name: "Observant" }).click();
   await page.getByLabel("Add your own trait").fill("Tone-Deaf");
   await page.getByLabel("Add your own trait").press("Enter");
   await page.getByRole("button", { name: "Next: Rules" }).click();
+  await page.getByRole("button", { name: "Next: Premise" }).click();
+  await page.getByRole("button", { name: "Preview a surprise premise" }).click();
+  await page.getByRole("button", { name: "Use this premise" }).click();
   await page.getByRole("button", { name: "Create World" }).click();
   await expect(page.getByText("You duck under the lintel at Harrow's Rest")).toBeVisible();
   await expect(scenes).toHaveCount(1);
