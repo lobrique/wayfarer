@@ -23,7 +23,12 @@ import {
 import { flushSync } from "react-dom";
 import type { DrawerData } from "@/contracts";
 import { DiscardDialog } from "./discard-dialog";
-import { DRAWER_SECTIONS, onOpenWorldDrawer, type DrawerSection } from "./open-world-drawer";
+import {
+  DRAWER_SECTIONS,
+  onOpenWorldDrawer,
+  type DrawerSection,
+  type OpenWorldDrawerRequest,
+} from "./open-world-drawer";
 import { CharacterSection } from "./sections/character-section";
 import { InventorySection } from "./sections/inventory-section";
 import { PeopleSection } from "./sections/people-section";
@@ -57,6 +62,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
   const pressedBackdrop = useRef(false);
 
   const [section, setSection] = useState<DrawerSection>("character");
+  const [rowHighlight, setRowHighlight] = useState<string | undefined>();
   // "closing" keeps the contents in place while the panel slides away.
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
   const [discardIntent, setDiscardIntent] = useState<"close" | "read">("close");
@@ -64,13 +70,14 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
   const settings = useWorldSettings(data.world.id, data.settings);
   const story = useStoryEditor(data.world.id, data.storySoFar);
 
-  const open = (requested?: DrawerSection) => {
+  const open = ({ section: requested, highlight }: OpenWorldDrawerRequest = {}) => {
     const panel = dialog.current;
     if (!panel) return;
     // Rendered before the dialog opens, so there is something to focus.
     flushSync(() => {
       const hasRestoredEdits = story.restore();
       setSection(requested ?? (hasRestoredEdits ? "story" : section));
+      setRowHighlight(highlight);
       setPhase("open");
     });
     if (panel.open) return;
@@ -107,6 +114,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
 
   const onClosed = async () => {
     setPhase("closing");
+    setRowHighlight(undefined);
     story.stopIfUnchanged();
     settings.clearMessages();
     // The browser returns focus by itself, except that Safari does not focus a tapped button.
@@ -148,7 +156,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
           <p>{failedSettings.map((name) => SETTING_NAMES[name]).join(", ")}: change not saved.</p>
           <button
             type="button"
-            onClick={() => open("settings")}
+            onClick={() => open({ section: "settings" })}
             className="min-h-11 shrink-0 rounded-lg border border-line px-4 font-medium"
           >
             Review
@@ -205,9 +213,15 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
               {section === "character" && (
                 <CharacterSection player={data.player} world={data.world} />
               )}
-              {section === "people" && <PeopleSection npcs={data.npcs} />}
-              {section === "inventory" && <InventorySection items={data.inventory} />}
-              {section === "reputation" && <ReputationSection factions={data.factions} />}
+              {section === "people" && (
+                <PeopleSection npcs={data.npcs} highlightName={rowHighlight} />
+              )}
+              {section === "inventory" && (
+                <InventorySection items={data.inventory} highlightName={rowHighlight} />
+              )}
+              {section === "reputation" && (
+                <ReputationSection factions={data.factions} highlightName={rowHighlight} />
+              )}
               {section === "settings" && <SettingsSection editor={settings} />}
               {section === "story" && (
                 <StorySection

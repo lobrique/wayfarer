@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { RollResult, StateChange } from "@/contracts";
-import { formatRollLine, formatStateChange } from "./format";
+import {
+  filterStateChangesForDisplay,
+  formatRollLine,
+  formatStateChange,
+  isPlaceholderStateText,
+} from "./format";
 
 describe("formatRollLine", () => {
   it("lists modifiers and the outcome tier", () => {
@@ -13,6 +18,33 @@ describe("formatRollLine", () => {
       tier: "clean_success",
     };
     expect(formatRollLine(roll)).toBe("d20: 14 +2 (Silver-Tongued) = 16 vs DC 16 · Clean Success");
+  });
+});
+
+describe("isPlaceholderStateText", () => {
+  it.each(["none", "N/A", " same ", "NULL"])("matches %s", (text) => {
+    expect(isPlaceholderStateText(text)).toBe(true);
+  });
+
+  it("keeps real labels", () => {
+    expect(isPlaceholderStateText("Trusting")).toBe(false);
+    expect(isPlaceholderStateText("Brass Key")).toBe(false);
+  });
+});
+
+describe("filterStateChangesForDisplay", () => {
+  it("drops placeholder names and labels but keeps good changes", () => {
+    const input: StateChange[] = [
+      { kind: "relationship", name: "Mara Pell", delta: 1, label: "none" },
+      { kind: "item_gained", name: "n/a", quantity: 1 },
+      { kind: "relationship", name: "Tam Pell", delta: -1, label: null },
+      { kind: "status", label: "same" },
+      { kind: "location", name: "The Upper Sluice" },
+    ];
+    expect(filterStateChangesForDisplay(input)).toEqual([
+      { kind: "relationship", name: "Tam Pell", delta: -1, label: null },
+      { kind: "location", name: "The Upper Sluice" },
+    ]);
   });
 });
 

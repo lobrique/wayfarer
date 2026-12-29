@@ -1,6 +1,6 @@
 import type { StateChange } from "@/contracts";
 import { openWorldDrawer, type DrawerSection } from "@/features/drawer/open-world-drawer";
-import { formatStateChange } from "./format";
+import { filterStateChangesForDisplay, formatStateChange } from "./format";
 
 function sectionFor(change: StateChange): DrawerSection | null {
   switch (change.kind) {
@@ -21,18 +21,33 @@ function sectionFor(change: StateChange): DrawerSection | null {
   }
 }
 
+function highlightName(change: StateChange): string | undefined {
+  switch (change.kind) {
+    case "npc_met":
+    case "relationship":
+    case "item_gained":
+    case "item_lost":
+    case "faction_met":
+    case "reputation":
+      return change.name;
+    default:
+      return undefined;
+  }
+}
+
 export function StateChangePills({ changes }: { changes: StateChange[] }) {
-  if (changes.length === 0) return null;
+  const visible = filterStateChangesForDisplay(changes);
+  if (visible.length === 0) return null;
   return (
     <ul className="mt-3 flex flex-wrap gap-2" aria-label="What changed">
-      {changes.map((change, index) => {
+      {visible.map((change, index) => {
         const section = sectionFor(change);
         const label = formatStateChange(change);
         if (!section) {
           return (
             <li
               key={index}
-              className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-muted"
+              className="cursor-default rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-muted"
             >
               {label}
             </li>
@@ -42,7 +57,7 @@ export function StateChangePills({ changes }: { changes: StateChange[] }) {
           <li key={index}>
             <button
               type="button"
-              onClick={() => openWorldDrawer(section)}
+              onClick={() => openWorldDrawer(section, highlightName(change))}
               className="min-h-11 rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-muted hover:border-accent hover:text-ink"
             >
               {label}
