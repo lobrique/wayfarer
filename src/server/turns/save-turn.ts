@@ -83,9 +83,14 @@ export async function saveTurn(input: SaveTurnInput, db: Db) {
         }
       }
 
+      const playedAt = new Date();
       await tx
         .update(worlds)
-        .set({ turnCount: input.turnNumber, undoUsedThisTurn: false })
+        .set({
+          turnCount: input.turnNumber,
+          undoUsedThisTurn: false,
+          lastPlayedAt: playedAt,
+        })
         .where(eq(worlds.id, input.worldId));
 
       await tx

@@ -1,9 +1,7 @@
 import "server-only";
 import type { TurnEvent, TurnRequest } from "@/contracts";
 import { actionCheckSchema, sceneOutcomeSchema } from "@/contracts/server";
-import { and, eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { getModelProvider, type ModelProvider, type ModelStreamEvent } from "@/server/model";
@@ -20,6 +18,7 @@ import {
 } from "@/server/rules";
 import type { FortuneLedger } from "@/server/rules/trait-modifiers";
 import type { RollDie } from "@/server/rules/dice";
+import { ownedActiveWorld } from "@/server/world-data/scope";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
 import { actionCheckPrompt, narrationPrompt, sceneOutcomePrompt, summaryPrompt } from "./prompts";
 import { describeUserAction, findSceneByRequestId, loadTurnContext } from "./load";
@@ -50,7 +49,7 @@ export async function runTurn(
     }
     const savedWorld = await deps.db.query.worlds.findFirst({
       columns: { worldBible: false },
-      where: and(eq(worlds.id, worldId), eq(worlds.userId, userId)),
+      where: ownedActiveWorld(worldId, userId),
     });
     if (!savedWorld) throw new ApiError("not_found", "That world no longer exists.");
     sink({

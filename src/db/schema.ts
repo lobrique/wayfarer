@@ -89,6 +89,16 @@ export const worlds = pgTable(
     /** Both null while the story is still going. */
     endedAt: timestamp("ended_at", { withTimezone: true }),
     endedReason: text("ended_reason"),
+    /** Seeded title shuffle; stable after create. */
+    titleSeed: integer("title_seed").notNull(),
+    /** Seeded banner art; stable after create. */
+    bannerSeed: integer("banner_seed").notNull(),
+    /** Last time the player took a turn (or created the world). */
+    lastPlayedAt: timestamp("last_played_at", { withTimezone: true }).notNull(),
+    /** One-line hook for the library card. */
+    lastTeaser: text("last_teaser").notNull().default(""),
+    /** When set, hidden from the library until purged. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
@@ -97,7 +107,11 @@ export const worlds = pgTable(
   },
   (t) => [
     index("worlds_updated_at_idx").on(t.updatedAt.desc()),
+    index("worlds_last_played_at_idx").on(t.lastPlayedAt.desc()),
     index("worlds_user_id_idx").on(t.userId),
+    uniqueIndex("worlds_user_title_active_unique")
+      .on(t.userId, sql`lower(${t.title})`)
+      .where(sql`${t.deletedAt} is null`),
     check("worlds_preset_check", oneOf(t.preset, worldPresetSchema.options)),
     check("worlds_mechanics_mode_check", oneOf(t.mechanicsMode, mechanicsModeSchema.options)),
     check("worlds_heat_level_check", oneOf(t.heatLevel, heatLevelSchema.options)),

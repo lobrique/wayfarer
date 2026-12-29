@@ -7,6 +7,7 @@ import { characters, scenes, worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { canUndoTurn, undoBlockedMessage } from "@/server/rules/consequences";
+import { ownedActiveWorld } from "@/server/world-data/scope";
 import { toScene, toWorldSettings, toWorldSummary } from "@/server/world-data/views";
 import { restoreSnapshot } from "./restore";
 
@@ -28,7 +29,7 @@ export async function undoTurn(
 
   return database.transaction(async (tx) => {
     const world = await tx.query.worlds.findFirst({
-      where: and(eq(worlds.id, worldId), eq(worlds.userId, userId)),
+      where: ownedActiveWorld(worldId, userId),
     });
     if (!world) throw worldNotFound();
     const settings = toWorldSettings(world);
@@ -70,7 +71,7 @@ export async function undoTurn(
 
     const savedWorld = await tx.query.worlds.findFirst({
       columns: { worldBible: false },
-      where: and(eq(worlds.id, worldId), eq(worlds.userId, userId)),
+      where: ownedActiveWorld(worldId, userId),
     });
     return { world: toWorldSummary(savedWorld!), scene: toScene(previous) };
   });

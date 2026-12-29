@@ -8,12 +8,10 @@ import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { loadModelUsageMeter } from "@/server/model/usage-budget";
 import { canUndoTurn } from "@/server/rules/consequences";
+import { activeLibraryWorlds, ownedActiveWorld } from "./scope";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
 const SCENE_PAGE_SIZE = 20;
-
-const ownedWorld = (worldId: string, userId: SessionUserId) =>
-  and(eq(worlds.id, worldId), eq(worlds.userId, userId));
 
 const worldNotFound = () => new ApiError("not_found", "That world no longer exists.");
 
@@ -26,7 +24,7 @@ export async function requireOwnedWorld(
   if (!z.uuid().safeParse(worldId).success) throw worldNotFound();
   const owned = await (db ?? (await getDb())).query.worlds.findFirst({
     columns: { id: true },
-    where: ownedWorld(worldId, userId),
+    where: ownedActiveWorld(worldId, userId),
   });
   if (!owned) throw worldNotFound();
 }
@@ -34,7 +32,7 @@ export async function requireOwnedWorld(
 export async function loadLibrary(userId: SessionUserId, db?: Db): Promise<LibraryData> {
   const rows = await (db ?? (await getDb())).query.worlds.findMany({
     columns: { worldBible: false },
-    where: eq(worlds.userId, userId),
+    where: activeLibraryWorlds(userId),
     orderBy: desc(worlds.updatedAt),
   });
   return { worlds: rows.map(toWorldSummary) };
@@ -51,7 +49,7 @@ export async function loadScenes(
   const limit = options.limit ?? SCENE_PAGE_SIZE;
   const owned = await database.query.worlds.findFirst({
     columns: { id: true },
-    where: ownedWorld(worldId, userId),
+    where: ownedActiveWorld(worldId, userId),
   });
   if (!owned) return { scenes: [], hasEarlier: false };
   const rows = await database.query.scenes.findMany({
@@ -79,7 +77,7 @@ export async function loadPlayData(
   const [world, page] = await Promise.all([
     database.query.worlds.findFirst({
       columns: { worldBible: false },
-      where: ownedWorld(worldId, userId),
+      where: ownedActiveWorld(worldId, userId),
     }),
     loadScenes(worldId, userId, {}, database),
   ]);
@@ -102,7 +100,7 @@ export async function loadDrawerData(
   const database = db ?? (await getDb());
   const row = await database.query.worlds.findFirst({
     columns: { worldBible: false },
-    where: ownedWorld(worldId, userId),
+    where: ownedActiveWorld(worldId, userId),
     with: {
       character: { with: { traits: true } },
       npcs: { orderBy: [desc(npcs.isActive), asc(npcs.name)] },

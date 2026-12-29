@@ -58,21 +58,21 @@ afterAll(async () => {
 });
 
 describe("DELETE world", () => {
-  it("removes the world and everything that belonged to it", async () => {
+  it("soft-deletes the world but keeps its story data", async () => {
     expect(await connection.db.$count(worlds)).toBe(1);
     const response = await call();
     expect(response.status).toBe(204);
-    expect(await connection.db.$count(worlds)).toBe(0);
-    for (const table of [
-      schema.characters,
-      schema.characterTraits,
-      schema.npcs,
-      schema.inventoryItems,
-      schema.factionsReputation,
-      schema.scenes,
-    ]) {
-      expect(await connection.db.$count(table)).toBe(0);
-    }
+    expect(await connection.db.$count(worlds)).toBe(1);
+  });
+
+  it("hides a soft-deleted world from the library", async () => {
+    expect((await call()).status).toBe(204);
+    const [row] = await connection.db
+      .select({ deletedAt: worlds.deletedAt })
+      .from(worlds)
+      .where(eq(worlds.id, worldId));
+    expect(row?.deletedAt).toBeInstanceOf(Date);
+    expect(await connection.db.$count(schema.scenes)).toBeGreaterThan(0);
   });
 
   it("needs a session", async () => {
@@ -92,7 +92,15 @@ describe("DELETE world", () => {
     expect(await connection.db.$count(worlds)).toBe(1);
   });
 
-  it("answers not found when the world was already deleted", async () => {
+  it("answers not found when the world was already soft-deleted", async () => {
+    await connection.db
+      .update(worlds)
+      .set({ deletedAt: new Date() })
+      .where(eq(worlds.id, worldId));
+    expect(await errorOf(await call())).toEqual({ status: 404, code: "not_found" });
+  });
+
+  it("answers not found when the row was purged", async () => {
     await connection.db.delete(worlds).where(eq(worlds.id, worldId));
     expect(await errorOf(await call())).toEqual({ status: 404, code: "not_found" });
   });

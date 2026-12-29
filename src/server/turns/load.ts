@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Scene, TurnAction, WorldSettings } from "@/contracts";
 import type { WorldBible } from "@/contracts/server";
@@ -9,7 +9,6 @@ import {
   inventoryItems,
   npcs,
   scenes,
-  worlds,
   type FactionRow,
   type InventoryItemRow,
   type NpcRow,
@@ -21,6 +20,7 @@ import {
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { traitNamesFromRows } from "@/server/characters/traits";
+import { ownedActiveWorld } from "@/server/world-data/scope";
 import { toScene, toWorldSettings } from "@/server/world-data/views";
 
 const RECENT_SCENES = 7;
@@ -53,7 +53,7 @@ export async function loadTurnContext(
   requireWorldId(worldId);
   const database = db ?? (await getDb());
   const row = await database.query.worlds.findFirst({
-    where: and(eq(worlds.id, worldId), eq(worlds.userId, userId)),
+    where: ownedActiveWorld(worldId, userId),
     with: {
       character: { with: { traits: true } },
       npcs: { orderBy: npcs.name },
