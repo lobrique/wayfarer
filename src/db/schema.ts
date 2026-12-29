@@ -50,6 +50,11 @@ const oneOf = (column: AnyPgColumn, values: readonly string[]) =>
 
 const scoreInRange = (column: AnyPgColumn) => sql`${column} between -10 and 10`;
 
+export type RecapCache = {
+  text: string;
+  turnCount: number;
+};
+
 const worldId = () =>
   uuid("world_id")
     .notNull()
@@ -98,6 +103,10 @@ export const worlds = pgTable(
     bannerSeed: integer("banner_seed").notNull(),
     /** Last time the player took a turn (or created the world). */
     lastPlayedAt: timestamp("last_played_at", { withTimezone: true }).notNull(),
+    /** Last time the player opened the play screen. Drives the stale reopen recap. */
+    lastOpenedAt: timestamp("last_opened_at", { withTimezone: true }),
+    /** Cached short recap for stale reopens at `turn_count` when it was written. */
+    recapCache: jsonb("recap_cache").$type<RecapCache | null>(),
     /** One-line hook for the library card. */
     lastTeaser: text("last_teaser").notNull().default(""),
     /** When set, hidden from the library until purged. */

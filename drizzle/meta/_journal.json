@@ -78,6 +78,13 @@
       "when": 1798539985244,
       "tag": "0010_story_mode_p5_npc_meters",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798540606224,
+      "tag": "0011_story_mode_p6_recap",
+      "breakpoints": true
     }
   ]
 }
