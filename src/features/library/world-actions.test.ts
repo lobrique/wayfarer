@@ -49,13 +49,11 @@ describe("library world actions", () => {
   it("duplicates through POST and returns the new world id", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(JSON.stringify({ worldId: "00000000-0000-4000-8000-0000000000aa" }), {
-            status: 200,
-          }),
-        ),
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ worldId: "00000000-0000-4000-8000-0000000000aa" }), {
+          status: 200,
+        }),
+      ),
     );
     await expect(requestDuplicateWorld("00000000-0000-4000-8000-000000000099")).resolves.toBe(
       "00000000-0000-4000-8000-0000000000aa",

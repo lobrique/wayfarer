@@ -3,7 +3,8 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { LibraryWorldSummary } from "@/contracts";
 import { formatRelativeTime } from "@/lib/format-relative-time";
 import { WorldBanner } from "./world-banner";
@@ -28,7 +29,9 @@ export function LibraryWorldCard({ world }: { world: LibraryWorldSummary }) {
   const router = useRouter();
   const deleteDialogRef = useRef<HTMLDialogElement>(null);
   const renameDialogRef = useRef<HTMLDialogElement>(null);
+  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => setPortalRoot(document.body), []);
   const [error, setError] = useState<WorldActionError | null>(null);
   const [renameError, setRenameError] = useState<string | null>(null);
 
@@ -95,57 +98,8 @@ export function LibraryWorldCard({ world }: { world: LibraryWorldSummary }) {
 
   const deleteWorld = () => runAction(() => requestDeleteWorld(world.id));
 
-  return (
-    <li className="relative">
-      <Link
-        href={`/worlds/${world.id}`}
-        aria-label={`${action} ${world.title}`}
-        className="group flex min-h-44 flex-col overflow-hidden rounded-xl border border-line bg-surface hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        <WorldBanner preset={world.preset} bannerSeed={world.bannerSeed} className="h-20 w-full" />
-        <div className="flex flex-1 flex-col p-4">
-          <div className="flex flex-wrap gap-2 text-xs font-medium">
-            <span className="rounded-full border border-line px-2.5 py-1 text-muted">
-              {world.genre}
-            </span>
-            {world.ending ? (
-              <span className="rounded-full border border-danger px-2.5 py-1 text-danger">
-                Ended
-              </span>
-            ) : null}
-          </div>
-          <h2 className="mt-3 pe-10 font-serif text-xl leading-snug font-medium wrap-anywhere">
-            {world.title}
-          </h2>
-          {world.characterName ? (
-            <p className="mt-1 text-sm text-muted">as {world.characterName}</p>
-          ) : null}
-          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
-            {teaserLine(world)}
-          </p>
-          <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-sm text-muted">
-            <span>{playedLabel}</span>
-            <span className="text-foreground inline-flex items-center gap-1 font-medium group-hover:text-accent">
-              {action}
-              <ChevronRight aria-hidden className="size-4" />
-            </span>
-          </div>
-        </div>
-      </Link>
-      <LibraryCardMenu
-        worldTitle={world.title}
-        disabled={busy}
-        onRename={openRename}
-        onDuplicate={duplicateWorld}
-        onDelete={openDelete}
-      />
-      {error ? (
-        <div className="absolute inset-x-4 bottom-4 z-20">
-          <PlayerErrorAlert
-            error={{ code: error.code ?? "internal", message: error.message, retryable: true }}
-          />
-        </div>
-      ) : null}
+  const dialogs = (
+    <>
       <RenameWorldDialog
         ref={renameDialogRef}
         initialTitle={world.title}
@@ -163,6 +117,67 @@ export function LibraryWorldCard({ world }: { world: LibraryWorldSummary }) {
         onKeep={clearError}
         onDelete={deleteWorld}
       />
-    </li>
+    </>
+  );
+
+  return (
+    <>
+      <li className="relative">
+        <Link
+          href={`/worlds/${world.id}`}
+          aria-label={`${action} ${world.title}`}
+          className="group flex min-h-44 flex-col overflow-hidden rounded-xl border border-line bg-surface hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <WorldBanner
+            preset={world.preset}
+            bannerSeed={world.bannerSeed}
+            className="h-20 w-full"
+          />
+          <div className="flex flex-1 flex-col p-4">
+            <div className="flex flex-wrap gap-2 text-xs font-medium">
+              <span className="rounded-full border border-line px-2.5 py-1 text-muted">
+                {world.genre}
+              </span>
+              {world.ending ? (
+                <span className="rounded-full border border-danger px-2.5 py-1 text-danger">
+                  Ended
+                </span>
+              ) : null}
+            </div>
+            <h2 className="mt-3 pe-10 font-serif text-xl leading-snug font-medium wrap-anywhere">
+              {world.title}
+            </h2>
+            {world.characterName ? (
+              <p className="mt-1 text-sm text-muted">as {world.characterName}</p>
+            ) : null}
+            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
+              {teaserLine(world)}
+            </p>
+            <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-sm text-muted">
+              <span>{playedLabel}</span>
+              <span className="text-foreground inline-flex items-center gap-1 font-medium group-hover:text-accent">
+                {action}
+                <ChevronRight aria-hidden className="size-4" />
+              </span>
+            </div>
+          </div>
+        </Link>
+        <LibraryCardMenu
+          worldTitle={world.title}
+          disabled={busy}
+          onRename={openRename}
+          onDuplicate={duplicateWorld}
+          onDelete={openDelete}
+        />
+        {error ? (
+          <div className="absolute inset-x-4 bottom-4 z-20">
+            <PlayerErrorAlert
+              error={{ code: error.code ?? "internal", message: error.message, retryable: true }}
+            />
+          </div>
+        ) : null}
+      </li>
+      {portalRoot ? createPortal(dialogs, portalRoot) : null}
+    </>
   );
 }

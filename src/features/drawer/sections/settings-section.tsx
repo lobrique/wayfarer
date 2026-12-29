@@ -35,6 +35,7 @@ import { SectionHeading } from "./section-parts";
 const STATUS_TEXT = {
   idle: "Changes save right away and apply from the next turn.",
   saving: "Saving…",
+  saved: "Saved. Applies from the next turn.",
 };
 
 export function SettingsSection({
@@ -62,7 +63,7 @@ export function SettingsSection({
     <>
       <SectionHeading>World Settings</SectionHeading>
       <p role="status" className="mt-1 text-sm text-muted">
-        {STATUS_TEXT[editor.status === "saving" ? "saving" : "idle"]}
+        {STATUS_TEXT[editor.status]}
       </p>
 
       {canReset && (
