@@ -8,18 +8,14 @@ const LEGACY_DRAWER_SECTIONS = {
   reputation: "you",
 } as const satisfies Record<string, DrawerSection>;
 
-export function normalizeDrawerSection(
-  section: string | undefined,
-): DrawerSection | undefined {
+export function normalizeDrawerSection(section: string | undefined): DrawerSection | undefined {
   if (section === undefined) return undefined;
   if ((DRAWER_SECTIONS as readonly string[]).includes(section)) return section as DrawerSection;
   return LEGACY_DRAWER_SECTIONS[section as keyof typeof LEGACY_DRAWER_SECTIONS];
 }
 
 /** Event detail: a section id (legacy names ok) or section plus an optional row name to highlight. */
-export type OpenWorldDrawerDetail =
-  | string
-  | { section?: string; highlight?: string };
+export type OpenWorldDrawerDetail = string | { section?: string; highlight?: string };
 
 export type OpenWorldDrawerRequest = {
   section?: DrawerSection;

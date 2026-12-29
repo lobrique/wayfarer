@@ -53,6 +53,13 @@ export async function restoreSnapshot(
             lastInteraction: row.lastInteraction,
             knownFacts: row.knownFacts,
             isActive: row.isActive,
+            coreTraits: row.coreTraits ?? null,
+            appearancePrompt: row.appearancePrompt ?? null,
+            referenceImageUrl: row.referenceImageUrl ?? null,
+            colorIndex: row.colorIndex ?? 0,
+            whoSummary: row.whoSummary ?? null,
+            inScene: row.inScene ?? false,
+            isLoveInterest: row.isLoveInterest ?? false,
           },
         });
     }

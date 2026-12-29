@@ -12,6 +12,8 @@ import {
   type InventoryItemRow,
   type NpcRow,
 } from "@/db/schema";
+import type { LoveInterestMode } from "@/contracts";
+import { prepareNpcForInsert } from "@/server/world-data/prepare-npc-row";
 import { findByName } from "./names";
 import { normalizeStateDiffEnding } from "./normalize-ending";
 import { applyScoreDelta } from "./scores";
@@ -39,6 +41,7 @@ export async function applyStateDiff(
     factions: FactionRow[];
   },
   diff: StateDiff,
+  loveInterestMode: LoveInterestMode,
 ): Promise<ApplyDiffResult> {
   const storedDiff: StateDiff = structuredClone(diff);
 
@@ -57,9 +60,17 @@ export async function applyStateDiff(
 
   let npcRows = [...snapshot.npcs];
   for (const added of diff.npcsAdded) {
+    const prepared = prepareNpcForInsert(
+      added,
+      npcRows.map((npc) => ({
+        colorIndex: npc.colorIndex,
+        isLoveInterest: npc.isLoveInterest,
+      })),
+      loveInterestMode,
+    );
     const [row] = await tx
       .insert(npcs)
-      .values({ worldId, ...added })
+      .values({ worldId, ...prepared })
       .returning();
     npcRows.push(row!);
   }
@@ -85,6 +96,7 @@ export async function applyStateDiff(
         lastInteraction: update.lastInteraction ?? row.lastInteraction,
         knownFacts,
         isActive: update.isActive ?? row.isActive,
+        whoSummary: update.whoSummary ?? row.whoSummary,
       })
       .where(eq(npcs.id, row.id))
       .returning();

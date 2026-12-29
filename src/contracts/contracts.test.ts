@@ -85,6 +85,10 @@ describe("client contracts", () => {
       lastInteraction: null,
       knownFacts: ["You arrived on foot."],
       isActive: true,
+      colorIndex: 0,
+      whoSummary: "Ferry-keeper at the landing.",
+      inScene: true,
+      isLoveInterest: true,
     };
     expect(clientContracts.npcSchema.parse(npc)).toMatchObject({
       coreTraits: null,

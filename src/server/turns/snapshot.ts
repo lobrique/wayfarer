@@ -29,6 +29,13 @@ export function captureSnapshot(
       lastInteraction: npc.lastInteraction,
       knownFacts: npc.knownFacts,
       isActive: npc.isActive,
+      coreTraits: npc.coreTraits,
+      appearancePrompt: npc.appearancePrompt,
+      referenceImageUrl: npc.referenceImageUrl,
+      colorIndex: npc.colorIndex,
+      whoSummary: npc.whoSummary,
+      inScene: npc.inScene,
+      isLoveInterest: npc.isLoveInterest,
     })),
     inventory: inventory.map((item) => ({
       id: item.id,

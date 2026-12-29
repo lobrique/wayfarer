@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { nameSchema, scoreSchema } from "../entities";
+import { npcColorIndexSchema } from "../npc-colors";
 import { knownFactSchema, newFactionSchema, newItemSchema, newNpcSchema } from "./world-bible";
 
 /**
@@ -24,6 +25,7 @@ export const stateDiffSchema = z.object({
       relationshipLabel: z.string().min(1).nullable(),
       lastInteraction: z.string().min(1).nullable(),
       factsLearned: z.array(knownFactSchema),
+      whoSummary: z.string().min(1).max(400).nullable().optional(),
       /** False when they die or leave the story. */
       isActive: z.boolean().nullable(),
     }),
@@ -95,6 +97,10 @@ export const worldSnapshotSchema = z.object({
       coreTraits: z.string().nullable().optional(),
       appearancePrompt: z.string().nullable().optional(),
       referenceImageUrl: z.string().nullable().optional(),
+      colorIndex: npcColorIndexSchema.optional(),
+      whoSummary: z.string().nullable().optional(),
+      inScene: z.boolean().optional(),
+      isLoveInterest: z.boolean().optional(),
     }),
   ),
   inventory: z.array(

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import type { PlayData } from "@/contracts";
+import type { Npc, PlayData } from "@/contracts";
 import type { ModelUsageStop } from "@/contracts";
 import { PlaySession } from "./play-session";
 
@@ -11,10 +11,12 @@ import { PlaySession } from "./play-session";
  */
 export function PlayView({
   data,
+  npcs,
   backLink,
   drawer,
 }: {
   data: PlayData;
+  npcs: Npc[];
   backLink: ReactNode;
   drawer: ReactNode;
 }) {
@@ -27,6 +29,7 @@ export function PlayView({
     <PlaySession
       key={data.world.id}
       data={data}
+      npcs={npcs}
       backLink={backLink}
       drawer={drawer}
       modelUsageStop={modelUsageStop}

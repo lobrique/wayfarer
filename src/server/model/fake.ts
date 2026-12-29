@@ -117,6 +117,7 @@ const defaultResponders: Record<ModelTask, FakeResponder> = {
     ].join("\n\n"),
 
   scene_outcome: (request): SceneOutcome => ({
+    npcsInScene: [],
     choices: [
       { text: "Ask the innkeeper who just stood up.", isRisky: false },
       { text: "Meet the stranger's eye and hold it.", isRisky: true },

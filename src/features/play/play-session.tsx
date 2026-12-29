@@ -2,17 +2,22 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { ApiErrorBody, Choice, PlayData, RollResult, Scene, TurnAction } from "@/contracts";
+import type {
+  ApiErrorBody,
+  Choice,
+  Npc,
+  PlayData,
+  RollResult,
+  Scene,
+  TurnAction,
+} from "@/contracts";
 import { randomRequestId } from "@/random-request-id";
 import type { ModelUsageStop } from "@/contracts";
 import { loadEarlierScenes } from "./load-scenes";
-import {
-  OpeningCard,
-  persistOpeningCardDismissed,
-  readOpeningCardDismissed,
-} from "./opening-card";
+import { OpeningCard, persistOpeningCardDismissed, readOpeningCardDismissed } from "./opening-card";
 import { PlayEndedFooter, PlayFooter } from "./play-footer";
 import { PlayHeader } from "./play-header";
+import { NpcBottomSheet } from "./npc-bottom-sheet";
 import { PlayShell } from "./play-shell";
 import { SceneArticle } from "./scene-article";
 import { submitTurn } from "./submit-turn";
@@ -34,6 +39,7 @@ function actionLabel(action: TurnAction, choices: Choice[]): string {
 
 export function PlaySession({
   data,
+  npcs,
   backLink,
   drawer,
   modelUsageStop,
@@ -42,6 +48,7 @@ export function PlaySession({
   onDeepSceneChange,
 }: {
   data: PlayData;
+  npcs: Npc[];
   backLink: ReactNode;
   drawer: ReactNode;
   modelUsageStop: ModelUsageStop;
@@ -68,6 +75,7 @@ export function PlaySession({
   const [openingDismissed, setOpeningDismissed] = useState(() =>
     readOpeningCardDismissed(data.world.id),
   );
+  const [sheetNpc, setSheetNpc] = useState<Npc | null>(null);
   const tapToRoll = data.settings.tapToRoll;
 
   const dismissOpeningCard = useCallback(() => {
@@ -303,7 +311,7 @@ export function PlaySession({
           </button>
         )}
         {scenes.map((scene) => (
-          <SceneArticle key={scene.id} scene={scene} />
+          <SceneArticle key={scene.id} scene={scene} npcs={npcs} onNpcPress={setSheetNpc} />
         ))}
         {pending && (
           <SceneArticle
@@ -333,10 +341,13 @@ export function PlaySession({
             tapToRoll={tapToRoll}
             rollRevealed={rollRevealed}
             onRevealRoll={revealRoll}
+            npcs={npcs}
+            onNpcPress={setSheetNpc}
           />
         )}
         <div ref={scrollEnd} />
       </div>
+      {sheetNpc && <NpcBottomSheet npc={sheetNpc} onClose={() => setSheetNpc(null)} />}
     </PlayShell>
   );
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { nameSchema } from "../entities";
 import { choiceSchema, difficultyClassSchema } from "../scene";
 import { rollTagSchema } from "../traits";
 import { stateDiffSchema } from "./state";
@@ -65,6 +66,8 @@ export const sceneOutcomeSchema = z.object({
   /** Three or four, or none when `stateDiff.ending` is set. The server assigns ids. */
   choices: z.array(choiceSchema.omit({ id: true })).max(4),
   stateDiff: stateDiffSchema,
+  /** NPCs physically present when the scene ends; drives `in_scene` on the server. */
+  npcsInScene: z.array(nameSchema).max(12).default([]),
   visualTrigger: visualTriggerSchema.optional(),
 });
 export type SceneOutcome = z.infer<typeof sceneOutcomeSchema>;

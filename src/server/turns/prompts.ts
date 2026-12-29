@@ -144,6 +144,7 @@ export function sceneOutcomePrompt(
     system: `${gameMasterPrompt(settings)}
 
 Extract structured state changes from the finished scene. NPC, item and faction names must match existing ones or be new additions. Score deltas are changes, not totals.
+List npcsInScene with every NPC physically present when the scene ends (empty if none).
 
 If the player character dies in a Hardcore world, set ending.reason. In Forgiving worlds, death never happens.
 

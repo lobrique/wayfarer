@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { npcColorIndexSchema } from "./npc-colors";
 import { characterTraitsInputSchema, type CharacterTraitEntry } from "./traits";
 
 /** Relationship and reputation scores both run from -10 to +10. */
@@ -62,6 +63,10 @@ export const npcSchema = z.object({
   coreTraits: z.string().nullable().default(null),
   appearancePrompt: z.string().nullable().default(null),
   referenceImageUrl: z.string().nullable().default(null),
+  colorIndex: npcColorIndexSchema,
+  whoSummary: z.string().nullable().default(null),
+  inScene: z.boolean(),
+  isLoveInterest: z.boolean(),
 });
 export type Npc = z.infer<typeof npcSchema>;
 

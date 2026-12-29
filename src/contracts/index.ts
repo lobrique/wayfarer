@@ -9,6 +9,7 @@ export * from "./json-lines";
 export * from "./scene";
 export * from "./settings";
 export * from "./model-pricing";
+export * from "./npc-colors";
 export * from "./tone-preview";
 export * from "./premise";
 export * from "./traits";

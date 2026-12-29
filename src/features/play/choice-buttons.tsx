@@ -46,7 +46,7 @@ export function ChoiceButtons({
                 </span>
               )}
               {choice.isRisky && !diceHint && (
-                <span className="me-1.5 text-xs font-medium uppercase tracking-wide text-danger">
+                <span className="me-1.5 text-xs font-medium tracking-wide text-danger uppercase">
                   Risky
                 </span>
               )}

@@ -15,6 +15,8 @@ import {
   duplicateTitleError,
   WORLDS_USER_TITLE_UNIQUE,
 } from "@/server/worlds/title";
+import { prepareNpcBatch } from "@/server/world-data/prepare-npc-row";
+import { npcNamesMentionedInText, syncNpcInScene } from "@/server/world-data/sync-npc-in-scene";
 import type { NewWorld } from "./generate";
 
 /** The world an earlier attempt at this request made for this user, if there is one. */
@@ -87,7 +89,8 @@ export async function saveWorld(
         .returning({ id: characters.id });
       await insertCharacterTraits(tx, characterRow!.id, input.traits);
 
-      await tx.insert(npcs).values(world.npcs.map(inWorld));
+      const preparedNpcs = prepareNpcBatch(world.npcs, [], settings.loveInterestMode);
+      await tx.insert(npcs).values(preparedNpcs.map((npc) => inWorld(npc)));
       await tx.insert(inventoryItems).values(world.inventory.map(inWorld));
       await tx.insert(factionsReputation).values(world.factions.map(inWorld));
       await tx.insert(scenes).values({
@@ -99,6 +102,13 @@ export async function saveWorld(
         stateDiff: emptyStateDiff(),
         modelUsed: opening.modelId,
       });
+      const npcRows = await tx.query.npcs.findMany({ where: eq(npcs.worldId, worldId) });
+      await syncNpcInScene(
+        tx,
+        worldId,
+        npcRows,
+        npcNamesMentionedInText(opening.narrativeText, npcRows),
+      );
       return worldId;
     });
   } catch (error) {

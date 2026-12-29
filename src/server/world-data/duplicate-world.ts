@@ -163,6 +163,10 @@ export async function duplicateWorld(
               coreTraits: npc.coreTraits,
               appearancePrompt: npc.appearancePrompt,
               referenceImageUrl: npc.referenceImageUrl,
+              colorIndex: npc.colorIndex,
+              whoSummary: npc.whoSummary,
+              inScene: false,
+              isLoveInterest: npc.isLoveInterest,
             };
           }),
         );

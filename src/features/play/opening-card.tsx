@@ -10,13 +10,7 @@ function teaserLine(world: WorldSummary): string {
   return "Your story begins here. Read the scene, then pick a choice or write your own action.";
 }
 
-export function OpeningCard({
-  world,
-  onDismiss,
-}: {
-  world: WorldSummary;
-  onDismiss: () => void;
-}) {
+export function OpeningCard({ world, onDismiss }: { world: WorldSummary; onDismiss: () => void }) {
   return (
     <section
       aria-labelledby="opening-card-title"
@@ -34,12 +28,14 @@ export function OpeningCard({
           <X className="size-4" aria-hidden />
         </button>
         <div className="flex flex-wrap gap-2 pe-12 text-xs font-medium">
-          <span className="rounded-full border border-line px-2.5 py-1 text-muted">{world.genre}</span>
+          <span className="rounded-full border border-line px-2.5 py-1 text-muted">
+            {world.genre}
+          </span>
           <span className="rounded-full border border-line px-2.5 py-1 text-muted">
             {storyModeCardLabel(world.storyMode)}
           </span>
         </div>
-        <h2 id="opening-card-title" className="mt-3 font-serif text-xl font-medium leading-snug">
+        <h2 id="opening-card-title" className="mt-3 font-serif text-xl leading-snug font-medium">
           {world.title}
         </h2>
         <p className="mt-2 text-sm text-muted">
@@ -48,11 +44,7 @@ export function OpeningCard({
           {world.currentTimeLabel}
         </p>
         <p className="mt-3 text-sm leading-relaxed text-muted">{teaserLine(world)}</p>
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="btn-primary mt-4 w-full"
-        >
+        <button type="button" onClick={onDismiss} className="mt-4 btn-primary w-full">
           Start reading
         </button>
       </div>

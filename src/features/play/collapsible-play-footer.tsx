@@ -28,7 +28,9 @@ export function CollapsiblePlayFooter({
   }
 
   const summary =
-    choiceCount === 1 ? "1 choice · Or write your own" : `${choiceCount} choices · Or write your own`;
+    choiceCount === 1
+      ? "1 choice · Or write your own"
+      : `${choiceCount} choices · Or write your own`;
 
   return (
     <div className="flex flex-col gap-2">
