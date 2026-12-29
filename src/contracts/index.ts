@@ -15,6 +15,7 @@ export * from "./premise";
 export * from "./inspired-by";
 export * from "./branch-world";
 export * from "./cast-scope";
+export * from "./shared-coop";
 export * from "./traits";
 export * from "./turn";
 export * from "./world";
