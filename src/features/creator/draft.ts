@@ -12,8 +12,13 @@ import {
   type WorldSettings,
 } from "@/contracts";
 import { randomRequestId } from "@/random-request-id";
+import { generateWorldTitle } from "@/world-title/generate";
 import { poolTraitById, type PoolTrait } from "./trait-pools";
 import { presetSettings } from "./options";
+
+const freshTitleSeed = () => Math.floor(Math.random() * 2 ** 31);
+const titleForDraft = (preset: WorldPreset, titleSeed: number) =>
+  generateWorldTitle(preset, titleSeed);
 
 export const MIN_TRAITS = 2;
 export const MAX_TRAITS = 3;
@@ -32,6 +37,8 @@ const draftSchema = z.object({
   pronouns: pronounsSchema,
   traits: z.array(characterInputSchema.shape.traits.element).min(0),
   traitSeed: z.number().int().nonnegative(),
+  title: z.string(),
+  titleSeed: z.number().int().nonnegative(),
   hasOwnPremise: z.boolean(),
   premise: z.string(),
   /** Tone may be blank while the player types their own. */
@@ -43,21 +50,26 @@ export type Draft = z.infer<typeof draftSchema>;
 
 const STARTING_PRESET: WorldPreset = "low_magic_frontier";
 
-export const newDraft = (): Draft => ({
-  requestId: randomRequestId(),
-  preset: STARTING_PRESET,
-  name: "",
-  bio: "",
-  goal: "",
-  fear: "",
-  pronouns: DEFAULT_PRONOUNS,
-  traits: [],
-  traitSeed: Math.floor(Math.random() * 2 ** 31),
-  hasOwnPremise: false,
-  premise: "",
-  settings: presetSettings(STARTING_PRESET),
-  changedSettings: [],
-});
+export const newDraft = (): Draft => {
+  const titleSeed = freshTitleSeed();
+  return {
+    requestId: randomRequestId(),
+    preset: STARTING_PRESET,
+    name: "",
+    bio: "",
+    goal: "",
+    fear: "",
+    pronouns: DEFAULT_PRONOUNS,
+    traits: [],
+    traitSeed: Math.floor(Math.random() * 2 ** 31),
+    titleSeed,
+    title: titleForDraft(STARTING_PRESET, titleSeed),
+    hasOwnPremise: false,
+    premise: "",
+    settings: presetSettings(STARTING_PRESET),
+    changedSettings: [],
+  };
+};
 
 export function editDraft(draft: Draft, changes: Partial<Omit<Draft, "requestId">>): Draft {
   return { ...draft, ...changes, requestId: randomRequestId() };
@@ -73,13 +85,21 @@ export function choosePreset(draft: Draft, preset: WorldPreset): Draft {
     settingsDiffFromPreset(draft.preset, draft.settings).map((key) => [key, draft.settings[key]]),
   );
   const settings = { ...presetSettings(preset), ...kept };
+  const titleSeed = freshTitleSeed();
   return editDraft(draft, {
     preset,
     settings,
     changedSettings: settingsDiffFromPreset(preset, settings),
     traits: [],
     traitSeed: Math.floor(Math.random() * 2 ** 31),
+    titleSeed,
+    title: titleForDraft(preset, titleSeed),
   });
+}
+
+export function reshuffleTitle(draft: Draft): Draft {
+  const titleSeed = (draft.titleSeed + 1) >>> 0;
+  return editDraft(draft, { titleSeed, title: titleForDraft(draft.preset, titleSeed) });
 }
 
 export function changeSettings(draft: Draft, changes: Partial<WorldSettings>): Draft {
@@ -153,7 +173,8 @@ export function poolTraitsInDraft(draft: Draft): PoolTrait[] {
 }
 
 export type Step = "world" | "character" | "rules";
-export type Field = "premise" | "name" | "traits" | "tone" | "pronouns" | "goal" | "fear" | "bio";
+export type Field =
+  "premise" | "title" | "name" | "traits" | "tone" | "pronouns" | "goal" | "fear" | "bio";
 export interface Problem {
   step: Step;
   field: Field;
@@ -169,6 +190,9 @@ export function findProblems(draft: Draft): Problem[] {
       field: "premise",
       message: "Write a premise, or choose Surprise Me.",
     });
+  }
+  if (!draft.title.trim()) {
+    problems.push({ step: "world", field: "title", message: "Give your world a title." });
   }
   if (!draft.name.trim()) {
     problems.push({ step: "character", field: "name", message: "Give your character a name." });
@@ -193,6 +217,8 @@ export function toRequest(draft: Draft): CreateWorldRequest {
   return createWorldRequestSchema.parse({
     requestId: draft.requestId,
     preset: draft.preset,
+    title: draft.title,
+    titleSeed: draft.titleSeed,
     character: {
       name: draft.name,
       bio: draft.bio,

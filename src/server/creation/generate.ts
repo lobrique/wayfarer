@@ -56,11 +56,11 @@ export async function generateWorld(
 
   onProgress("world", null);
   const world = tidy(
-    await askForWorld(request, provider, signal, deps),
+    { ...(await askForWorld(request, provider, signal, deps)), title: request.title },
     settings.structure === "open_sandbox",
   );
 
-  onProgress("opening", world.title);
+  onProgress("opening", request.title);
   const openingPrompts = openingPrompt(request, world);
   const opening = await readNarration(
     provider.streamText({
@@ -73,7 +73,7 @@ export async function generateWorld(
   );
   await recordModelUsage(deps.userId, "narration", routing, deps.db);
 
-  onProgress("choices", world.title);
+  onProgress("choices", request.title);
   const choicesPrompts = choicesPrompt(request, world, opening.text);
   const { object } = await provider.generateObject({
     task: "scene_outcome",

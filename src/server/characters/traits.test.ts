@@ -9,6 +9,8 @@ describe("assertValidCharacterTraits", () => {
   const base = createWorldRequestSchema.parse({
     requestId: crypto.randomUUID(),
     preset: "custom",
+    title: "The Quiet Hour",
+    titleSeed: 0,
     character: { name: "Ansel Birch", bio: "", traits: [...TEST_TRAITS] },
     openingPremise: null,
     settings: {

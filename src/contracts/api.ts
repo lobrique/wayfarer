@@ -37,6 +37,10 @@ export const createWorldRequestSchema = z.object({
   /** Stored on the opening scene, so a double tap on Create cannot make two worlds. */
   requestId: z.uuid(),
   preset: worldPresetSchema,
+  /** Player-chosen or shuffled library title; uniqueness is enforced per library account. */
+  title: z.string().trim().min(1).max(80),
+  /** Seed for reshuffling the preset title generator in the creator and when duplicating. */
+  titleSeed: z.number().int().nonnegative(),
   character: characterInputSchema,
   /** The player's own pitch. Null means "Surprise Me". */
   openingPremise: z.string().trim().min(1).max(2000).nullable(),

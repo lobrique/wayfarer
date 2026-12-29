@@ -14,9 +14,11 @@ import {
   findProblems,
   newDraft,
   resetRulesToPreset,
+  reshuffleTitle,
   toggleTrait,
   toRequest,
 } from "./draft";
+import { generateWorldTitle } from "@/world-title/generate";
 import { PRESETS, presetSettings } from "./options";
 import { poolTraitByName } from "./trait-pools";
 import { TEST_TRAITS } from "./test-traits";
@@ -65,6 +67,17 @@ describe("draft", () => {
     const request = toRequest(completeDraft());
     expect(createWorldRequestSchema.parse(request)).toEqual(request);
     expect(request.openingPremise).toBeNull();
+    expect(request.title).toBeTruthy();
+    expect(request.titleSeed).toBeGreaterThanOrEqual(0);
+  });
+
+  it("shuffles and presets titles from the seed", () => {
+    const draft = newDraft();
+    const reshuffled = reshuffleTitle(draft);
+    expect(reshuffled.titleSeed).toBe((draft.titleSeed + 1) >>> 0);
+    expect(reshuffled.title).toBe(generateWorldTitle(reshuffled.preset, reshuffled.titleSeed));
+    const switched = choosePreset(draft, "cyberpunk_noir");
+    expect(switched.title).toBe(generateWorldTitle("cyberpunk_noir", switched.titleSeed));
   });
 
   it("sends a premise only when the player chose to write one", () => {

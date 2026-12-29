@@ -11,26 +11,33 @@ export const passcode = () => process.env.E2E_PASSCODE!;
 export const partnerPasscode = () => process.env.E2E_PARTNER_PASSCODE!;
 
 import { TEST_TRAITS } from "../src/features/creator/test-traits";
+import { generateWorldTitle } from "../src/world-title/generate";
 
 /** A valid body for POST /api/worlds. */
-export const worldRequest = () => ({
-  requestId: randomUUID(),
-  preset: "custom",
-  character: { name: "Ansel Birch", bio: "", traits: [...TEST_TRAITS] },
-  openingPremise: null,
-  settings: {
-    tone: "Grounded & Literary",
-    structure: "open_sandbox",
-    consequences: "realistic",
-    toneCustom: null,
-    turnLength: "snappy",
-    turnLengthAdaptive: false,
-    rngFrequency: "key_moments",
-    tapToRoll: false,
-    modelUsageStop: "balanced",
-    undoUsedThisTurn: false,
-  },
-});
+export const worldRequest = () => {
+  const preset = "custom" as const;
+  const titleSeed = 99;
+  return {
+    requestId: randomUUID(),
+    preset,
+    title: generateWorldTitle(preset, titleSeed),
+    titleSeed,
+    character: { name: "Ansel Birch", bio: "", traits: [...TEST_TRAITS] },
+    openingPremise: null,
+    settings: {
+      tone: "Grounded & Literary",
+      structure: "open_sandbox",
+      consequences: "realistic",
+      toneCustom: null,
+      turnLength: "snappy",
+      turnLengthAdaptive: false,
+      rngFrequency: "key_moments",
+      tapToRoll: false,
+      modelUsageStop: "balanced",
+      undoUsedThisTurn: false,
+    },
+  };
+};
 
 /**
  * Each test gets its own client address, so wrong guesses in one test cannot

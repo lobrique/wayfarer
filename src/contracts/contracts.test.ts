@@ -45,6 +45,8 @@ describe("client contracts", () => {
     const request = {
       requestId: "6f1b0f0e-9c57-4c1c-8f5e-0a4f6f0f7b11",
       preset: "custom",
+      title: "The Quiet Hour",
+      titleSeed: 0,
       character: { name: "Ansel Birch", bio: "", traits: [...TEST_TRAITS] },
       openingPremise: null,
       settings: clientContracts.DEFAULT_WORLD_SETTINGS,
