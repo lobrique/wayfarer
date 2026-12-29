@@ -194,10 +194,19 @@ export const npcs = pgTable(
     /** How the character looks, for a later picture. Not a secret. */
     appearancePrompt: text("appearance_prompt"),
     referenceImageUrl: text("reference_image_url"),
+    /** Stable story tint; unique among love-interest NPCs in this world. */
+    colorIndex: smallint("color_index").notNull().default(0),
+    /** Short player-facing blurb for the NPC detail sheet. */
+    whoSummary: text("who_summary"),
+    /** Whether this NPC is in the current scene; reset each turn on the server. */
+    inScene: boolean("in_scene").notNull().default(false),
+    /** Primary romantic arc NPC (love-interest rules); gets a dedicated palette slot. */
+    isLoveInterest: boolean("is_love_interest").notNull().default(false),
   },
   (t) => [
     uniqueIndex("npcs_world_name_unique").on(t.worldId, sql`lower(${t.name})`),
     check("npcs_relationship_score_check", scoreInRange(t.relationshipScore)),
+    check("npcs_color_index_check", sql`${t.colorIndex} >= 0 and ${t.colorIndex} < 8`),
   ],
 );
 
