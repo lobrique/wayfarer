@@ -15,6 +15,7 @@ import type { Db } from "@/db/client";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ModelError, type ModelProvider } from "@/server/model";
 import { recordModelUsage } from "@/server/model/usage-budget";
+import { branchWorldPromptLine } from "./branch-context";
 import { choicesPrompt, openingPrompt, worldPrompt } from "./prompts";
 
 const populatedWorldSchema = generatedWorldSchema.extend({
@@ -101,7 +102,8 @@ async function askForWorld(
   signal: AbortSignal | undefined,
   deps: GenerateWorldDeps,
 ): Promise<GeneratedWorld> {
-  const prompt = worldPrompt(request);
+  const branchLine = await branchWorldPromptLine(request.branchWorld, deps.userId, deps.db);
+  const prompt = worldPrompt(request, branchLine);
   const schema: z.ZodType<GeneratedWorld> =
     request.settings.structure === "open_sandbox" ? populatedWorldSchema : plottedWorldSchema;
   const bibleRouting = { usageStop: request.settings.modelUsageStop };

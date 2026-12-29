@@ -16,7 +16,9 @@ import {
   type PremiseMode,
   type WorldPreset,
   type WorldSettings,
+  EMPTY_BRANCH_WORLD,
   EMPTY_INSPIRED_BY,
+  branchWorldInputSchema,
   inspiredByInputSchema,
 } from "@/contracts";
 import { randomRequestId } from "@/random-request-id";
@@ -57,6 +59,7 @@ const draftSchema = z.object({
   /** Settings the player set by hand, which a change of preset leaves alone. */
   changedSettings: z.array(worldSettingsSchema.keyof()),
   inspiredBy: inspiredByInputSchema,
+  branchWorld: branchWorldInputSchema,
 });
 export type Draft = z.infer<typeof draftSchema>;
 
@@ -92,6 +95,7 @@ export const newDraft = (): Draft => {
     settings: presetSettings(STARTING_PRESET),
     changedSettings: [],
     inspiredBy: { ...EMPTY_INSPIRED_BY },
+    branchWorld: { ...EMPTY_BRANCH_WORLD },
   };
 };
 
@@ -104,7 +108,8 @@ export function romanceGuidedDraftHasProgress(draft: Draft): boolean {
     draft.changedSettings.length > 0 ||
     draft.premiseMode !== "surprise" ||
     draft.inspiredBy.tropes.length > 0 ||
-    draft.inspiredBy.note.trim() !== ""
+    draft.inspiredBy.note.trim() !== "" ||
+    draft.branchWorld.mode === "fork"
   );
 }
 
@@ -130,6 +135,7 @@ export const newRomanceGuidedDraft = (): Draft => {
     settings: presetSettings(ROMANCE_STARTING_PRESET),
     changedSettings: [],
     inspiredBy: { ...EMPTY_INSPIRED_BY },
+    branchWorld: { ...EMPTY_BRANCH_WORLD },
   };
 };
 
@@ -234,7 +240,8 @@ export function poolTraitsInDraft(draft: Draft): PoolTrait[] {
     .filter((trait): trait is PoolTrait => trait !== undefined);
 }
 
-export type Step = "inspired_by" | "world" | "story" | "character" | "rules" | "premise";
+export type Step =
+  "inspired_by" | "branch_world" | "world" | "story" | "character" | "rules" | "premise";
 export type Field =
   | "premise"
   | "centralConflict"
@@ -246,16 +253,39 @@ export type Field =
   | "goal"
   | "fear"
   | "bio"
-  | "inspiredByNote";
+  | "inspiredByNote"
+  | "branchWorldSource"
+  | "branchWorldWhatIf"
+  | "branchWorldNote";
 export interface Problem {
   step: Step;
   field: Field;
   message: string;
 }
 
+function branchWorldProblems(draft: Draft): Problem[] {
+  const problems: Problem[] = [];
+  if (draft.branchWorld.mode !== "fork") return problems;
+  if (!draft.branchWorld.sourceWorldId) {
+    problems.push({
+      step: "branch_world",
+      field: "branchWorldSource",
+      message: "Pick an academy world to fork, or start a fresh term.",
+    });
+  }
+  if (draft.branchWorld.sourceWorldId && !draft.branchWorld.whatIf) {
+    problems.push({
+      step: "branch_world",
+      field: "branchWorldWhatIf",
+      message: "Choose a what-if lens for this branch.",
+    });
+  }
+  return problems;
+}
+
 /** What still needs filling in, in screen order. */
 export function findProblems(draft: Draft): Problem[] {
-  const problems: Problem[] = [];
+  const problems: Problem[] = [...branchWorldProblems(draft)];
   if (draft.premiseMode === "own" && !draft.premise.trim()) {
     problems.push({
       step: "premise",
@@ -322,6 +352,7 @@ export function toRequest(draft: Draft): CreateWorldRequest {
     centralConflict: draft.centralConflict.trim(),
     settings: draft.settings,
     inspiredBy: draft.inspiredBy,
+    branchWorld: draft.branchWorld,
   });
 }
 
@@ -374,6 +405,7 @@ export function premisePreviewRequest(
       draft.inspiredBy.tropes.length > 0 || draft.inspiredBy.note.trim()
         ? draft.inspiredBy
         : undefined,
+    branchWorld: draft.branchWorld.mode === "fork" ? draft.branchWorld : undefined,
   };
 }
 
@@ -400,6 +432,7 @@ export function loadDraft(storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.class
       return draftSchema.parse({
         ...saved.data,
         inspiredBy: saved.data.inspiredBy ?? { ...EMPTY_INSPIRED_BY },
+        branchWorld: saved.data.branchWorld ?? { ...EMPTY_BRANCH_WORLD },
       });
     }
     const legacy = legacyDraftSchema.safeParse(raw);
@@ -412,6 +445,7 @@ export function loadDraft(storageKey: DraftStorageKey = DRAFT_STORAGE_KEYS.class
         premiseHookType: null,
         premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
         inspiredBy: EMPTY_INSPIRED_BY,
+        branchWorld: EMPTY_BRANCH_WORLD,
       });
       if (migrated.success) return migrated.data;
     }

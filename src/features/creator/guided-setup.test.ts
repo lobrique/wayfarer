@@ -15,9 +15,10 @@ describe("romance guided setup", () => {
     expect(ROMANCE_ACADEMY_PRESETS.some(({ value }) => value === "low_magic_frontier")).toBe(false);
   });
 
-  it("orders the six active wizard steps with Inspired By first", () => {
+  it("orders the seven active wizard steps with Inspired By first", () => {
     expect(ROMANCE_GUIDED_STEPS.map(({ step }) => step)).toEqual([
       "inspired_by",
+      "branch_world",
       "world",
       "story",
       "character",
@@ -26,9 +27,8 @@ describe("romance guided setup", () => {
     ]);
   });
 
-  it("names remaining v2 slices after Inspired By", () => {
+  it("names remaining v2 slices after Branch world", () => {
     expect(ROMANCE_V2_UPCOMING.map(({ id }) => id)).toEqual([
-      "branch_world",
       "cast_scope",
       "shared_coop",
       "twist_reveal",

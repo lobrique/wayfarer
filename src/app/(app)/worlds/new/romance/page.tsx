@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
 import { BackLink } from "@/components/back-link";
+import { filterAcademyBranchSources } from "@/features/creator/branch-sources";
 import { GuidedRomanceCreator } from "@/features/creator/guided-romance-creator";
+import { requireSession } from "@/server/auth/require-session";
+import { loadLibrary } from "@/server/world-data/load";
 
 export const metadata: Metadata = { title: "Guided romance setup" };
 
-export default function RomanceNewWorldPage() {
+export default async function RomanceNewWorldPage() {
+  const session = await requireSession();
+  const library = await loadLibrary(session.userId);
+  const branchSources = filterAcademyBranchSources(library.worlds);
+
   return (
     <AppShell
       header={
@@ -15,7 +22,7 @@ export default function RomanceNewWorldPage() {
         </>
       }
     >
-      <GuidedRomanceCreator />
+      <GuidedRomanceCreator branchSources={branchSources} />
     </AppShell>
   );
 }

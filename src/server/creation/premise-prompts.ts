@@ -26,14 +26,17 @@ function characterBlurb(
 
 function sharedContext(
   request: GeneratePremisePreviewRequest | GeneratePremisePolishRequest,
+  branchWorldLine?: string | null,
 ): string {
   const { settings, preset, seed } = request;
   const inspired = describeInspiredBy(request.inspiredBy);
+  const branch = branchWorldLine ?? null;
   return [
     `World preset id: ${preset}`,
     `Reroll seed: ${seed}`,
     `World settings:\n${describeSettings(settings)}`,
     inspired,
+    branch,
     `Structure note: ${STRUCTURE_CONFLICT[settings.structure]}`,
     describeRomanceSettings(settings),
     `Player character:\n${characterBlurb(request)}`,
@@ -42,7 +45,10 @@ function sharedContext(
     .join("\n\n");
 }
 
-export function premisePreviewPrompt(request: GeneratePremisePreviewRequest) {
+export function premisePreviewPrompt(
+  request: GeneratePremisePreviewRequest,
+  branchWorldLine?: string | null,
+) {
   const triple = request.variant === "triple";
   const variantLine = `Preview variant: ${request.variant}`;
   return {
@@ -62,18 +68,21 @@ Rules:
         : `
 - Return one surprise premise with centralConflict (one sentence) and hookType.`
     }`,
-    user: `${variantLine}\n\n${sharedContext(request)}`,
+    user: `${variantLine}\n\n${sharedContext(request, branchWorldLine)}`,
   };
 }
 
-export function premisePolishPrompt(request: GeneratePremisePolishRequest) {
+export function premisePolishPrompt(
+  request: GeneratePremisePolishRequest,
+  branchWorldLine?: string | null,
+) {
   return {
     system: `You polish a player's opening premise for Wayfarer.
 
 Keep their intent and facts. Tighten prose, add one vivid detail, and align with structure and romance settings.
 ${STRUCTURE_CONFLICT[request.settings.structure]}
 Do not add a hidden plot reveal. Max length similar to input. Fiction only. Return JSON only.`,
-    user: `${sharedContext(request)}
+    user: `${sharedContext(request, branchWorldLine)}
 
 Player's draft premise:
 ${request.draftPremise}`,
