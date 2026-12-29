@@ -3,6 +3,7 @@ import type {
   DrawerData,
   Faction,
   InventoryItem,
+  ModelUsageMeter,
   Npc,
   Character,
   Scene,
@@ -165,14 +166,17 @@ export function toScene(row: Omit<SceneRow, "stateBefore">): Scene {
   };
 }
 
-export function toDrawerData(row: {
-  world: WorldRowForClient;
-  character: CharacterRow;
-  traits: CharacterTraitRow[];
-  npcs: NpcRow[];
-  inventory: InventoryItemRow[];
-  factions: FactionRow[];
-}): DrawerData {
+export function toDrawerData(
+  row: {
+    world: WorldRowForClient;
+    character: CharacterRow;
+    traits: CharacterTraitRow[];
+    npcs: NpcRow[];
+    inventory: InventoryItemRow[];
+    factions: FactionRow[];
+  },
+  modelUsageMeter: ModelUsageMeter,
+): DrawerData {
   return {
     world: toWorldSummary(row.world),
     character: toCharacter(row.character, row.traits),
@@ -181,5 +185,6 @@ export function toDrawerData(row: {
     factions: row.factions.map(toFaction),
     settings: toWorldSettings(row.world),
     storySoFar: row.world.rollingSummary,
+    modelUsageMeter,
   };
 }

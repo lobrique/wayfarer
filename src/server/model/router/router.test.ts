@@ -49,7 +49,7 @@ const SECRET_PROMPT = "The lighthouse keeper is the missing king.";
 
 const request = (task: ModelTask, extra: Partial<ModelRequest> = {}): ModelRequest => ({
   task,
-  routing: { usageTier: 2 },
+  routing: { usageStop: "balanced" },
   system: "You are the Game Master.",
   messages: [{ role: "user", content: SECRET_PROMPT }],
   ...extra,
@@ -192,7 +192,7 @@ describe("routing", () => {
     await router.generateText(request("summary"));
     await collect(router.streamText(request("narration")));
     await collect(
-      router.streamText(request("narration", { routing: { usageTier: 1, deepScene: true } })),
+      router.streamText(request("narration", { routing: { usageStop: "saver", deepScene: true } })),
     );
     expect(network.sent.map(({ url }) => url.host)).toEqual([groq.host, xai.host, anthropic.host]);
   });

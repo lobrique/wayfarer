@@ -1,6 +1,5 @@
 import "server-only";
 import type { TurnEvent, TurnRequest } from "@/contracts";
-import { modelUsageTierFromStop } from "@/contracts/settings";
 import { actionCheckSchema, sceneOutcomeSchema } from "@/contracts/server";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
@@ -8,6 +7,7 @@ import { worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { getModelProvider, type ModelProvider, type ModelStreamEvent } from "@/server/model";
+import { recordModelUsage } from "@/server/model/usage-budget";
 import { flawFortunePool, fortuneBalanceForTurn } from "@/server/characters/fortune";
 import { traitsForRolls } from "@/server/characters/traits";
 import { rollForAction, type RollState } from "@/server/rules";
@@ -62,8 +62,7 @@ export async function runTurn(
     throw new ApiError("world_ended", "This story has ended.");
   }
 
-  const stop = request.modelUsageStop ?? ctx.settings.modelUsageStop;
-  const usageTier = modelUsageTierFromStop(stop);
+  const usageStop = request.modelUsageStop ?? ctx.settings.modelUsageStop;
   const rollingSummaryAtStart = ctx.world.rollingSummary;
   const userAction = describeUserAction(request.action, ctx.latestScene);
   const stateBefore = buildStateBefore(
@@ -79,12 +78,13 @@ export async function runTurn(
   const checkPrompt = actionCheckPrompt(ctx, userAction, ctx.settings);
   const { object: check } = await provider.generateObject({
     task: "action_check",
-    routing: { usageTier },
+    routing: { usageStop },
     system: checkPrompt.system,
     messages: [{ role: "user", content: checkPrompt.user }],
     schema: actionCheckSchema,
     signal,
   });
+  await recordModelUsage(userId, "action_check", { usageStop }, deps.db);
 
   const flawPool = flawFortunePool(ctx.traitRows);
   const fortunePoints = fortuneBalanceForTurn(
@@ -108,31 +108,35 @@ export async function runTurn(
   if (roll) sink({ type: "roll", roll });
 
   const narration = narrationPrompt(ctx, userAction, roll, ctx.settings);
+  const narrationRouting = {
+    usageStop,
+    deepScene: request.deepScene,
+    sceneKind: check.sceneKind,
+    isPivotal: check.isPivotal,
+  };
   const streamed = await readNarration(
     provider.streamText({
       task: "narration",
-      routing: {
-        usageTier,
-        deepScene: request.deepScene,
-        sceneKind: check.sceneKind,
-        isPivotal: check.isPivotal,
-      },
+      routing: narrationRouting,
       system: narration.system,
       messages: [{ role: "user", content: narration.user }],
       signal,
     }),
     sink,
   );
+  await recordModelUsage(userId, "narration", narrationRouting, deps.db);
 
   const outcomePrompt = sceneOutcomePrompt(ctx, userAction, streamed.text, ctx.settings);
+  const outcomeRouting = { usageStop, sceneKind: check.sceneKind, isPivotal: check.isPivotal };
   const { object: outcome } = await provider.generateObject({
     task: "scene_outcome",
-    routing: { usageTier, sceneKind: check.sceneKind, isPivotal: check.isPivotal },
+    routing: outcomeRouting,
     system: outcomePrompt.system,
     messages: [{ role: "user", content: outcomePrompt.user }],
     schema: sceneOutcomeSchema,
     signal,
   });
+  await recordModelUsage(userId, "scene_outcome", outcomeRouting, deps.db);
 
   const choices = outcome.stateDiff.ending
     ? []
@@ -144,11 +148,12 @@ export async function runTurn(
     const prompt = summaryPrompt(ctx.world, ctx.bible, ctx.recentScenes, rollingSummaryAtStart);
     const summary = await provider.generateText({
       task: "summary",
-      routing: { usageTier },
+      routing: { usageStop },
       system: prompt.system,
       messages: [{ role: "user", content: prompt.user }],
       signal,
     });
+    await recordModelUsage(userId, "summary", { usageStop }, deps.db);
     rollingSummaryNext = summary.text.trim();
     summaryChanged = rollingSummaryNext !== rollingSummaryAtStart;
   }

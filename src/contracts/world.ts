@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { characterSchema, factionSchema, inventoryItemSchema, npcSchema } from "./entities";
 import { sceneSchema } from "./scene";
+import { modelUsageMeterSchema } from "./model-pricing";
 import { worldPresetSchema, worldSettingsSchema } from "./settings";
 
 export const worldEndingSchema = z.object({
@@ -54,5 +55,6 @@ export const drawerDataSchema = z.object({
   settings: worldSettingsSchema,
   /** The editable rolling summary. */
   storySoFar: z.string(),
+  modelUsageMeter: modelUsageMeterSchema,
 });
 export type DrawerData = z.infer<typeof drawerDataSchema>;

@@ -5,7 +5,7 @@ import { createFakeModelProvider, FAKE_MODEL_ID } from "./fake";
 
 const request = (task: ModelTask, content = "Look around", signal?: AbortSignal): ModelRequest => ({
   task,
-  routing: { usageTier: 2 },
+  routing: { usageStop: "balanced" },
   system: "You are the Game Master.",
   messages: [{ role: "user", content }],
   signal,

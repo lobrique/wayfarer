@@ -45,7 +45,7 @@ const request = (
 async function worldWithMarkedSecrets(): Promise<GeneratedWorld> {
   const { object } = await createFakeModelProvider().generateObject({
     task: "world_bible",
-    routing: { usageTier: 2 },
+    routing: { usageStop: "balanced" },
     system: "",
     messages: [],
     schema: generatedWorldSchema,
@@ -136,7 +136,11 @@ describe("creating a world", () => {
       choices: [{ id: "1" }, { id: "2" }, { id: "3" }],
     });
     expect(provider.calls[0]!.messages[0]!.content).toContain("A bell rings under the lake.");
-    expect(provider.calls.map((call) => call.routing.usageTier)).toEqual([2, 2, 2]);
+    expect(provider.calls.map((call) => call.routing.usageStop)).toEqual([
+      "balanced",
+      "balanced",
+      "balanced",
+    ]);
   });
 
   it("follows the Game Master rules and this world's settings in the opening", async () => {
@@ -228,7 +232,10 @@ describe("creating a world", () => {
 
   it("keeps one world when two servers generate the same request", async () => {
     const input = request();
-    const generated = await generateWorld(input, createFakeModelProvider(), () => {});
+    const generated = await generateWorld(input, createFakeModelProvider(), () => {}, undefined, {
+      userId: "primary",
+      db: connection.db,
+    });
     const ids = await Promise.all([
       saveWorld(input, generated, connection.db, "primary"),
       saveWorld(input, generated, connection.db, "primary"),
@@ -269,7 +276,10 @@ describe("creating a world", () => {
 
   it("rolls everything back when part of the save fails", async () => {
     const input = request();
-    const generated = await generateWorld(input, createFakeModelProvider(), () => {});
+    const generated = await generateWorld(input, createFakeModelProvider(), () => {}, undefined, {
+      userId: "primary",
+      db: connection.db,
+    });
     const npc = generated.world.npcs[0]!;
     generated.world.npcs = [npc, { ...npc, name: npc.name.toUpperCase() }];
     await expect(saveWorld(input, generated, connection.db, "primary")).rejects.toThrow();
@@ -278,8 +288,18 @@ describe("creating a world", () => {
 });
 
 describe("generateWorld", () => {
+  let connection: DbConnection;
+
+  beforeAll(async () => {
+    connection = await createTestDb();
+  });
+  afterAll(() => connection.close());
+
   const generate = (input: CreateWorldRequest, provider: FakeModelProvider) =>
-    generateWorld(input, provider, () => {});
+    generateWorld(input, provider, () => {}, undefined, {
+      userId: "primary",
+      db: connection.db,
+    });
 
   it("drops the hidden plot for an open sandbox and insists on one otherwise", async () => {
     const world = await worldWithMarkedSecrets();

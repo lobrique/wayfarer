@@ -1,4 +1,10 @@
-import { isPresetTone, normalizeToneFields, TONE_PRESETS } from "@/contracts";
+import {
+  isPresetTone,
+  MODEL_USAGE_COST_HINTS,
+  normalizeToneFields,
+  TONE_PRESETS,
+  typicalTurnBudgetHint,
+} from "@/contracts";
 import { ChangedMarker } from "@/features/rules/changed-marker";
 import { CONSEQUENCE_DETAIL_ROWS } from "@/features/rules/consequence-details";
 import { hasChangedRules, isRuleChangedFromPreset } from "@/features/rules/preset-diff";
@@ -208,6 +214,8 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
           className="mt-1 h-11 w-full cursor-pointer accent-accent"
         />
         <p className="text-sm text-muted">{usage.description}</p>
+        <p className="mt-1 text-sm text-muted">{MODEL_USAGE_COST_HINTS[settings.modelUsageStop]}</p>
+        <p className="text-xs text-muted">{typicalTurnBudgetHint(settings.modelUsageStop)}</p>
       </div>
     </>
   );

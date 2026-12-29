@@ -43,6 +43,13 @@
       "when": 1798535000000,
       "tag": "0005_rules_r1",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798533330006,
+      "tag": "0006_rules_r3_usage",
+      "breakpoints": true
     }
   ]
 }

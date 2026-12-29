@@ -37,7 +37,7 @@ interface Sent {
 function request(task: ModelTask, extra: Partial<ModelRequest> = {}): ModelRequest {
   return {
     task,
-    routing: { usageTier: 2 },
+    routing: { usageStop: "balanced" },
     system: "You are the Game Master.",
     messages: [{ role: "user", content: SECRET }],
     ...extra,
@@ -151,7 +151,7 @@ describe("ollama adapter", () => {
     await provider.generateText(request("summary"));
     await provider.generateText(request("narration"));
     await provider.generateText(
-      request("narration", { routing: { usageTier: 1, deepScene: true } }),
+      request("narration", { routing: { usageStop: "saver", deepScene: true } }),
     );
     expect(network.sent.map(({ body }) => body.model)).toEqual([
       "story-model",
@@ -166,7 +166,7 @@ describe("ollama adapter", () => {
     await provider.generateText(request("summary"));
     await provider.generateText(request("narration"));
     await provider.generateText(
-      request("narration", { routing: { usageTier: 1, deepScene: true } }),
+      request("narration", { routing: { usageStop: "saver", deepScene: true } }),
     );
     expect(network.sent.map(({ body }) => body.model)).toEqual([
       "fast-model",

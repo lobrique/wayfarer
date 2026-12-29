@@ -11,7 +11,7 @@ describe("generateTonePreview", () => {
       provider,
     );
     expect(generatedTonePreviewSchema.parse(preview).sample.length).toBeGreaterThan(20);
-    expect(provider.calls[0]?.routing.usageTier).toBe(1);
+    expect(provider.calls[0]?.routing.usageStop).toBe("saver");
     expect(provider.calls[0]?.task).toBe("tone_preview");
   });
 });

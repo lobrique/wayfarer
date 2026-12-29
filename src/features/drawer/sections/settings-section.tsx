@@ -1,5 +1,12 @@
 import { useId, useState, type ReactNode } from "react";
-import { TONE_PRESETS, type WorldPreset, type WorldSettings } from "@/contracts";
+import {
+  MODEL_USAGE_COST_HINTS,
+  TONE_PRESETS,
+  typicalTurnBudgetHint,
+  type ModelUsageMeter,
+  type WorldPreset,
+  type WorldSettings,
+} from "@/contracts";
 import { ChangedMarker } from "@/features/rules/changed-marker";
 import { CONSEQUENCE_DETAIL_ROWS } from "@/features/rules/consequence-details";
 import {
@@ -8,6 +15,7 @@ import {
   resetRulesPatch,
 } from "@/features/rules/preset-diff";
 import { TonePreviewField } from "@/features/rules/tone-preview-field";
+import { ModelUsageMeter as ModelUsageBudgetMeter } from "../model-usage-meter";
 import { ModelUsageSlider } from "../model-usage-slider";
 import {
   CONSEQUENCES,
@@ -32,9 +40,11 @@ const STATUS_TEXT = {
 export function SettingsSection({
   editor,
   preset,
+  modelUsageMeter,
 }: {
   editor: SettingsEditor;
   preset: WorldPreset;
+  modelUsageMeter: ModelUsageMeter;
 }) {
   const { settings, save, savePatch } = editor;
 
@@ -73,6 +83,11 @@ export function SettingsSection({
             changed={changed("modelUsageStop")}
           />
           <p className="text-sm text-muted">{MODEL_USAGE[settings.modelUsageStop].description}</p>
+          <p className="mt-1 text-sm text-muted">
+            {MODEL_USAGE_COST_HINTS[settings.modelUsageStop]}
+          </p>
+          <p className="text-xs text-muted">{typicalTurnBudgetHint(settings.modelUsageStop)}</p>
+          <ModelUsageBudgetMeter meter={modelUsageMeter} />
           {failure("modelUsageStop")}
         </div>
         <OptionGroup

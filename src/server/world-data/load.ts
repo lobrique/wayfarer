@@ -6,6 +6,7 @@ import { getDb, type Db } from "@/db/client";
 import { factionsReputation, inventoryItems, npcs, scenes, worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
+import { loadModelUsageMeter } from "@/server/model/usage-budget";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
 const SCENE_PAGE_SIZE = 20;
@@ -91,7 +92,8 @@ export async function loadDrawerData(
   userId: SessionUserId,
   db?: Db,
 ): Promise<DrawerData | null> {
-  const row = await (db ?? (await getDb())).query.worlds.findFirst({
+  const database = db ?? (await getDb());
+  const row = await database.query.worlds.findFirst({
     columns: { worldBible: false },
     where: ownedWorld(worldId, userId),
     with: {
@@ -105,12 +107,16 @@ export async function loadDrawerData(
   const { character, npcs: npcRows, inventory, factions, ...world } = row;
   if (!character) throw new Error(`World ${worldId} has no character`);
   const { traits, ...characterRow } = character;
-  return toDrawerData({
-    world,
-    character: characterRow,
-    traits,
-    npcs: npcRows,
-    inventory,
-    factions,
-  });
+  const modelUsageMeter = await loadModelUsageMeter(userId, database);
+  return toDrawerData(
+    {
+      world,
+      character: characterRow,
+      traits,
+      npcs: npcRows,
+      inventory,
+      factions,
+    },
+    modelUsageMeter,
+  );
 }

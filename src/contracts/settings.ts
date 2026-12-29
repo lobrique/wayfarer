@@ -31,22 +31,6 @@ export type RngFrequency = z.infer<typeof rngFrequencySchema>;
 export const modelUsageStopSchema = z.enum(["saver", "balanced", "rich", "max"]);
 export type ModelUsageStop = z.infer<typeof modelUsageStopSchema>;
 
-/** Legacy router tiers 1–3 (Eco / Balanced / Rich). Max maps to tier 3 until the R3 matrix ships. */
-export const modelUsageTierSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
-export type ModelUsageTier = z.infer<typeof modelUsageTierSchema>;
-
-export function modelUsageTierFromStop(stop: ModelUsageStop): ModelUsageTier {
-  switch (stop) {
-    case "saver":
-      return 1;
-    case "balanced":
-      return 2;
-    case "rich":
-    case "max":
-      return 3;
-  }
-}
-
 /** Narrative-only worlds skip dice and stats. Full RPG is how every world plays today. */
 export const mechanicsModeSchema = z.enum(["narrative_only", "full_rpg"]);
 export type MechanicsMode = z.infer<typeof mechanicsModeSchema>;
