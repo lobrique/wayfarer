@@ -1,8 +1,4 @@
-import {
-  NPC_ROMANCE_PAIRING_UI,
-  PLAYER_ROMANCE_PAIRING_UI,
-  type WorldSettings,
-} from "@/contracts";
+import { NPC_ROMANCE_PAIRING_UI, PLAYER_ROMANCE_PAIRING_UI, type WorldSettings } from "@/contracts";
 
 /** Read-only pairing policy; shown on narrow mobile portrait in creator and drawer. */
 export function RomancePairingPolicyHint({ settings }: { settings: WorldSettings }) {

@@ -198,6 +198,12 @@ test.describe("changing a world", () => {
     modelUsageStop: "balanced",
   };
 
+  test("shows saved status in the settings panel after a change", async ({ page }) => {
+    const panel = await openDrawer(page, "Settings");
+    await panel.getByRole("radio", { name: "Realistic" }).click();
+    await expect(panel.getByRole("status")).toHaveText("Saved. Applies from the next turn.");
+  });
+
   test("saves every setting right away", async ({ page }) => {
     await page.request.patch(`/api${path}/settings`, { data: reset });
     await page.reload();
