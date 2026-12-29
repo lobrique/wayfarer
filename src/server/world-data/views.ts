@@ -97,6 +97,10 @@ export function toNpc(row: NpcRow): Npc {
     coreTraits: row.coreTraits,
     appearancePrompt: row.appearancePrompt,
     referenceImageUrl: row.referenceImageUrl,
+    colorIndex: row.colorIndex,
+    whoSummary: row.whoSummary,
+    inScene: row.inScene,
+    isLoveInterest: row.isLoveInterest,
   };
 }
 

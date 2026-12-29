@@ -1,17 +1,23 @@
-import type { Scene } from "@/contracts";
+import type { Npc, Scene } from "@/contracts";
+import { Fragment } from "react";
 import { RollPill } from "./roll-pill";
 import { RollReveal } from "./roll-reveal";
 import { StateChangePills } from "./state-change-pills";
 import { shouldBufferNarration } from "./tap-to-roll";
+import { tintNarrative } from "./tinted-narrative";
 
 export function SceneArticle({
   scene,
+  npcs = [],
+  onNpcPress,
   streamingText,
   tapToRoll = false,
   rollRevealed = true,
   onRevealRoll,
 }: {
   scene: Pick<Scene, "turnNumber" | "userAction" | "roll" | "narrativeText" | "changes">;
+  npcs?: readonly Npc[];
+  onNpcPress?: (npc: Npc) => void;
   /** Replaces narrative while a turn is in progress. */
   streamingText?: string | null;
   /** When set, a pending roll can wait for the player to tap before narration shows. */
@@ -37,7 +43,16 @@ export function SceneArticle({
         </p>
       )}
       {rollUi}
-      <div className="mt-3 whitespace-pre-line">{body}</div>
+      <div className="mt-3 whitespace-pre-line">
+        {onNpcPress && npcs.length > 0 && body
+          ? body.split("\n").map((line, lineIndex) => (
+              <Fragment key={lineIndex}>
+                {lineIndex > 0 ? "\n" : null}
+                {tintNarrative(line, npcs, onNpcPress)}
+              </Fragment>
+            ))
+          : body}
+      </div>
       {!streamingText && <StateChangePills changes={scene.changes} />}
     </article>
   );

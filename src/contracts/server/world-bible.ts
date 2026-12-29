@@ -42,6 +42,8 @@ export const newNpcSchema = z.object({
   relationshipScore: scoreSchema,
   relationshipLabel: z.string().min(1),
   knownFacts: z.array(knownFactSchema).max(12),
+  whoSummary: z.string().min(1).max(400).optional(),
+  isLoveInterest: z.boolean().optional(),
 });
 export type NewNpc = z.infer<typeof newNpcSchema>;
 

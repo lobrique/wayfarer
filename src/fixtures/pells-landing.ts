@@ -575,12 +575,26 @@ export const pellsLanding: WorldFixture = {
       isCustom: false,
     } satisfies CharacterTraitRow;
   }),
-  npcs: withWorld(current.npcs).map((npc) => ({
-    ...npc,
-    coreTraits: null,
-    appearancePrompt: null,
-    referenceImageUrl: null,
-  })),
+  npcs: withWorld(current.npcs).map((npc) => {
+    const tintByName: Record<string, number> = {
+      "Mara Pell": 0,
+      "Dunstan Orr": 1,
+      "Sister Quill": 2,
+    };
+    const isMara = npc.name === "Mara Pell";
+    return {
+      ...npc,
+      coreTraits: null,
+      appearancePrompt: null,
+      referenceImageUrl: null,
+      colorIndex: tintByName[npc.name] ?? 3,
+      whoSummary: isMara
+        ? "Ferry-keeper at Pell's Landing; the river is her family's business."
+        : `${npc.role}.`,
+      inScene: false,
+      isLoveInterest: isMara,
+    };
+  }),
   inventory: withWorld(current.inventory),
   factions: withWorld(current.factions),
   scenes,

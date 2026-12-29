@@ -33,5 +33,12 @@ export default async function PlayPage({ params }: Props) {
   ]);
   if (!play || !drawer) notFound();
 
-  return <PlayView data={play} backLink={<BackLink />} drawer={<WorldDrawer data={drawer} />} />;
+  return (
+    <PlayView
+      data={play}
+      npcs={drawer.npcs}
+      backLink={<BackLink />}
+      drawer={<WorldDrawer data={drawer} />}
+    />
+  );
 }

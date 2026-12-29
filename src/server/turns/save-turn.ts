@@ -16,6 +16,7 @@ import {
 } from "@/db/schema";
 import { ApiError } from "@/server/http/api-route";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
+import { syncNpcInScene } from "@/server/world-data/sync-npc-in-scene";
 import { applyStateDiff } from "./apply-diff";
 import { captureSnapshot } from "./snapshot";
 
@@ -36,6 +37,8 @@ export interface SaveTurnInput {
   summaryChanged: boolean;
   fortunePointsAfter: number;
   lastTeaser: string;
+  /** From scene outcome; synced to `npcs.in_scene` before commit. */
+  npcsInScene: readonly string[];
 }
 
 /** Saves one completed turn in a single transaction. */
@@ -68,7 +71,13 @@ export async function saveTurn(input: SaveTurnInput, db: Db) {
           factions,
         },
         input.stateDiff,
+        world.loveInterestMode,
       );
+
+      const npcRowsAfterDiff = await tx.query.npcs.findMany({
+        where: eq(npcs.worldId, input.worldId),
+      });
+      await syncNpcInScene(tx, input.worldId, npcRowsAfterDiff, input.npcsInScene);
 
       if (input.summaryChanged && input.rollingSummaryNext !== null) {
         const [fresh] = await tx

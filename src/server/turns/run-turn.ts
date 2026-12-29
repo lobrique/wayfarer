@@ -24,6 +24,7 @@ import {
   stripWorldSummaryForStoryMode,
   turnRulesSettings,
 } from "@/server/world-data/story-mode";
+import { npcNamesMentionedInText } from "@/server/world-data/sync-npc-in-scene";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
 import { actionCheckPrompt, narrationPrompt, sceneOutcomePrompt, summaryPrompt } from "./prompts";
 import { describeUserAction, findSceneByRequestId, loadTurnContext } from "./load";
@@ -191,6 +192,11 @@ export async function runTurn(
     signal,
   );
 
+  const npcsInScene =
+    outcome.npcsInScene.length > 0
+      ? outcome.npcsInScene
+      : npcNamesMentionedInText(streamed.text, ctx.npcs);
+
   const saved = await saveTurn(
     {
       worldId,
@@ -209,6 +215,7 @@ export async function runTurn(
       summaryChanged,
       fortunePointsAfter: fortuneLedger.points,
       lastTeaser,
+      npcsInScene,
     },
     deps.db,
   );

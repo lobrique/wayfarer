@@ -4,7 +4,7 @@ import { turnRequestSchema, readJsonLines, type TurnEvent, type TurnRequest } fr
 import { turnEventSchema } from "@/contracts/turn";
 import { emptyStateDiff } from "@/contracts/server";
 import type { DbConnection } from "@/db/client";
-import { scenes, worlds } from "@/db/schema";
+import { npcs, scenes, worlds } from "@/db/schema";
 import { insertWorldFixture } from "@/fixtures/insert";
 import { pellsLanding } from "@/fixtures/pells-landing";
 import { createFakeModelProvider } from "@/server/model/fake";
@@ -73,6 +73,7 @@ describe("placeholder story endings", () => {
         summaryChanged: false,
         fortunePointsAfter: ctx.character.fortunePoints,
         lastTeaser: "You continue.",
+        npcsInScene: [],
       },
       connection.db,
     );
@@ -125,6 +126,7 @@ describe("turn save and story edits", () => {
         summaryChanged: true,
         fortunePointsAfter: ctx.character.fortunePoints,
         lastTeaser: "You wait.",
+        npcsInScene: [],
       },
       connection.db,
     );
@@ -168,6 +170,7 @@ describe("turn save and story edits", () => {
         summaryChanged: true,
         fortunePointsAfter: ctx.character.fortunePoints,
         lastTeaser: "You look.",
+        npcsInScene: [],
       },
       connection.db,
     );
@@ -212,6 +215,7 @@ describe("undo and story edits", () => {
         summaryChanged: true,
         fortunePointsAfter: ctx.character.fortunePoints,
         lastTeaser: "You climb.",
+        npcsInScene: [],
       },
       connection.db,
     );
@@ -270,6 +274,7 @@ describe("undo and story edits", () => {
         summaryChanged: false,
         fortunePointsAfter: ctx.character.fortunePoints,
         lastTeaser: "You wait.",
+        npcsInScene: [],
       },
       connection.db,
     );
@@ -282,6 +287,53 @@ describe("undo and story edits", () => {
     );
     await undoTurn(worldId, "primary", 6, connection.db);
     expect((await savedWorld())?.rollingSummary).toBe("My chronicle.");
+  });
+});
+
+describe("npc in_scene sync", () => {
+  beforeAll(async () => {
+    connection = await createTestDb();
+  });
+  afterAll(() => connection.close());
+  beforeEach(() => insertWorldFixture(connection.db, pellsLanding));
+
+  it("clears and sets in_scene from npcsInScene each saved turn", async () => {
+    const ctx = await loadTurnContext(worldId, "primary", connection.db);
+    const stateBefore = buildStateBefore(
+      ctx.world,
+      ctx.character,
+      ctx.npcs,
+      ctx.inventory,
+      ctx.factions,
+    );
+    await saveTurn(
+      {
+        worldId,
+        characterId: ctx.character.id,
+        requestId: crypto.randomUUID(),
+        turnNumber: 6,
+        userAction: "Wave to Mara.",
+        roll: null,
+        narrativeText: "Mara Pell nods from the dock.",
+        choices: [{ id: "1", text: "Wait.", isRisky: false }],
+        stateDiff: emptyStateDiff(),
+        stateBefore,
+        modelUsed: "fake",
+        rollingSummaryAtStart: savedStory,
+        rollingSummaryNext: null,
+        summaryChanged: false,
+        fortunePointsAfter: ctx.character.fortunePoints,
+        lastTeaser: "Mara nods.",
+        npcsInScene: ["Mara Pell"],
+      },
+      connection.db,
+    );
+
+    const rows = await connection.db.query.npcs.findMany({ where: eq(npcs.worldId, worldId) });
+    const mara = rows.find((row) => row.name === "Mara Pell");
+    const dunstan = rows.find((row) => row.name === "Dunstan Orr");
+    expect(mara?.inScene).toBe(true);
+    expect(dunstan?.inScene).toBe(false);
   });
 });
 

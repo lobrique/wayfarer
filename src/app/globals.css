@@ -25,6 +25,14 @@
   --accent: #8bc4ad;
   --on-accent: #0f1a16;
   --danger: #e99a92;
+  --npc-0: #c9a0dc;
+  --npc-1: #7eb8da;
+  --npc-2: #8bc4ad;
+  --npc-3: #e8b86d;
+  --npc-4: #e99a92;
+  --npc-5: #9db4e8;
+  --npc-6: #d4a5a5;
+  --npc-7: #b8a99a;
 }
 
 [data-theme="light"] {
@@ -37,6 +45,14 @@
   --accent: #1f6a56;
   --on-accent: #ffffff;
   --danger: #a93226;
+  --npc-0: #6b3fa0;
+  --npc-1: #1a5f8a;
+  --npc-2: #1f6a56;
+  --npc-3: #9a6b1a;
+  --npc-4: #a93226;
+  --npc-5: #3d5a9a;
+  --npc-6: #8f4a4a;
+  --npc-7: #6f6252;
 }
 
 [data-theme="sepia"] {
@@ -49,6 +65,14 @@
   --accent: #7a4a24;
   --on-accent: #faf5eb;
   --danger: #8f2c22;
+  --npc-0: #5c3a6e;
+  --npc-1: #2a5f7a;
+  --npc-2: #4a6b3a;
+  --npc-3: #8f6b22;
+  --npc-4: #8f2c22;
+  --npc-5: #3a4a7a;
+  --npc-6: #7a4a4a;
+  --npc-7: #5a4a3a;
 }
 
 @theme inline {
@@ -60,6 +84,14 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
+  --color-npc-0: var(--npc-0);
+  --color-npc-1: var(--npc-1);
+  --color-npc-2: var(--npc-2);
+  --color-npc-3: var(--npc-3);
+  --color-npc-4: var(--npc-4);
+  --color-npc-5: var(--npc-5);
+  --color-npc-6: var(--npc-6);
+  --color-npc-7: var(--npc-7);
   --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", Georgia, serif;
 }

@@ -61,7 +61,9 @@ export function SettingsSection({
     );
 
   const changed = (key: SettingName) => isRuleChangedFromPreset(preset, settings, key);
-  const editableChanged = changedRuleKeys(preset, settings).some((key) => !READ_ONLY_SETTINGS.has(key));
+  const editableChanged = changedRuleKeys(preset, settings).some(
+    (key) => !READ_ONLY_SETTINGS.has(key),
+  );
   const showAdventureRules = adventureSystemsEnabled(settings.storyMode);
 
   const resetToPreset = () => {
@@ -216,7 +218,9 @@ function ReadOnlySettingCard({
       <p className="font-medium">{title}</p>
       <p className="text-sm text-muted">{description}</p>
       <p className="mt-1 text-sm">{value}</p>
-      <p className="mt-2 text-xs text-muted">Set when you created this world and cannot be changed.</p>
+      <p className="mt-2 text-xs text-muted">
+        Set when you created this world and cannot be changed.
+      </p>
     </div>
   );
 }

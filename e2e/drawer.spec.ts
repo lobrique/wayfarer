@@ -202,7 +202,9 @@ test.describe("changing a world", () => {
     const tone = panel.getByRole("textbox", { name: "Tone" });
     await tone.fill("Dry and unhurried");
     await tone.press("Enter");
-    await expect(page.getByRole("status").filter({ hasText: "Saved. New rules apply" })).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Saved. New rules apply" }),
+    ).toBeVisible();
 
     await page.reload();
     await openDrawer(page, "Settings");
@@ -219,7 +221,9 @@ test.describe("changing a world", () => {
     for (const name of ["Off", "Frequent", "Key Moments Only", "Frequent"]) {
       await dice.getByRole("radio", { name }).click();
     }
-    await expect(page.getByRole("status").filter({ hasText: "Saved. New rules apply" })).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Saved. New rules apply" }),
+    ).toBeVisible();
     await expect(dice.getByRole("radio", { name: "Frequent" })).toBeChecked();
     await page.reload();
     await openDrawer(page, "Settings");
@@ -330,7 +334,9 @@ test.describe("changing a world", () => {
     await panel.getByRole("slider", { name: "Model usage" }).press("Home");
     await panel.getByRole("slider", { name: "Model usage" }).press("End");
     await (await refreshed).finished();
-    await expect(page.getByRole("status").filter({ hasText: "Saved. New rules apply" })).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Saved. New rules apply" }),
+    ).toBeVisible();
 
     const sent = (await Promise.all(bodies)).join("\n");
     expect(sent).toContain("You took the brass key from the toll boathouse.");
