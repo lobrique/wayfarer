@@ -21,7 +21,7 @@ export function RecapCard({ text, onDismiss }: { text: string; onDismiss: () => 
         <h2 id="play-recap-title" className="pe-12 font-serif text-lg font-medium">
           While you were away
         </h2>
-        <p className="mt-3 font-serif text-base leading-relaxed">{text}</p>
+        <p className="mt-3 prose-story-reading">{text}</p>
         <button type="button" onClick={onDismiss} className="mt-4 btn-primary w-full">
           Continue reading
         </button>

@@ -7,8 +7,13 @@ export function PlayHeader({ world }: { world: WorldSummary }) {
 
   return (
     <div className="min-w-0 flex-1">
-      <h1 className="truncate font-serif text-lg font-semibold">{world.title}</h1>
-      <p className="truncate text-xs text-muted" data-testid="play-header-status">
+      <h1 className="truncate font-serif text-lg font-semibold tracking-tight portrait-play:text-[1.0625rem] portrait-play:font-medium">
+        {world.title}
+      </h1>
+      <p
+        className="truncate text-xs leading-snug text-muted portrait-play:text-[0.8125rem]"
+        data-testid="play-header-status"
+      >
         {world.currentLocation}
         <span aria-hidden> · </span>
         {world.currentTimeLabel}
