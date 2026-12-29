@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { ApiErrorBody, Choice, PlayData, RollResult, TurnAction } from "@/contracts";
+import type { ApiErrorBody, Choice, PlayData, RollResult, Scene, TurnAction } from "@/contracts";
 import { randomRequestId } from "@/random-request-id";
 import type { ModelUsageStop } from "@/contracts";
 import { AppShell } from "@/components/app-shell";
@@ -10,6 +10,7 @@ import { loadEarlierScenes } from "./load-scenes";
 import { PlayEndedFooter, PlayFooter } from "./play-footer";
 import { SceneArticle } from "./scene-article";
 import { submitTurn } from "./submit-turn";
+import { pendingSceneStatus, shouldBufferNarration } from "./tap-to-roll";
 import { undoTurn } from "./undo-turn";
 
 type PendingTurn = {
@@ -45,14 +46,22 @@ export function PlaySession({
   const router = useRouter();
   const worldId = data.world.id;
   const scrollEnd = useRef<HTMLDivElement>(null);
+  const rollRevealedRef = useRef(false);
 
   const [scenes, setScenes] = useState(data.scenes);
   const [world, setWorld] = useState(data.world);
   const [hasEarlier, setHasEarlier] = useState(data.hasEarlier);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<PendingTurn | null>(null);
+  const [rollRevealed, setRollRevealed] = useState(false);
+  const [sceneAwaitingReveal, setSceneAwaitingReveal] = useState<Scene | null>(null);
   const [error, setError] = useState<ApiErrorBody | null>(null);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
+  const tapToRoll = data.settings.tapToRoll;
+
+  useEffect(() => {
+    rollRevealedRef.current = rollRevealed;
+  }, [rollRevealed]);
 
   // A refresh after this tab's own turn brings nothing new, and must not disturb what the
   // player is typing. Only a turn or undo from elsewhere replaces what is shown.
@@ -78,6 +87,17 @@ export function PlaySession({
     setError(body);
   }, []);
 
+  const revealRoll = useCallback(() => {
+    rollRevealedRef.current = true;
+    setRollRevealed(true);
+    if (sceneAwaitingReveal) {
+      setScenes((current) => [...current, sceneAwaitingReveal]);
+      setSceneAwaitingReveal(null);
+      setPending(null);
+      router.refresh();
+    }
+  }, [sceneAwaitingReveal, router]);
+
   const runTurn = useCallback(
     async (action: TurnAction) => {
       if (busy || ended || !latestScene) return;
@@ -86,6 +106,9 @@ export function PlaySession({
       const userAction = actionLabel(action, latestScene.choices);
       setBusy(true);
       setError(null);
+      rollRevealedRef.current = false;
+      setRollRevealed(false);
+      setSceneAwaitingReveal(null);
       setPending({ requestId, turnNumber, userAction, roll: null, narrative: "" });
 
       const controller = new AbortController();
@@ -110,9 +133,24 @@ export function PlaySession({
             } else if (event.type === "narration_reset") {
               setPending((current) => (current ? { ...current, narrative: "" } : current));
             } else if (event.type === "turn_completed") {
-              setScenes((current) => [...current, event.scene]);
               setWorld(event.world);
-              setPending(null);
+              const waitForReveal =
+                tapToRoll && event.scene.roll !== null && !rollRevealedRef.current;
+              if (waitForReveal) {
+                setSceneAwaitingReveal(event.scene);
+                setPending((current) =>
+                  current
+                    ? {
+                        ...current,
+                        roll: event.scene.roll,
+                        narrative: event.scene.narrativeText,
+                      }
+                    : current,
+                );
+              } else {
+                setScenes((current) => [...current, event.scene]);
+                setPending(null);
+              }
               router.refresh();
             } else if (event.type === "turn_failed") {
               setPending(null);
@@ -143,6 +181,7 @@ export function PlaySession({
       deepScene,
       router,
       showError,
+      tapToRoll,
     ],
   );
 
@@ -244,7 +283,25 @@ export function PlaySession({
               narrativeText: "",
               changes: [],
             }}
-            streamingText={pending.narrative || (pending.roll ? "…" : "Checking your action…")}
+            streamingText={
+              shouldBufferNarration(tapToRoll, pending.roll, rollRevealed)
+                ? pendingSceneStatus(
+                    tapToRoll,
+                    pending.roll,
+                    rollRevealed,
+                    pending.narrative.length,
+                  )
+                : pending.narrative ||
+                  pendingSceneStatus(
+                    tapToRoll,
+                    pending.roll,
+                    rollRevealed,
+                    pending.narrative.length,
+                  )
+            }
+            tapToRoll={tapToRoll}
+            rollRevealed={rollRevealed}
+            onRevealRoll={revealRoll}
           />
         )}
         <div ref={scrollEnd} />
