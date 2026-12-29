@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { characterInputSchema } from "./entities";
+import { inspiredByInputSchema } from "./inspired-by";
 import { worldPresetSchema, worldSettingsSchema } from "./settings";
 
 /** Analytics label when the player picks one of three generated hooks. */
@@ -23,6 +24,8 @@ const premisePreviewContextSchema = z.object({
   character: characterInputSchema.pick({ name: true, goal: true, fear: true, bio: true }),
   /** Bumps on reroll so the model offers fresh angles. */
   seed: z.number().int().nonnegative(),
+  /** Guided romance only; optional for classic flows. */
+  inspiredBy: inspiredByInputSchema.optional(),
 });
 
 export const generatePremisePreviewRequestSchema = premisePreviewContextSchema.extend({

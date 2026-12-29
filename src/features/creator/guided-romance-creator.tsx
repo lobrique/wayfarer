@@ -1,6 +1,6 @@
 "use client";
 
-import { BookHeart, Globe, ScrollText, SlidersHorizontal, User } from "lucide-react";
+import { BookHeart, Globe, ScrollText, SlidersHorizontal, Sparkles, User } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   DRAFT_STORAGE_KEYS,
@@ -11,6 +11,7 @@ import {
 import { CreatorWizard, type WizardStepDef } from "./creator-wizard";
 import { ROMANCE_GUIDED_STEPS, romanceGuidedStepIndex } from "./guided-setup";
 import { GuidedWelcomeStep } from "./guided-welcome-step";
+import { InspiredByStep } from "./inspired-by-step";
 import { ROMANCE_ACADEMY_PRESETS } from "./options";
 import { CharacterStep } from "./character-step";
 import { RulesStep } from "./rules-step";
@@ -19,6 +20,7 @@ import { StoryModeStep } from "./story-mode-step";
 import { WorldStep } from "./world-step";
 
 const GUIDED_STEPS: WizardStepDef[] = [
+  { step: "inspired_by", label: "Inspired by", Icon: Sparkles, Panel: InspiredByStep },
   {
     step: "world",
     label: "Academy",

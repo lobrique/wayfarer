@@ -1,12 +1,7 @@
 import type { Step } from "./draft";
 
-/** Later v2 romance slices (not built in guided setup slice 1). */
+/** Later v2 romance slices (after Inspired By). */
 export const ROMANCE_V2_UPCOMING = [
-  {
-    id: "inspired_by",
-    label: "Inspired by",
-    blurb: "Borrow tone from a favorite story without copying it.",
-  },
   {
     id: "branch_world",
     label: "Branch world",
@@ -30,6 +25,7 @@ export const ROMANCE_V2_UPCOMING = [
 ] as const;
 
 export const ROMANCE_GUIDED_STEPS: { step: Step; label: string }[] = [
+  { step: "inspired_by", label: "Inspired by" },
   { step: "world", label: "Academy" },
   { step: "story", label: "Story" },
   { step: "character", label: "You" },
