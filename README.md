@@ -25,7 +25,9 @@ In a second terminal, while `pnpm dev` is running:
 2. `curl -v http://127.0.0.1:3000/unlock` — expect HTTP 200 and HTML.
 3. In the `pnpm dev` terminal — a new `GET /unlock …` line (with `proxy.ts` in the timing) means Next received the request.
 
-If step 3 stays empty while step 2 connects, you are probably not talking to the `node` from `pnpm dev`. A common Mac case: **Cursor** (or another IDE) listens on `localhost:3000` while Next listens on `*:3000` — same port, different sockets, so `curl` to `127.0.0.1` can reach Cursor and return an empty reply while the Wayfarer terminal stays silent. In `lsof`, look for a `Cursor` line beside `node`; close the editor’s port forward or Simple Browser tab, or run on a free port: `pnpm dev -- -p 3001` and use `http://127.0.0.1:3001/unlock`. If the only listener is wrong, stop it and restart `pnpm dev`. Otherwise try `pnpm dev -- --no-turbopack`. For a phone on Wi‑Fi, use `pnpm dev -- --hostname 0.0.0.0` and `ALLOWED_DEV_ORIGINS` as in [iPhone](#iphone).
+If step 3 stays empty while step 2 connects, you are probably not talking to the `node` from `pnpm dev`. A common Mac + **Cursor** case: `lsof` shows `Cursor` on `localhost:PORT` and `node` on `*:PORT` (any port — changing to `3001` alone does not help if Cursor auto-forwards again). `curl` and the browser on `127.0.0.1` or `localhost` can hit Cursor and return an empty reply while the Wayfarer terminal stays silent.
+
+**Fix or workaround:** In Cursor’s **Ports** panel, stop forwarded ports and turn off auto-forward for localhost. Close Simple Browser tabs that opened the dev URL. Until forwarding is off, open the **Network** URL that `pnpm dev` prints (for example `http://192.168.x.x:3000/unlock`) — that LAN address reaches `node`, not Cursor’s `localhost` listener. You can also run `pnpm dev -- -p 3001` after clearing forwards. If the only listener is wrong, stop it and restart `pnpm dev`. Otherwise try `pnpm dev -- --no-turbopack`. For a phone on Wi‑Fi, use `pnpm dev -- --hostname 0.0.0.0` and `ALLOWED_DEV_ORIGINS` as in [iPhone](#iphone).
 
 ## Happy paths
 
