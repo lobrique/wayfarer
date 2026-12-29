@@ -37,7 +37,7 @@ export function LibraryAccountMenu({ userId }: { userId: keyof typeof LIBRARY_LA
         aria-controls={menuId}
         aria-haspopup="menu"
         onClick={() => setOpen((current) => !current)}
-        className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface text-muted hover:border-accent hover:text-foreground"
+        className="hover:text-foreground inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface text-muted hover:border-accent"
       >
         <User aria-hidden className="size-[18px]" />
         <span className="sr-only">Account</span>
@@ -56,7 +56,7 @@ export function LibraryAccountMenu({ userId }: { userId: keyof typeof LIBRARY_LA
             <button
               type="submit"
               role="menuitem"
-              className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-sm font-medium text-foreground hover:bg-surface"
+              className="text-foreground flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-sm font-medium hover:bg-surface"
             >
               <LogOut aria-hidden className="size-4 text-muted" />
               Sign out

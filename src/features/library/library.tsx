@@ -28,9 +28,7 @@ function LibraryHeading({ isEmpty }: { isEmpty: boolean }) {
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <h1 className="font-serif text-2xl font-semibold">Your worlds</h1>
-        {isEmpty ? null : (
-          <p className="mt-1 text-sm text-muted">Recently played</p>
-        )}
+        {isEmpty ? null : <p className="mt-1 text-sm text-muted">Recently played</p>}
       </div>
       <Link href="/worlds/new" className="btn-primary min-h-11 shrink-0 px-4">
         <Plus aria-hidden className="size-4" />
@@ -50,7 +48,10 @@ function EmptyLibrary() {
           Pick a preset, name your character, and choose how hard the world pushes back. Everything
           you create stays here, sorted by when you last played.
         </p>
-        <Link href="/worlds/new" className="btn-primary mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2">
+        <Link
+          href="/worlds/new"
+          className="mt-6 btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2"
+        >
           <Plus aria-hidden className="size-4" />
           Create your first world
         </Link>
