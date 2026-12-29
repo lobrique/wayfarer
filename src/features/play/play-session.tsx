@@ -6,11 +6,7 @@ import type { ApiErrorBody, Choice, PlayData, RollResult, Scene, TurnAction } fr
 import { randomRequestId } from "@/random-request-id";
 import type { ModelUsageStop } from "@/contracts";
 import { loadEarlierScenes } from "./load-scenes";
-import {
-  OpeningCard,
-  persistOpeningCardDismissed,
-  readOpeningCardDismissed,
-} from "./opening-card";
+import { OpeningCard, persistOpeningCardDismissed, readOpeningCardDismissed } from "./opening-card";
 import { PlayEndedFooter, PlayFooter } from "./play-footer";
 import { PlayHeader } from "./play-header";
 import { PlayShell } from "./play-shell";
