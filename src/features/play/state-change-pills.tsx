@@ -1,6 +1,7 @@
-import type { StateChange } from "@/contracts";
+import type { Npc, StateChange } from "@/contracts";
 import { openWorldDrawer, type DrawerSection } from "@/features/drawer/open-world-drawer";
 import { filterStateChangesForDisplay, formatStateChange } from "./format";
+import { npcForStateChange, stateChangePillClassName } from "./state-change-pill-style";
 
 function sectionFor(change: StateChange): DrawerSection | null {
   switch (change.kind) {
@@ -34,7 +35,13 @@ function highlightName(change: StateChange): string | undefined {
   }
 }
 
-export function StateChangePills({ changes }: { changes: StateChange[] }) {
+export function StateChangePills({
+  changes,
+  npcs = [],
+}: {
+  changes: StateChange[];
+  npcs?: readonly Npc[];
+}) {
   const visible = filterStateChangesForDisplay(changes);
   if (visible.length === 0) return null;
   return (
@@ -42,6 +49,7 @@ export function StateChangePills({ changes }: { changes: StateChange[] }) {
       {visible.map((change, index) => {
         const section = sectionFor(change);
         const label = formatStateChange(change);
+        const npc = npcForStateChange(change, npcs);
         if (!section) {
           return (
             <li
@@ -56,8 +64,15 @@ export function StateChangePills({ changes }: { changes: StateChange[] }) {
           <li key={index}>
             <button
               type="button"
+              data-testid={
+                change.kind === "npc_met"
+                  ? `state-pill-npc-met-${change.name.replace(/\s+/g, "-")}`
+                  : change.kind === "relationship"
+                    ? `state-pill-relationship-${change.name.replace(/\s+/g, "-")}`
+                    : undefined
+              }
               onClick={() => openWorldDrawer(section, highlightName(change))}
-              className="min-h-11 rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-muted hover:border-accent hover:text-ink"
+              className={stateChangePillClassName(change, npc)}
             >
               {label}
             </button>

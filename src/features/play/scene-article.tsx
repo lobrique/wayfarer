@@ -53,7 +53,7 @@ export function SceneArticle({
             ))
           : body}
       </div>
-      {!streamingText && <StateChangePills changes={scene.changes} />}
+      {!streamingText && <StateChangePills changes={scene.changes} npcs={npcs} />}
     </article>
   );
 }
