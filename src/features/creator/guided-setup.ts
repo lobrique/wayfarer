@@ -1,12 +1,7 @@
 import type { Step } from "./draft";
 
-/** Later v2 romance slices (after Inspired By). */
+/** Later v2 romance slices (after Branch world). */
 export const ROMANCE_V2_UPCOMING = [
-  {
-    id: "branch_world",
-    label: "Branch world",
-    blurb: "Fork an existing academy into a new what-if term.",
-  },
   {
     id: "cast_scope",
     label: "Cast & scope",
@@ -26,6 +21,7 @@ export const ROMANCE_V2_UPCOMING = [
 
 export const ROMANCE_GUIDED_STEPS: { step: Step; label: string }[] = [
   { step: "inspired_by", label: "Inspired by" },
+  { step: "branch_world", label: "Branch world" },
   { step: "world", label: "Academy" },
   { step: "story", label: "Story" },
   { step: "character", label: "You" },

@@ -1,6 +1,15 @@
 "use client";
 
-import { BookHeart, Globe, ScrollText, SlidersHorizontal, Sparkles, User } from "lucide-react";
+import type { LibraryWorldSummary } from "@/contracts";
+import {
+  BookHeart,
+  GitBranch,
+  Globe,
+  ScrollText,
+  SlidersHorizontal,
+  Sparkles,
+  User,
+} from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   DRAFT_STORAGE_KEYS,
@@ -11,6 +20,7 @@ import {
 import { CreatorWizard, type WizardStepDef } from "./creator-wizard";
 import { ROMANCE_GUIDED_STEPS, romanceGuidedStepIndex } from "./guided-setup";
 import { GuidedWelcomeStep } from "./guided-welcome-step";
+import { BranchWorldStep } from "./branch-world-step";
 import { InspiredByStep } from "./inspired-by-step";
 import { ROMANCE_ACADEMY_PRESETS } from "./options";
 import { CharacterStep } from "./character-step";
@@ -21,6 +31,7 @@ import { WorldStep } from "./world-step";
 
 const GUIDED_STEPS: WizardStepDef[] = [
   { step: "inspired_by", label: "Inspired by", Icon: Sparkles, Panel: InspiredByStep },
+  { step: "branch_world", label: "Branch", Icon: GitBranch, Panel: BranchWorldStep },
   {
     step: "world",
     label: "Academy",
@@ -74,7 +85,11 @@ function GuidedWelcome({
   );
 }
 
-export function GuidedRomanceCreator() {
+export function GuidedRomanceCreator({
+  branchSources = [],
+}: {
+  branchSources?: readonly LibraryWorldSummary[];
+}) {
   const [phase, setPhase] = useState<"welcome" | "wizard">("welcome");
   const [canResume, setCanResume] = useState(false);
 
@@ -107,6 +122,7 @@ export function GuidedRomanceCreator() {
       initialDraft={newRomanceGuidedDraft}
       loadDraft={loadRomance}
       steps={GUIDED_STEPS}
+      branchSources={branchSources}
       unlockPath="/worlds/new/romance"
       startOverDraft={newRomanceGuidedDraft}
       topBanner={

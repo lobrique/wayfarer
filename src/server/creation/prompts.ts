@@ -49,7 +49,7 @@ const PLOT_RULES = {
     "Fill in hiddenPlot with the truth behind the quest. The premise must state a clear goal the player already knows about.",
 } as const;
 
-export function worldPrompt(request: CreateWorldRequest) {
+export function worldPrompt(request: CreateWorldRequest, branchWorldLine: string | null = null) {
   return {
     system: `You design worlds for Wayfarer, a second-person interactive story game. Invent one world, ready for its opening scene.
 
@@ -86,7 +86,7 @@ ${
 Central conflict (player-visible; weave into bible.rules and opening pressure, do not spoil hiddenPlot):
 ${request.centralConflict}${
       describeInspiredBy(request.inspiredBy) ? `\n\n${describeInspiredBy(request.inspiredBy)}` : ""
-    }`,
+    }${branchWorldLine ? `\n\n${branchWorldLine}` : ""}`,
   };
 }
 

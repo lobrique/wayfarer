@@ -10,6 +10,7 @@ import {
   worldPresetSchema,
   worldSettingsSchema,
 } from "./settings";
+import { branchWorldInputSchema } from "./branch-world";
 import { inspiredByInputSchema } from "./inspired-by";
 import { premiseHookTypeSchema, premiseModeSchema } from "./premise";
 
@@ -65,6 +66,13 @@ export const createWorldRequestSchema = z.object({
   settings: worldSettingsSchema,
   /** Trope moods from guided romance; defaults empty for classic create. */
   inspiredBy: inspiredByInputSchema.default({ tropes: [], note: "" }),
+  /** What-if fork from a saved academy; fresh by default for classic create. */
+  branchWorld: branchWorldInputSchema.default({
+    mode: "fresh",
+    sourceWorldId: null,
+    whatIf: null,
+    note: "",
+  }),
 });
 export type CreateWorldRequest = z.infer<typeof createWorldRequestSchema>;
 

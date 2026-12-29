@@ -19,7 +19,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import type { ApiErrorBody } from "@/contracts";
+import type { ApiErrorBody, LibraryWorldSummary } from "@/contracts";
 import { createWorld, type CreationProgress } from "./create-world";
 import { CreationProgressView } from "./creation-progress";
 import {
@@ -42,6 +42,7 @@ export interface StepProps {
   /** Empty until the player tries to move on. */
   errors: Partial<Record<Field, string>>;
   presets?: readonly PresetOption[];
+  branchSources?: readonly LibraryWorldSummary[];
 }
 
 function StepLoading() {
@@ -99,6 +100,7 @@ export interface CreatorWizardProps {
   /** Extra content above the bottom bar (step progress, etc.). */
   footerHint?: (ctx: { step: Step; stepIndex: number; stepCount: number }) => ReactNode;
   primaryCtaLabel?: (ctx: { step: Step; nextLabel: string | null; failed: boolean }) => string;
+  branchSources?: readonly LibraryWorldSummary[];
 }
 
 export function buildClassicSteps(): WizardStepDef[] {
@@ -115,6 +117,7 @@ export function CreatorWizard({
   topBanner,
   footerHint,
   primaryCtaLabel,
+  branchSources = [],
 }: CreatorWizardProps) {
   const router = useRouter();
   const [draft, setDraft] = useState(initialDraft);
@@ -212,7 +215,13 @@ export function CreatorWizard({
     <form onSubmit={handleSubmit} noValidate className={failure ? "pb-60" : "pb-40"}>
       {topBanner}
       <div className="flex flex-col gap-8">
-        <Panel draft={draft} onChange={change} errors={errors} presets={presets} />
+        <Panel
+          draft={draft}
+          onChange={change}
+          errors={errors}
+          presets={presets}
+          branchSources={branchSources}
+        />
       </div>
       <button
         type="button"

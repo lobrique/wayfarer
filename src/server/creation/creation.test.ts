@@ -136,6 +136,35 @@ describe("creating a world", () => {
     expect(narration.system).toContain("the player character can die");
   });
 
+  it("passes guided romance branch-world context into world generation", async () => {
+    const seedProvider = createFakeModelProvider();
+    const sourceId = await create(
+      request(
+        { preset: "starlight_academy", title: "Lantern Court" },
+        { storyMode: "relationship" },
+      ),
+      seedProvider,
+    ).result;
+
+    const provider = createFakeModelProvider();
+    await create(
+      request({
+        branchWorld: {
+          mode: "fork",
+          sourceWorldId: sourceId,
+          whatIf: "new_term",
+          note: "frost on the chapel steps",
+        },
+      }),
+      provider,
+    ).result;
+    const worldCall = provider.calls.find((call) => call.task === "world_bible")!;
+    const user = worldCall.messages[0]!.content as string;
+    expect(user).toContain("Branch world");
+    expect(user).toContain("Lantern Court");
+    expect(user).toContain("frost on the chapel");
+  });
+
   it("passes guided romance inspired-by tones into world generation", async () => {
     const provider = createFakeModelProvider();
     await create(
