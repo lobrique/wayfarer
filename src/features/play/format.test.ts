@@ -17,7 +17,9 @@ describe("formatRollLine", () => {
       dc: 16,
       tier: "clean_success",
     };
-    expect(formatRollLine(roll)).toBe("d20: 14 +2 (Silver-Tongued) = 16 vs DC 16 · Clean Success");
+    expect(formatRollLine(roll)).toBe(
+      "d20 (14) + Silver-Tongued (+2) = 16 vs DC 16 · Clean Success",
+    );
   });
 });
 

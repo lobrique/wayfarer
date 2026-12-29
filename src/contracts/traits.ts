@@ -1,9 +1,6 @@
 import { z } from "zod";
 
-/**
- * Fixed tags for dice modifiers (C3). Custom traits must pick from this list until
- * the roll engine reads them.
- */
+/** Fixed tags for dice modifiers. Custom traits must pick from this list. */
 export const rollTagSchema = z.enum([
   "persuasion",
   "stealth",

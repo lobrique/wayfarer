@@ -36,7 +36,7 @@ export const characterInputSchema = z.object({
 export type { CharacterTraitEntry };
 export type CharacterInput = z.infer<typeof characterInputSchema>;
 
-/** Saved world view: trait names only until play UI shows modifiers in C3. */
+/** Saved world view: trait names for the drawer; roll tags live server-side on trait rows. */
 export const characterSchema = characterInputSchema.omit({ traits: true }).extend({
   id: z.uuid(),
   currentStatus: z.string(),

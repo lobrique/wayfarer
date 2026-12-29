@@ -1,7 +1,8 @@
 import "server-only";
 import type { CharacterTraitEntry } from "@/contracts";
 import type { Db } from "@/db/client";
-import { characterTraits } from "@/db/schema";
+import { characterTraits, type CharacterTraitRow } from "@/db/schema";
+import type { TraitForRoll } from "@/server/rules/trait-modifiers";
 
 export function traitRowsFromEntries(characterId: string, traits: readonly CharacterTraitEntry[]) {
   return traits.map((trait) => ({
@@ -28,4 +29,13 @@ export async function insertCharacterTraits(
 
 export function traitNamesFromRows(rows: readonly { name: string }[]): string[] {
   return rows.map((row) => row.name);
+}
+
+export function traitsForRolls(rows: readonly CharacterTraitRow[]): TraitForRoll[] {
+  return rows.map((row) => ({
+    name: row.name,
+    type: row.type,
+    rollTags: row.rollTags,
+    modifier: row.modifier,
+  }));
 }

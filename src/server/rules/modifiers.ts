@@ -1,19 +1,26 @@
 import "server-only";
-import type { RollModifier } from "@/contracts";
+import type { RollModifier, RollTag } from "@/contracts";
 import type { ActionCheck } from "@/contracts/server";
+import { rollTagSchema } from "@/contracts/traits";
+import { traitModifiersForRoll, type FortuneLedger, type TraitForRoll } from "./trait-modifiers";
 
 export type RollRequest = NonNullable<ActionCheck["roll"]>;
 
 /** The saved state that can affect a roll. Database rows and snapshots both fit. */
 export interface RollState {
-  character: { traits: readonly string[] };
+  character: { traits: readonly TraitForRoll[] };
   inventory: readonly { name: string; isKeyItem: boolean }[];
   npcs: readonly { name: string; relationshipScore: number; isActive: boolean }[];
   factions: readonly { name: string; score: number }[];
 }
 
+export interface TraitModifierSource {
+  name: string;
+  rollTags: RollTag[];
+}
+
 export interface ModifierSources {
-  traits: string[];
+  traits: TraitModifierSource[];
   items: string[];
   npcs: string[];
   factions: string[];
@@ -22,10 +29,20 @@ export interface ModifierSources {
 const usableItems = (state: RollState) => state.inventory.filter((item) => item.isKeyItem);
 const presentNpcs = (state: RollState) => state.npcs.filter((npc) => npc.isActive);
 
+function parseRollTag(tag: string): RollTag | null {
+  const parsed = rollTagSchema.safeParse(tag);
+  return parsed.success ? parsed.data : null;
+}
+
 /** The names an action check may cite. List them in its prompt; any other name earns nothing. */
 export function modifierSources(state: RollState): ModifierSources {
   return {
-    traits: [...state.character.traits],
+    traits: state.character.traits.map((trait) => ({
+      name: trait.name,
+      rollTags: trait.rollTags
+        .map((entry) => parseRollTag(entry))
+        .filter((entry): entry is RollTag => entry !== null),
+    })),
     items: usableItems(state).map((item) => item.name),
     npcs: presentNpcs(state).map((npc) => npc.name),
     factions: state.factions.map((faction) => faction.name),
@@ -39,12 +56,18 @@ function findByName<T>(rows: readonly T[], nameOf: (row: T) => string, name: str
   return rows.find((row) => normalize(nameOf(row)) === normalize(name));
 }
 
-/** At most one modifier per source. They stack. */
-export function rollModifiers(roll: RollRequest, state: RollState): RollModifier[] {
-  const modifiers: RollModifier[] = [];
-
-  const trait = findByName(state.character.traits, (name) => name, roll.trait);
-  if (trait) modifiers.push({ source: "trait", label: trait, value: 2 });
+/** At most one modifier per source except traits, which may stack to the cap. */
+export function rollModifiers(
+  roll: RollRequest,
+  state: RollState,
+  fortune: FortuneLedger = { points: 0, spent: 0 },
+): RollModifier[] {
+  const modifiers = traitModifiersForRoll(
+    roll.traits,
+    roll.rollTag,
+    state.character.traits,
+    fortune,
+  );
 
   const item = findByName(usableItems(state), (row) => row.name, roll.item);
   if (item) modifiers.push({ source: "item", label: item.name, value: 2 });
