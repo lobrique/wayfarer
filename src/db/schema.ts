@@ -40,6 +40,7 @@ import {
   type TurnLength,
   type WorldPreset,
 } from "../contracts/settings";
+import type { InventoryUseEffect } from "../contracts/entities";
 import type { Choice, RollResult } from "../contracts/scene";
 import type { KnownFact, StateDiff, WorldBible, WorldSnapshot } from "../contracts/server";
 
@@ -157,11 +158,13 @@ export const characters = pgTable(
     goal: text("goal").notNull().default(""),
     fear: text("fear").notNull().default(""),
     fortunePoints: integer("fortune_points").notNull().default(0),
+    coinBalance: integer("coin_balance").notNull().default(0),
     currentStatus: text("current_status").notNull().default(""),
   },
   (t) => [
     unique("characters_world_id_unique").on(t.worldId),
     check("characters_fortune_points_check", sql`${t.fortunePoints} >= 0`),
+    check("characters_coin_balance_check", sql`${t.coinBalance} >= 0`),
   ],
 );
 
@@ -236,10 +239,16 @@ export const inventoryItems = pgTable(
     description: text("description").notNull().default(""),
     quantity: integer("quantity").notNull().default(1),
     isKeyItem: boolean("is_key_item").notNull().default(false),
+    isUsable: boolean("is_usable").notNull().default(false),
+    useEffect: text("use_effect").$type<InventoryUseEffect | null>(),
   },
   (t) => [
     uniqueIndex("inventory_items_world_name_unique").on(t.worldId, sql`lower(${t.name})`),
     check("inventory_items_quantity_check", sql`${t.quantity} > 0`),
+    check(
+      "inventory_items_use_effect_check",
+      sql`(${t.isUsable} = false and ${t.useEffect} is null) or (${t.isUsable} = true and ${t.useEffect} is not null)`,
+    ),
   ],
 );
 

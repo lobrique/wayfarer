@@ -85,6 +85,13 @@
       "when": 1798540606224,
       "tag": "0011_story_mode_p6_recap",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798541117514,
+      "tag": "0012_story_mode_p7_inventory_coin",
+      "breakpoints": true
     }
   ]
 }
