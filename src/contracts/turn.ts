@@ -62,8 +62,11 @@ export function readTurnEvents(
 }
 
 export const undoRequestSchema = z.object({
-  /** The turn to remove. A second tap finds it gone and gets `stale_turn`. */
-  turnNumber: z.number().int().positive(),
+  /**
+   * Turn to rewind past. Must equal `turnCount` except in Forgiving worlds, where any
+   * earlier turn is valid and later scenes are removed.
+   */
+  turnNumber: z.number().int().nonnegative(),
 });
 export type UndoRequest = z.infer<typeof undoRequestSchema>;
 

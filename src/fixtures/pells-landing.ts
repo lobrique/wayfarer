@@ -38,6 +38,7 @@ const CHAIN = id("c", 1);
 const MARKS = id("c", 2);
 const LAMP = id("c", 3);
 const KEY = id("c", 4);
+const SALVE = id("c", 5);
 const DOCKS = id("d", 1);
 const TOLL_OFFICE = id("d", 2);
 
@@ -77,6 +78,8 @@ const beforeTurn1: WorldSnapshot = {
       description: "Sixty-six feet of iron links, two of them replaced with wire.",
       quantity: 1,
       isKeyItem: false,
+      isUsable: false,
+      useEffect: null,
     },
     {
       id: MARKS,
@@ -84,6 +87,8 @@ const beforeTurn1: WorldSnapshot = {
       description: "Thin river coinage, stamped with a heron.",
       quantity: 14,
       isKeyItem: false,
+      isUsable: false,
+      useEffect: null,
     },
     {
       id: LAMP,
@@ -91,6 +96,17 @@ const beforeTurn1: WorldSnapshot = {
       description: "Tin, with a slide that shuts out all but a sliver of light.",
       quantity: 1,
       isKeyItem: false,
+      isUsable: false,
+      useEffect: null,
+    },
+    {
+      id: SALVE,
+      name: "Tin Salve",
+      description: "A sour-smelling paste in a twist of wax paper.",
+      quantity: 2,
+      isKeyItem: false,
+      isUsable: true,
+      useEffect: "restore_condition",
     },
   ],
   factions: [
@@ -182,6 +198,8 @@ const beforeTurn4: WorldSnapshot = {
       description: "Long-shanked, with a sluice gate engraved on the bow.",
       quantity: 1,
       isKeyItem: true,
+      isUsable: false,
+      useEffect: null,
     },
   ],
   factions: update(beforeTurn3.factions, TOLL_OFFICE, {
@@ -559,6 +577,7 @@ export const pellsLanding: WorldFixture = {
     goal: "",
     fear: "",
     fortunePoints: 0,
+    coinBalance: 12,
     currentStatus: current.player.currentStatus,
   },
   characterTraits: (["Observant", "Silver-Tongued", "Heavy-Handed"] as const).map((name, index) => {
@@ -601,7 +620,11 @@ export const pellsLanding: WorldFixture = {
       factionName: isMara ? "Docks" : isDunstan ? "River Toll Office" : null,
     };
   }),
-  inventory: withWorld(current.inventory),
+  inventory: withWorld(current.inventory).map((item) => ({
+    ...item,
+    isUsable: item.isUsable ?? false,
+    useEffect: item.useEffect ?? null,
+  })),
   factions: withWorld(current.factions),
   scenes,
 };

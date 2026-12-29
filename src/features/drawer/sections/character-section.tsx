@@ -5,9 +5,11 @@ import { SectionHeading, Tag } from "./section-parts";
 export function CharacterSection({
   character,
   world,
+  showAdventure = false,
 }: {
   character: Character;
   world: WorldSummary;
+  showAdventure?: boolean;
 }) {
   return (
     <>
@@ -24,6 +26,14 @@ export function CharacterSection({
           </ul>
         </Detail>
         {character.currentStatus && <Detail term="Condition">{character.currentStatus}</Detail>}
+        {showAdventure && (
+          <>
+            <Detail term="Coin">{character.coinBalance.toLocaleString("en")}</Detail>
+            {character.fortunePoints > 0 && (
+              <Detail term="Fortune today">{character.fortunePoints}</Detail>
+            )}
+          </>
+        )}
         <Detail term="Where">{world.currentLocation}</Detail>
         <Detail term="When">{world.currentTimeLabel}</Detail>
         <Detail term="Turns taken">{world.turnCount}</Detail>

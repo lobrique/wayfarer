@@ -61,6 +61,8 @@ function shouldDisplayStateChange(change: StateChange): boolean {
       return !isPlaceholderStateText(change.name);
     case "status":
       return !isPlaceholderStateText(change.label);
+    case "coin":
+      return change.delta !== 0;
     case "world_ended":
       return !isPlaceholderStateText(change.reason);
   }
@@ -93,6 +95,8 @@ export function formatStateChange(change: StateChange): string {
       return change.name;
     case "status":
       return change.label;
+    case "coin":
+      return change.delta > 0 ? `Coin +${change.delta}` : `Coin ${change.delta}`;
     case "world_ended":
       return change.reason;
   }

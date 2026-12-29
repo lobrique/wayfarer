@@ -52,7 +52,7 @@ describe("apiRoute", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it.each(["not json", "{}", '{"turnNumber":0}'])("answers 400 to %s", async (body) => {
+  it.each(["not json", "{}", '{"turnNumber":-1}'])("answers 400 to %s", async (body) => {
     const route = apiRoute(async (req) => Response.json(await readJson(req, undoRequestSchema)));
     const response = await route(await request(body), { params: Promise.resolve({}) });
     expect(await errorOf(response)).toMatchObject({ status: 400, code: "invalid_request" });

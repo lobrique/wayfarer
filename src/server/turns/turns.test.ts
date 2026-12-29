@@ -464,6 +464,15 @@ describe("consequence enforcement", () => {
       code: "invalid_request",
     });
   });
+
+  it("rewinds to an earlier turn when consequences are Forgiving", async () => {
+    await connection.db
+      .update(worlds)
+      .set({ consequences: "forgiving" })
+      .where(eq(worlds.id, worldId));
+    await undoTurn(worldId, "primary", 3, connection.db);
+    expect((await savedWorld())?.turnCount).toBe(3);
+  });
 });
 
 describe("library isolation", () => {

@@ -13,6 +13,7 @@ import {
   type NpcRow,
 } from "@/db/schema";
 import type { LoveInterestMode } from "@/contracts";
+import { applyCoinDelta } from "@/server/characters/coin";
 import { prepareNpcForInsert } from "@/server/world-data/prepare-npc-row";
 import { findByName } from "./names";
 import { normalizeStateDiffEnding } from "./normalize-ending";
@@ -56,6 +57,23 @@ export async function applyStateDiff(
       .update(characters)
       .set({ currentStatus: diff.playerStatus })
       .where(eq(characters.id, characterId));
+  }
+
+  if (diff.coinDelta !== undefined) {
+    const [character] = await tx
+      .select({ coinBalance: characters.coinBalance })
+      .from(characters)
+      .where(eq(characters.id, characterId));
+    if (character) {
+      const { balance, applied } = applyCoinDelta(character.coinBalance, diff.coinDelta);
+      storedDiff.coinDelta = applied;
+      if (applied !== 0) {
+        await tx
+          .update(characters)
+          .set({ coinBalance: balance })
+          .where(eq(characters.id, characterId));
+      }
+    }
   }
 
   let npcRows = [...snapshot.npcs];
@@ -126,7 +144,12 @@ export async function applyStateDiff(
     } else {
       const [row] = await tx
         .insert(inventoryItems)
-        .values({ worldId, ...gained })
+        .values({
+          worldId,
+          ...gained,
+          isUsable: false,
+          useEffect: null,
+        })
         .returning();
       inventoryRows.push(row!);
     }

@@ -19,7 +19,11 @@ export function captureSnapshot(
       endedAt: world.endedAt?.toISOString() ?? null,
       endedReason: world.endedReason,
     },
-    player: { currentStatus: character.currentStatus },
+    player: {
+      currentStatus: character.currentStatus,
+      fortunePoints: character.fortunePoints,
+      coinBalance: character.coinBalance,
+    },
     npcs: npcs.map((npc) => ({
       id: npc.id,
       name: npc.name,
@@ -46,6 +50,8 @@ export function captureSnapshot(
       description: item.description,
       quantity: item.quantity,
       isKeyItem: item.isKeyItem,
+      isUsable: item.isUsable,
+      useEffect: item.useEffect,
     })),
     factions: factions.map((faction) => ({
       id: faction.id,

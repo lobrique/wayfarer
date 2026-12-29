@@ -13,6 +13,7 @@ function sectionFor(change: StateChange): DrawerSection | null {
     case "reputation":
     case "location":
     case "status":
+    case "coin":
       return "you";
     case "world_ended":
       return null;
