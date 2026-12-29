@@ -23,8 +23,9 @@ export const worldRequest = () => {
     title: generateWorldTitle(preset, titleSeed),
     titleSeed,
     character: { name: "Ansel Birch", bio: "", traits: [...TEST_TRAITS] },
-    openingPremise: null,
+    openingPremise: "A quiet inn waits where the charter road bends into the rain.",
     premiseMode: "surprise",
+    premiseHookType: null,
     settings: {
       tone: "Grounded & Literary",
       structure: "open_sandbox",
