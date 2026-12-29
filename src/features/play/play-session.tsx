@@ -197,7 +197,7 @@ export function PlaySession({
             canUndo={world.turnCount > 0}
             onUndo={() => void handleUndo()}
             busy={busy}
-            errorMessage={error?.message ?? null}
+            error={error}
           />
         ) : (
           <PlayFooter
@@ -211,7 +211,7 @@ export function PlaySession({
             onChoice={(choiceId) => void runTurn({ kind: "choice", choiceId })}
             onFreeform={(text) => void runTurn({ kind: "freeform", text })}
             busy={busy}
-            errorMessage={error?.message ?? null}
+            error={error}
           />
         )
       }

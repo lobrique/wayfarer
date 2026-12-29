@@ -87,6 +87,13 @@ describe("apiRoute", () => {
       message: "OLLAMA_MODEL_FAST is not set.",
       retryable: false,
     });
+    expect(
+      toApiErrorBody(new ModelError("invalid_output", "action_check returned invalid JSON.")),
+    ).toEqual({
+      code: "model_unavailable",
+      message: "action_check returned invalid JSON.",
+      retryable: true,
+    });
   });
 
   it("keeps model errors generic in production", () => {
