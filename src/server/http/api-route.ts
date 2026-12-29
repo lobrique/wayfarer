@@ -47,10 +47,7 @@ export function toApiErrorBody(error: unknown): ApiErrorBody {
       };
     }
     const retryable = error.code !== "misconfigured";
-    if (
-      process.env.NODE_ENV !== "production" &&
-      (error.code === "misconfigured" || error.code === "unavailable")
-    ) {
+    if (process.env.NODE_ENV !== "production") {
       return { code: "model_unavailable", message: error.message, retryable };
     }
     return {

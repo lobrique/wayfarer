@@ -24,7 +24,8 @@
     "db:migrate": "tsx --conditions=react-server scripts/migrate.ts",
     "db:migrate:deploy": "tsx --conditions=react-server scripts/migrate-deploy.ts",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
-    "sync": "pnpm install && pnpm db:migrate && echo \"\\nSync complete (install + migrate). Restart pnpm dev if it is running.\""
+    "sync": "pnpm install && pnpm db:migrate && echo \"\\nSync complete (install + migrate). Restart pnpm dev if it is running.\"",
+    "update:local": "bash scripts/update-local.sh"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.129",
