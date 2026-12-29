@@ -200,7 +200,12 @@ test.describe("changing a world", () => {
 
   test("shows saved status in the settings panel after a change", async ({ page }) => {
     const panel = await openDrawer(page, "Settings");
-    await panel.getByRole("radio", { name: "Realistic" }).click();
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === "PATCH" && response.url().includes("/settings"),
+    );
+    await panel.getByRole("radio", { name: "Hardcore" }).click();
+    await saved;
     await expect(panel.getByRole("status")).toHaveText("Saved. Applies from the next turn.");
   });
 
