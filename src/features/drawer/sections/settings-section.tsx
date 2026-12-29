@@ -86,9 +86,7 @@ export function SettingsSection({
           <p className="mt-1 text-sm text-muted">
             {MODEL_USAGE_COST_HINTS[settings.modelUsageStop]}
           </p>
-          <p className="text-xs text-muted">
-            {typicalTurnBudgetHint(settings.modelUsageStop)}
-          </p>
+          <p className="text-xs text-muted">{typicalTurnBudgetHint(settings.modelUsageStop)}</p>
           <ModelUsageBudgetMeter meter={modelUsageMeter} />
           {failure("modelUsageStop")}
         </div>

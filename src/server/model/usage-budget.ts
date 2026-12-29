@@ -1,5 +1,9 @@
 import "server-only";
-import { billableModelTask, MONTHLY_MODEL_USAGE_BUDGET_UNITS, unitsForSlot } from "@/contracts/model-pricing";
+import {
+  billableModelTask,
+  MONTHLY_MODEL_USAGE_BUDGET_UNITS,
+  unitsForSlot,
+} from "@/contracts/model-pricing";
 import type { ModelUsageMeter } from "@/contracts/model-pricing";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
@@ -59,10 +63,7 @@ export async function recordModelUsage(
   });
 }
 
-export async function loadModelUsageMeter(
-  userId: SessionUserId,
-  db: Db,
-): Promise<ModelUsageMeter> {
+export async function loadModelUsageMeter(userId: SessionUserId, db: Db): Promise<ModelUsageMeter> {
   const { monthKey, periodLabel } = currentUsagePeriod();
   const row = await db.query.userModelUsage.findFirst({
     where: eq(userModelUsage.userId, userId),

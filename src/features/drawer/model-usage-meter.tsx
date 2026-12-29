@@ -7,7 +7,7 @@ export function ModelUsageMeter({ meter }: { meter: ModelUsageMeter }) {
     <div className="mt-4">
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="font-medium">Monthly model usage</span>
-        <span className="tabular-nums text-muted">
+        <span className="text-muted tabular-nums">
           {meter.usedUnits} / {meter.budgetUnits} units
         </span>
       </div>

@@ -35,12 +35,7 @@ export function chooseModelSlot(task: ModelTask, routing: ModelRouting): ModelSl
   }
 }
 
-function narrationSlot({
-  usageStop,
-  deepScene,
-  sceneKind,
-  isPivotal,
-}: ModelRouting): ModelSlot {
+function narrationSlot({ usageStop, deepScene, sceneKind, isPivotal }: ModelRouting): ModelSlot {
   if (deepScene) return "dialogue";
   switch (usageStop) {
     case "saver":

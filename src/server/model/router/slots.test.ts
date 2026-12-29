@@ -37,9 +37,9 @@ const TABLE: Row[] = [
 
 describe("chooseModelSlot", () => {
   it.each(TABLE)("%s with %o: %s, %s, %s, %s", (task, hints, ...expected) => {
-    expect(
-      STOPS.map((usageStop) => chooseModelSlot(task, { usageStop, ...hints })),
-    ).toEqual(expected);
+    expect(STOPS.map((usageStop) => chooseModelSlot(task, { usageStop, ...hints }))).toEqual(
+      expected,
+    );
   });
 });
 
