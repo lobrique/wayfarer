@@ -15,6 +15,8 @@ import {
 export const apiPaths = {
   /** POST createWorldRequest -> stream of createWorldEvent */
   worlds: () => "/api/worlds",
+  /** DELETE -> 204 when the world is removed from this library */
+  world: (worldId: string) => `/api/worlds/${worldId}`,
   /** POST generateCustomTraitRequest -> generatedCustomTrait */
   customTrait: () => "/api/traits/custom",
   /** PATCH updateSettingsRequest -> worldSettings */

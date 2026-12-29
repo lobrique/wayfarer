@@ -1,7 +1,8 @@
-import { BookOpen, MapPin, Play, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
-import type { LibraryData, WorldSummary } from "@/contracts";
+import type { LibraryData } from "@/contracts";
 import { PresetScene } from "@/features/creator/preset-scene";
+import { LibraryWorldCard } from "./library-world-card";
 
 export function Library({ data }: { data: LibraryData }) {
   const isEmpty = data.worlds.length === 0;
@@ -24,7 +25,7 @@ export function Library({ data }: { data: LibraryData }) {
       ) : (
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {data.worlds.map((world) => (
-            <WorldCard key={world.id} world={world} />
+            <LibraryWorldCard key={world.id} world={world} />
           ))}
         </ul>
       )}
@@ -44,52 +45,5 @@ function EmptyLibrary() {
         </p>
       </div>
     </div>
-  );
-}
-
-function turnsLabel(turnCount: number): string {
-  if (turnCount === 0) return "Just begun";
-  return turnCount === 1 ? "1 turn" : `${turnCount} turns`;
-}
-
-function WorldCard({ world }: { world: WorldSummary }) {
-  const action = world.ending ? "Read" : "Resume";
-  const ActionIcon = world.ending ? BookOpen : Play;
-
-  return (
-    <li className="relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface hover:border-accent">
-      <PresetScene preset={world.preset} className="h-20 w-full" />
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex flex-wrap gap-2 text-xs font-medium">
-          <span className="rounded-full border border-line px-2.5 py-1 text-muted">
-            {world.genre}
-          </span>
-          {world.ending && (
-            <span className="rounded-full border border-danger px-2.5 py-1 text-danger">Ended</span>
-          )}
-        </div>
-        <h2 className="mt-3 font-serif text-xl leading-snug font-medium wrap-anywhere">
-          {world.title}
-        </h2>
-        <p className="mt-1.5 flex gap-1.5 text-sm text-muted">
-          <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span className="min-w-0 wrap-anywhere">
-            {world.currentLocation} · {world.currentTimeLabel}
-          </span>
-        </p>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-          <span className="text-sm text-muted">{turnsLabel(world.turnCount)}</span>
-          {/* Its hit area covers the whole card. */}
-          <Link
-            href={`/worlds/${world.id}`}
-            aria-label={`${action} ${world.title}`}
-            className="btn-primary after:absolute after:inset-0"
-          >
-            <ActionIcon aria-hidden className="size-4" />
-            {action}
-          </Link>
-        </div>
-      </div>
-    </li>
   );
 }
