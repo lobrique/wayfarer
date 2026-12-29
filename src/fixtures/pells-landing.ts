@@ -2,17 +2,19 @@ import "server-only";
 import type { Choice, RollResult } from "@/contracts";
 import { emptyStateDiff, type StateDiff, type WorldSnapshot } from "@/contracts/server";
 import type {
+  CharacterRow,
+  CharacterTraitRow,
   FactionRow,
   InventoryItemRow,
   NpcRow,
-  PlayerRow,
   SceneRow,
   WorldRow,
 } from "@/db/schema";
 
 export interface WorldFixture {
   world: WorldRow;
-  player: PlayerRow;
+  character: CharacterRow;
+  characterTraits: CharacterTraitRow[];
   npcs: NpcRow[];
   inventory: InventoryItemRow[];
   factions: FactionRow[];
@@ -24,6 +26,10 @@ const id = (kind: string, n: number) =>
   `${kind.padEnd(8, "0")}-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 const WORLD_ID = id("a", 1);
+const CHARACTER_ID = id("9", 1);
+const TRAIT_OBSERVANT = id("e", 1);
+const TRAIT_SILVER = id("e", 2);
+const TRAIT_HEAVY = id("e", 3);
 const MARA = id("b", 1);
 const DUNSTAN = id("b", 2);
 const QUILL = id("b", 3);
@@ -528,14 +534,55 @@ export const pellsLanding: WorldFixture = {
     createdAt: at(0),
     updatedAt: at(20),
   },
-  player: {
-    id: id("9", 1),
+  character: {
+    id: CHARACTER_ID,
     worldId: WORLD_ID,
     name: "Ines Corrow",
     bio: "A surveyor who left the capital's map office after correcting a border someone important preferred wrong.",
-    traits: ["Observant", "Silver-Tongued", "Heavy-Handed"],
-    ...current.player,
+    pronouns: "she/her",
+    goal: "",
+    fear: "",
+    fortunePoints: 0,
+    currentStatus: current.player.currentStatus,
   },
+  characterTraits: [
+    {
+      id: TRAIT_OBSERVANT,
+      characterId: CHARACTER_ID,
+      traitId: null,
+      name: "Observant",
+      type: "strength",
+      rollTags: [],
+      modifier: 2,
+      npcReaction: "",
+      downside: "",
+      isCustom: true,
+    },
+    {
+      id: TRAIT_SILVER,
+      characterId: CHARACTER_ID,
+      traitId: null,
+      name: "Silver-Tongued",
+      type: "strength",
+      rollTags: [],
+      modifier: 2,
+      npcReaction: "",
+      downside: "",
+      isCustom: true,
+    },
+    {
+      id: TRAIT_HEAVY,
+      characterId: CHARACTER_ID,
+      traitId: null,
+      name: "Heavy-Handed",
+      type: "strength",
+      rollTags: [],
+      modifier: 2,
+      npcReaction: "",
+      downside: "",
+      isCustom: true,
+    },
+  ],
   npcs: withWorld(current.npcs).map((npc) => ({
     ...npc,
     coreTraits: null,

@@ -93,17 +93,46 @@ export const worlds = pgTable(
   ],
 );
 
-export const players = pgTable(
-  "players",
+export type CharacterTraitType = "strength" | "flaw";
+
+export const characters = pgTable(
+  "characters",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     worldId: worldId(),
     name: text("name").notNull(),
     bio: text("bio").notNull().default(""),
-    traits: jsonb("traits").$type<string[]>().notNull(),
+    /** Preset value such as "they/them", or a custom pronoun string. */
+    pronouns: text("pronouns").notNull().default("they/them"),
+    goal: text("goal").notNull().default(""),
+    fear: text("fear").notNull().default(""),
+    fortunePoints: integer("fortune_points").notNull().default(0),
     currentStatus: text("current_status").notNull().default(""),
   },
-  (t) => [unique("players_world_id_unique").on(t.worldId)],
+  (t) => [
+    unique("characters_world_id_unique").on(t.worldId),
+    check("characters_fortune_points_check", sql`${t.fortunePoints} >= 0`),
+  ],
+);
+
+export const characterTraits = pgTable(
+  "character_traits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    /** Preset pool id when the trait came from a pack. Null for legacy backfill rows. */
+    traitId: uuid("trait_id"),
+    name: text("name").notNull(),
+    type: text("type").$type<CharacterTraitType>().notNull(),
+    rollTags: text("roll_tags").array().notNull().default([]),
+    modifier: smallint("modifier").notNull(),
+    npcReaction: text("npc_reaction").notNull().default(""),
+    downside: text("downside").notNull().default(""),
+    isCustom: boolean("is_custom").notNull().default(false),
+  },
+  (t) => [check("character_traits_type_check", oneOf(t.type, ["strength", "flaw"] as const))],
 );
 
 export const npcs = pgTable(
@@ -203,15 +232,23 @@ export const unlockAttempts = pgTable("unlock_attempts", {
 });
 
 export const worldsRelations = relations(worlds, ({ one, many }) => ({
-  player: one(players),
+  character: one(characters),
   npcs: many(npcs),
   inventory: many(inventoryItems),
   factions: many(factionsReputation),
   scenes: many(scenes),
 }));
 
-export const playersRelations = relations(players, ({ one }) => ({
-  world: one(worlds, { fields: [players.worldId], references: [worlds.id] }),
+export const charactersRelations = relations(characters, ({ one, many }) => ({
+  world: one(worlds, { fields: [characters.worldId], references: [worlds.id] }),
+  traits: many(characterTraits),
+}));
+
+export const characterTraitsRelations = relations(characterTraits, ({ one }) => ({
+  character: one(characters, {
+    fields: [characterTraits.characterId],
+    references: [characters.id],
+  }),
 }));
 export const npcsRelations = relations(npcs, ({ one }) => ({
   world: one(worlds, { fields: [npcs.worldId], references: [worlds.id] }),
@@ -227,7 +264,8 @@ export const scenesRelations = relations(scenes, ({ one }) => ({
 }));
 
 export type WorldRow = typeof worlds.$inferSelect;
-export type PlayerRow = typeof players.$inferSelect;
+export type CharacterRow = typeof characters.$inferSelect;
+export type CharacterTraitRow = typeof characterTraits.$inferSelect;
 export type NpcRow = typeof npcs.$inferSelect;
 export type InventoryItemRow = typeof inventoryItems.$inferSelect;
 export type FactionRow = typeof factionsReputation.$inferSelect;

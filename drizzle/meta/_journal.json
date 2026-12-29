@@ -22,6 +22,13 @@
       "when": 1798527479505,
       "tag": "0002_romance_presets",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798527886531,
+      "tag": "0003_character_schema_c1",
+      "breakpoints": true
     }
   ]
 }

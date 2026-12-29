@@ -79,7 +79,8 @@ describe("schema", () => {
     const { db } = connection;
     await db.delete(schema.worlds).where(eq(schema.worlds.id, world.id));
     for (const table of [
-      schema.players,
+      schema.characters,
+      schema.characterTraits,
       schema.npcs,
       schema.inventoryItems,
       schema.factionsReputation,

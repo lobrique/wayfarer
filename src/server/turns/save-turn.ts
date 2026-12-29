@@ -7,7 +7,7 @@ import {
   factionsReputation,
   inventoryItems,
   npcs,
-  players,
+  characters,
   scenes,
   worlds,
   type FactionRow,
@@ -21,7 +21,7 @@ import { captureSnapshot } from "./snapshot";
 
 export interface SaveTurnInput {
   worldId: string;
-  playerId: string;
+  characterId: string;
   requestId: string;
   turnNumber: number;
   userAction: string;
@@ -46,20 +46,20 @@ export async function saveTurn(input: SaveTurnInput, db: Db) {
         throw new ApiError("stale_turn", "That turn has passed.");
       }
 
-      const [player, npcRows, inventory, factions] = await Promise.all([
-        tx.query.players.findFirst({ where: eq(players.worldId, input.worldId) }),
+      const [character, npcRows, inventory, factions] = await Promise.all([
+        tx.query.characters.findFirst({ where: eq(characters.worldId, input.worldId) }),
         tx.query.npcs.findMany({ where: eq(npcs.worldId, input.worldId) }),
         tx.query.inventoryItems.findMany({ where: eq(inventoryItems.worldId, input.worldId) }),
         tx.query.factionsReputation.findMany({
           where: eq(factionsReputation.worldId, input.worldId),
         }),
       ]);
-      if (!player) throw new Error("player missing during save");
+      if (!character) throw new Error("character missing during save");
 
       const { storedDiff } = await applyStateDiff(
         tx,
         input.worldId,
-        player.id,
+        character.id,
         {
           npcs: npcRows,
           inventory,
@@ -134,10 +134,10 @@ export async function saveTurn(input: SaveTurnInput, db: Db) {
 
 export function buildStateBefore(
   world: Parameters<typeof captureSnapshot>[0],
-  player: Parameters<typeof captureSnapshot>[1],
+  character: Parameters<typeof captureSnapshot>[1],
   npcs: NpcRow[],
   inventory: InventoryItemRow[],
   factions: FactionRow[],
 ): WorldSnapshot {
-  return captureSnapshot(world, player, npcs, inventory, factions);
+  return captureSnapshot(world, character, npcs, inventory, factions);
 }

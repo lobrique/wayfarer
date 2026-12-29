@@ -3,7 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { UndoResponse } from "@/contracts";
 import { getDb, type Db } from "@/db/client";
-import { players, scenes, worlds } from "@/db/schema";
+import { characters, scenes, worlds } from "@/db/schema";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
@@ -41,13 +41,15 @@ export async function undoTurn(
       throw new ApiError("stale_turn", "That turn has passed.");
     }
 
-    const player = await tx.query.players.findFirst({ where: eq(players.worldId, worldId) });
-    if (!player) throw worldNotFound();
+    const character = await tx.query.characters.findFirst({
+      where: eq(characters.worldId, worldId),
+    });
+    if (!character) throw worldNotFound();
 
     const written = scene.stateDiff.rollingSummaryWritten;
     const restoreSummary = written !== undefined && world.rollingSummary === written;
 
-    await restoreSnapshot(tx, worldId, player.id, scene.stateBefore, restoreSummary);
+    await restoreSnapshot(tx, worldId, character.id, scene.stateBefore, restoreSummary);
     await tx.delete(scenes).where(eq(scenes.id, scene.id));
 
     const [previous] = await tx.query.scenes.findMany({

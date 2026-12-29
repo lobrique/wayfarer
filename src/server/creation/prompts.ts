@@ -1,6 +1,7 @@
 import "server-only";
 import type { CreateWorldRequest, WorldPreset } from "@/contracts";
 import type { GeneratedWorld } from "@/contracts/server";
+import { encodePronouns } from "@/server/characters/pronouns";
 import { describeSettings, gameMasterPrompt } from "./game-master";
 
 const PRESETS: Record<WorldPreset, string> = {
@@ -27,11 +28,15 @@ const PRESETS: Record<WorldPreset, string> = {
   custom: "Blank canvas: no template. Take genre and setting from the premise.",
 };
 
-function describePlayer({ player }: CreateWorldRequest): string {
+function describeCharacter({ character }: CreateWorldRequest): string {
+  const pronouns = encodePronouns(character.pronouns);
   return [
-    `Name: ${player.name}`,
-    `Background: ${player.bio || "Not given. Leave room for the player to decide."}`,
-    `Traits: ${player.traits.join(", ")}`,
+    `Name: ${character.name}`,
+    `Pronouns: ${pronouns}`,
+    `Background: ${character.bio || "Not given. Leave room for the player to decide."}`,
+    `Goal: ${character.goal || "Not stated yet"}`,
+    `Fear: ${character.fear || "Not stated yet"}`,
+    `Traits: ${character.traits.join(", ")}`,
   ].join("\n");
 }
 
@@ -69,7 +74,7 @@ ${describeSettings(request.settings)}`,
     user: `Template: ${PRESETS[request.preset]}
 
 Player character:
-${describePlayer(request)}
+${describeCharacter(request)}
 
 Opening premise from the player: ${request.openingPremise ?? "None. Surprise them."}`,
   };
@@ -90,7 +95,7 @@ Locations:
 ${bible.locations.map(({ name, description }) => `- ${name}: ${description}`).join("\n")}
 
 Player character:
-${describePlayer(request)}
+${describeCharacter(request)}
 Condition: ${world.playerStatus}
 Carrying: ${world.inventory.map((item) => `${item.name} (${item.quantity})`).join(", ")}
 

@@ -4,7 +4,7 @@ import type {
   Faction,
   InventoryItem,
   Npc,
-  Player,
+  Character,
   Scene,
   StateChange,
   WorldSettings,
@@ -15,10 +15,13 @@ import type {
   FactionRow,
   InventoryItemRow,
   NpcRow,
-  PlayerRow,
+  CharacterRow,
+  CharacterTraitRow,
   SceneRow,
   WorldRow,
 } from "@/db/schema";
+import { decodePronouns } from "@/server/characters/pronouns";
+import { traitNamesFromRows } from "@/server/characters/traits";
 
 // The only place database rows become client-facing types. Every field is copied
 // by name so a new column stays on the server until someone adds it here.
@@ -55,13 +58,17 @@ export function toWorldSettings(row: WorldRowForClient): WorldSettings {
   };
 }
 
-export function toPlayer(row: PlayerRow): Player {
+export function toCharacter(row: CharacterRow, traitRows: readonly CharacterTraitRow[]): Character {
   return {
     id: row.id,
     name: row.name,
     bio: row.bio,
-    traits: row.traits,
+    pronouns: decodePronouns(row.pronouns),
+    goal: row.goal,
+    fear: row.fear,
+    traits: traitNamesFromRows(traitRows),
     currentStatus: row.currentStatus,
+    fortunePoints: row.fortunePoints,
   };
 }
 
@@ -154,14 +161,15 @@ export function toScene(row: Omit<SceneRow, "stateBefore">): Scene {
 
 export function toDrawerData(row: {
   world: WorldRowForClient;
-  player: PlayerRow;
+  character: CharacterRow;
+  traits: CharacterTraitRow[];
   npcs: NpcRow[];
   inventory: InventoryItemRow[];
   factions: FactionRow[];
 }): DrawerData {
   return {
     world: toWorldSummary(row.world),
-    player: toPlayer(row.player),
+    character: toCharacter(row.character, row.traits),
     npcs: row.npcs.map(toNpc),
     inventory: row.inventory.map(toInventoryItem),
     factions: row.factions.map(toFaction),

@@ -12,9 +12,9 @@ function visibleFacts(facts: KnownFact[]) {
 }
 
 function worldBrief(ctx: TurnContext): string {
-  const { world, bible, player, npcs, inventory, factions } = ctx;
+  const { world, bible, character, traitNames, npcs, inventory, factions } = ctx;
   const rollState = {
-    player,
+    character: { traits: traitNames },
     inventory,
     npcs,
     factions,
@@ -30,9 +30,11 @@ ${bible.rules.map((rule) => `- ${rule}`).join("\n")}
 Story so far:
 ${world.rollingSummary || "Nothing yet."}
 
-Player character: ${player.name}
-Traits: ${player.traits.join(", ")}
-Condition: ${player.currentStatus}
+Player character: ${character.name} (${character.pronouns})
+Traits: ${traitNames.join(", ") || "None"}
+Goal: ${character.goal || "Not stated"}
+Fear: ${character.fear || "Not stated"}
+Condition: ${character.currentStatus}
 Carrying: ${inventory.map((item) => `${item.name} (${item.quantity})`).join(", ") || "Nothing"}
 
 People:

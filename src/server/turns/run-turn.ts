@@ -63,7 +63,7 @@ export async function runTurn(
   const userAction = describeUserAction(request.action, ctx.latestScene);
   const stateBefore = buildStateBefore(
     ctx.world,
-    ctx.player,
+    ctx.character,
     ctx.npcs,
     ctx.inventory,
     ctx.factions,
@@ -82,7 +82,7 @@ export async function runTurn(
   });
 
   const rollState: RollState = {
-    player: ctx.player,
+    character: { traits: ctx.traitNames },
     inventory: ctx.inventory,
     npcs: ctx.npcs,
     factions: ctx.factions,
@@ -143,7 +143,7 @@ export async function runTurn(
   const saved = await saveTurn(
     {
       worldId,
-      playerId: ctx.player.id,
+      characterId: ctx.character.id,
       requestId: request.requestId,
       turnNumber: request.turnNumber,
       userAction,

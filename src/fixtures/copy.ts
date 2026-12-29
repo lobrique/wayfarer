@@ -39,7 +39,7 @@ export function copyOpeningWorldFixture(
       endedAt: null,
       endedReason: null,
     },
-    player: { ...copy.player, currentStatus: "Footsore, otherwise well" },
+    character: { ...copy.character, currentStatus: "Footsore, otherwise well" },
     npcs: [
       {
         ...mara,

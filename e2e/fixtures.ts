@@ -14,7 +14,7 @@ export const partnerPasscode = () => process.env.E2E_PARTNER_PASSCODE!;
 export const worldRequest = () => ({
   requestId: randomUUID(),
   preset: "custom",
-  player: { name: "Ansel Birch", bio: "", traits: ["Observant", "Stubborn"] },
+  character: { name: "Ansel Birch", bio: "", traits: ["Observant", "Stubborn"] },
   openingPremise: null,
   settings: {
     tone: "Grounded & Literary",

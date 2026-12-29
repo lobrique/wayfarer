@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { playerInputSchema } from "./entities";
+import { characterInputSchema } from "./entities";
 import { apiErrorSchema } from "./errors";
 import { mechanicsModeSchema, worldPresetSchema, worldSettingsSchema } from "./settings";
 
@@ -23,7 +23,7 @@ export const createWorldRequestSchema = z.object({
   /** Stored on the opening scene, so a double tap on Create cannot make two worlds. */
   requestId: z.uuid(),
   preset: worldPresetSchema,
-  player: playerInputSchema,
+  character: characterInputSchema,
   /** The player's own pitch. Null means "Surprise Me". */
   openingPremise: z.string().trim().min(1).max(2000).nullable(),
   settings: worldSettingsSchema,

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   createWorldRequestSchema,
-  playerInputSchema,
+  characterInputSchema,
   worldPresetSchema,
   worldSettingsSchema,
   type CreateWorldRequest,
@@ -20,7 +20,7 @@ const draftSchema = z.object({
   preset: worldPresetSchema,
   name: z.string(),
   bio: z.string(),
-  traits: playerInputSchema.shape.traits.min(0),
+  traits: characterInputSchema.shape.traits.min(0),
   hasOwnPremise: z.boolean(),
   premise: z.string(),
   /** Tone may be blank while the player types their own. */
@@ -106,7 +106,7 @@ export function toRequest(draft: Draft): CreateWorldRequest {
   return createWorldRequestSchema.parse({
     requestId: draft.requestId,
     preset: draft.preset,
-    player: { name: draft.name, bio: draft.bio, traits: draft.traits },
+    character: { name: draft.name, bio: draft.bio, traits: draft.traits },
     openingPremise: draft.hasOwnPremise ? draft.premise : null,
     settings: draft.settings,
   });
