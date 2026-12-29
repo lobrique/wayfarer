@@ -137,6 +137,22 @@ const defaultResponders: Record<ModelTask, FakeResponder> = {
 
   library_teaser: (request) => teaserFromFirstSentence(lastUserMessage(request)),
 
+  play_recap: (request) => {
+    const narrative = /Latest scene:\n\n([\s\S]+)/.exec(lastUserMessage(request))?.[1] ?? "";
+    const summary =
+      /Story so far[^\n]*:\n([\s\S]*?)\n\nLatest scene:/.exec(lastUserMessage(request))?.[1] ?? "";
+    const place = /Place: (.+)/.exec(lastUserMessage(request))?.[1] ?? "where you left off";
+    const hook =
+      summary.trim() ||
+      narrative
+        .trim()
+        .split("\n")
+        .find((line) => line.trim())
+        ?.trim() ||
+      "You pick up the thread of the story.";
+    return `You are back in ${place}. ${hook}`.slice(0, 500);
+  },
+
   custom_trait: (request) => {
     const type = /Trait type: (strength|flaw)/.exec(lastUserMessage(request))?.[1] ?? "strength";
     const hint = /Player hint: (.+)/.exec(lastUserMessage(request))?.[1];

@@ -109,6 +109,8 @@ export async function duplicateWorld(
           bannerSeed,
           lastPlayedAt: copiedAt,
           lastTeaser: source.lastTeaser,
+          lastOpenedAt: null,
+          recapCache: null,
         })
         .returning({ id: worlds.id });
       const newWorldId = worldRow!.id;

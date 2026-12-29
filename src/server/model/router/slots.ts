@@ -28,6 +28,7 @@ export function chooseModelSlot(task: ModelTask, routing: ModelRouting): ModelSl
     case "scene_outcome":
     case "summary":
     case "library_teaser":
+    case "play_recap":
     case "custom_trait":
     case "tone_preview":
     case "premise_preview":

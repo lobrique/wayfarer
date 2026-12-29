@@ -542,6 +542,8 @@ export const pellsLanding: WorldFixture = {
     titleSeed: 1_482_736_441,
     bannerSeed: 2_039_184_225,
     lastPlayedAt: at(20),
+    lastOpenedAt: null,
+    recapCache: null,
     lastTeaser: "",
     deletedAt: null,
     userId: "primary",
