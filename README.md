@@ -62,9 +62,24 @@ On the same machine and the same local database (unset `DATABASE_URL` or keep yo
 
 **Production or any HTTPS deploy:** Open the site in Safari, tap Share, then **Add to Home Screen**. The installed PWA may ask for the passcode again.
 
-**Dev over Wi‑Fi (optional):** Run `pnpm dev -- --hostname 0.0.0.0`, open `http://<your-lan-ip>:3000` on the phone, and set `ALLOWED_DEV_ORIGINS` in `.env.local` to that hostname (no `http://` or port). Restart dev after editing. Without the allowlist, Next.js blocks dev assets from the LAN IP and pages such as **New world** can look stuck on a loading skeleton even though `localhost` on your Mac works. Patterns and examples are in `.env.example`.
+**Dev over Wi‑Fi (optional):** Run `pnpm dev:lan` (or `pnpm dev -- --hostname 0.0.0.0`), open `http://<your-lan-ip>:3000` on the phone (or the same URL on your Mac to test), and set `ALLOWED_DEV_ORIGINS` in `.env.local` to that LAN IP hostname — not `localhost`. Restart dev after editing; on startup you should see `[wayfarer] allowedDevOrigins: …` in the terminal. Without the allowlist, Next.js returns **403** for `/_next/*` while document routes still return **200**, so **New world** looks stuck on gray loading bars even though the dev log shows `GET /worlds/new 200`. Wildcards and examples are in `.env.example`.
 
 Add to Home Screen over plain HTTP on a LAN dev URL is unreliable; use HTTPS on Vercel (or similar) for the install you keep.
+
+### Stuck loading skeleton on LAN dev (`/worlds/new`)
+
+The new-world page is a client form. The server intentionally renders placeholder bars until JavaScript hydrates (`WorldCreator`). If dev assets are blocked, the document loads but hydration never runs.
+
+1. **Network (same tab, LAN URL):** Reload and filter for `_next`. Failed script or chunk requests with status **403** mean `ALLOWED_DEV_ORIGINS` is missing, wrong, or dev was not restarted after `.env.local` changed. Fix: `ALLOWED_DEV_ORIGINS=<lan-ip>` (or `192.168.1.*`), `pnpm dev:lan`, confirm the `[wayfarer] allowedDevOrigins` line on startup. `--hostname 0.0.0.0` is for reachability from other devices; the allowlist fixes asset blocking for any non-`localhost` hostname, including opening the Network URL on the same Mac.
+2. **Console:** If `_next/static` scripts are **200** or **304** but Firefox repeats `can't connect to ws://…/_next/hmr`, that is **Turbopack hot reload only** — it does not block the new-world form after the first load. Reload manually after code changes. For everyday work on the Mac when Cursor is not stealing `localhost`, use `http://127.0.0.1:3000` (or `localhost`) so HMR uses loopback. Other red errors after scripts load point to a runtime bug.
+3. **Schema:** If only some API routes fail, run `pnpm db:migrate` after pulling (C1+). `/worlds/new` does not need migrations to render; a migrate gap will not cause this skeleton by itself.
+
+#### Firefox on a LAN IP (`ws://192.168.x.x:…/_next/hmr`)
+
+Recent Firefox applies **Local Network Access** to WebSockets. A tab on `http://192.168.1.241:3000` may load the page and all `/_next/static` chunks while the HMR socket still fails — noisy console, but the UI should render once static assets succeed.
+
+- **When you need fast refresh on the Mac:** prefer `http://127.0.0.1:3000` after clearing Cursor port forwards (see [Empty reply](#empty-reply-or-no-lines-in-the-pnpm-dev-terminal)).
+- **When you need the LAN URL** (phone on Wi‑Fi, or testing the Network address): run `pnpm dev:lan`, keep `ALLOWED_DEV_ORIGINS` set to that IP, and in Firefox allow local-network access when prompted (Settings → Privacy & Security → Permissions → **Devices on your local network**, or the site permission). If there is no prompt, `about:config` → `network.lna.websocket.enabled` = `false` is a dev-only workaround ([Mozilla docs](https://support.mozilla.org/kb/control-personal-device-local-network-permissions-firefox)).
 
 ## Gemini production checklist
 

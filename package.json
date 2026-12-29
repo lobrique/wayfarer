@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:lan": "next dev --hostname 0.0.0.0",
     "build": "next build",
     "vercel-build": "pnpm db:migrate:deploy && next build",
     "start": "next start",

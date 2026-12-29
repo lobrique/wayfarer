@@ -1,14 +1,11 @@
 import type { NextConfig } from "next";
+import { allowedDevOriginsFromEnv } from "./src/server/http/allowed-dev-origins";
 
-/** Hostnames only — no scheme or port. Comma-separated in ALLOWED_DEV_ORIGINS. */
-function allowedDevOriginsFromEnv(): string[] | undefined {
-  const raw = process.env.ALLOWED_DEV_ORIGINS?.trim();
-  if (!raw) return undefined;
-  const origins = raw
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
-  return origins.length > 0 ? origins : undefined;
+const allowedDevOrigins = allowedDevOriginsFromEnv();
+if (process.env.NODE_ENV === "development" && allowedDevOrigins?.length) {
+  console.log(
+    `[wayfarer] allowedDevOrigins: ${allowedDevOrigins.join(", ")} (from ALLOWED_DEV_ORIGINS)`,
+  );
 }
 
 const securityHeaders = [
@@ -19,7 +16,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: allowedDevOriginsFromEnv(),
+  allowedDevOrigins,
   poweredByHeader: false,
   // AGENTS.md is written by hand; stop `next dev` from adding its own sections.
   agentRules: false,
