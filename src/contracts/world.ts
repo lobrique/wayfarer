@@ -25,13 +25,23 @@ export const worldSummarySchema = z.object({
   ending: worldEndingSchema.nullable(),
   /** Stable after create; drives the library card banner on the client. */
   bannerSeed: z.number().int().positive(),
+  /** One-line library hook; updated after each saved turn. */
+  lastTeaser: z.string(),
+  /** When the player last took a turn (or created the world). */
+  lastPlayedAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
 export type WorldSummary = z.infer<typeof worldSummarySchema>;
 
+export const libraryWorldSummarySchema = worldSummarySchema.extend({
+  /** Protagonist name when character data is available (library only). */
+  characterName: z.string().min(1).nullable(),
+});
+export type LibraryWorldSummary = z.infer<typeof libraryWorldSummarySchema>;
+
 export const libraryDataSchema = z.object({
   /** Most recently played first. */
-  worlds: z.array(worldSummarySchema),
+  worlds: z.array(libraryWorldSummarySchema),
 });
 export type LibraryData = z.infer<typeof libraryDataSchema>;
 

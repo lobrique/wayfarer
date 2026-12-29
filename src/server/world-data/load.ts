@@ -33,9 +33,19 @@ export async function loadLibrary(userId: SessionUserId, db?: Db): Promise<Libra
   const rows = await (db ?? (await getDb())).query.worlds.findMany({
     columns: { worldBible: false },
     where: activeLibraryWorlds(userId),
-    orderBy: desc(worlds.updatedAt),
+    orderBy: desc(worlds.lastPlayedAt),
+    with: {
+      character: {
+        columns: { name: true },
+      },
+    },
   });
-  return { worlds: rows.map(toWorldSummary) };
+  return {
+    worlds: rows.map((row) => ({
+      ...toWorldSummary(row),
+      characterName: row.character?.name ?? null,
+    })),
+  };
 }
 
 /** The latest scenes, or those before a turn when paging back. Empty when this user does not own the world. */

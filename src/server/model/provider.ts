@@ -12,6 +12,7 @@ import type { ModelUsageStop } from "@/contracts";
  * | `scene_outcome` | `generateObject` | `sceneOutcomeSchema`                 |
  * | `narration`     | `streamText`     | prose                                |
  * | `summary`       | `generateText`   | prose, replaces the rolling summary  |
+ * | `library_teaser`| `generateText`   | one-line library card hook           |
  * | `custom_trait`  | `generateObject` | `generatedCustomTraitSchema` (free)  |
  * | `tone_preview`  | `generateObject` | `generatedTonePreviewSchema` (free)    |
  */
@@ -21,6 +22,7 @@ export type ModelTask =
   | "scene_outcome"
   | "narration"
   | "summary"
+  | "library_teaser"
   | "custom_trait"
   | "tone_preview";
 
