@@ -48,9 +48,10 @@ const READ_ONLY_SETTINGS = new Set<SettingName>([
   "twistRevealNote",
 ]);
 
-const STATUS_TEXT = {
+const STATUS_TEXT: Record<SettingsEditor["status"], string> = {
   idle: "Changes save right away and apply from the next turn.",
   saving: "Saving…",
+  saved: "Saved. Applies from the next turn.",
 };
 
 export function SettingsSection({
@@ -89,7 +90,7 @@ export function SettingsSection({
     <>
       <SectionHeading>World Settings</SectionHeading>
       <p role="status" className="mt-1 text-sm text-muted">
-        {STATUS_TEXT[editor.status === "saving" ? "saving" : "idle"]}
+        {STATUS_TEXT[editor.status]}
       </p>
 
       {editableChanged && (
@@ -126,14 +127,31 @@ export function SettingsSection({
           {failure("modelUsageStop")}
         </div>
         {showAdventureRules && (
-          <OptionGroup
-            name="rngFrequency"
-            options={RNG_FREQUENCY}
-            settings={settings}
-            onChange={save}
-            failure={failure("rngFrequency")}
-            changed={changed("rngFrequency")}
-          />
+          <>
+            <OptionGroup
+              name="rngFrequency"
+              options={RNG_FREQUENCY}
+              settings={settings}
+              onChange={save}
+              failure={failure("rngFrequency")}
+              changed={changed("rngFrequency")}
+            />
+            {settings.rngFrequency !== "off" && (
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={settings.tapToRoll}
+                  onChange={(event) => save("tapToRoll", event.target.checked)}
+                  className="size-5 accent-accent"
+                />
+                <span>
+                  Tap to roll (reveal the d20 yourself before narration)
+                  <ChangedMarker changed={changed("tapToRoll")} />
+                </span>
+              </label>
+            )}
+            {failure("tapToRoll")}
+          </>
         )}
         <ToneField
           preset={preset}
@@ -184,6 +202,19 @@ export function SettingsSection({
           failure={failure("turnLength")}
           changed={changed("turnLength")}
         />
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={settings.turnLengthAdaptive}
+            onChange={(event) => save("turnLengthAdaptive", event.target.checked)}
+            className="size-5 accent-accent"
+          />
+          <span>
+            Adaptive turn length (story can stretch or shorten when the moment needs it)
+            <ChangedMarker changed={changed("turnLengthAdaptive")} />
+          </span>
+        </label>
+        {failure("turnLengthAdaptive")}
         <p className="text-sm text-muted">
           Romance is for adults 18+. Intimacy stays within the heat level you pick.
         </p>
