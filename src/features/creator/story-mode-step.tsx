@@ -4,7 +4,7 @@ import { isRuleChangedFromPreset } from "@/features/rules/preset-diff";
 import { changeSettings } from "./draft";
 import { CHOICE } from "./fields";
 import { STORY_MODES } from "./options";
-import type { StepProps } from "./world-creator";
+import type { StepProps } from "./creator-wizard";
 
 export function StoryModeStep({ draft, onChange }: StepProps) {
   const { settings, preset } = draft;

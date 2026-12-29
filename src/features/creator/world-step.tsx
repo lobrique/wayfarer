@@ -4,7 +4,7 @@ import { choosePreset, editDraft, reshuffleTitle } from "./draft";
 import { CHOICE, FieldError, INPUT } from "./fields";
 import { CONSEQUENCES, PRESETS, STRUCTURES, type Option } from "./options";
 import { PresetScene } from "./preset-scene";
-import type { StepProps } from "./world-creator";
+import type { StepProps } from "./creator-wizard";
 
 const DICE_SUMMARY: Record<RngFrequency, string> = {
   off: "no dice",
@@ -15,15 +15,16 @@ const DICE_SUMMARY: Record<RngFrequency, string> = {
 const labelOf = <T extends string>(options: readonly Option<T>[], value: T) =>
   options.find((option) => option.value === value)!.label;
 
-export function WorldStep({ draft, onChange, errors }: StepProps) {
+export function WorldStep({ draft, onChange, errors, presets }: StepProps) {
   const { settings } = draft;
+  const choices = presets ?? PRESETS;
 
   return (
     <>
       <fieldset>
         <legend className="mb-2 font-medium">World preset</legend>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {PRESETS.map((preset) => (
+        <div className="grid grid-cols-1 gap-2">
+          {choices.map((preset) => (
             <PresetCard
               key={preset.value}
               {...preset}

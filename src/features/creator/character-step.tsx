@@ -22,7 +22,7 @@ import {
 } from "./trait-pools";
 import { shuffleTraitOffer } from "./trait-shuffle";
 import { TraitChip, TraitDetail } from "./trait-chip";
-import type { StepProps } from "./world-creator";
+import type { StepProps } from "./creator-wizard";
 
 const PRONOUN_OPTIONS = pronounsPresetSchema.options.map((value) => ({
   value,

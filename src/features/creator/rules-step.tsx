@@ -26,7 +26,7 @@ import {
   STRUCTURES,
   type Option,
 } from "./options";
-import type { StepProps } from "./world-creator";
+import type { StepProps } from "./creator-wizard";
 
 const OWN_TONE = "own";
 const TONES: readonly Option<string>[] = [

@@ -6,8 +6,7 @@ test.beforeEach(async ({ signedIn: _ }) => {});
 const primary = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 async function fillInWorld(page: Page) {
-  await page.goto("/");
-  await page.getByRole("link", { name: "New World" }).click();
+  await page.goto("/worlds/new/classic");
   await page.getByText("Cyberpunk Noir").click();
   const title = await page.getByLabel("World title").inputValue();
   await primary(page, "Next: Story").click();
@@ -106,7 +105,7 @@ test("makes one world from repeated requests", async ({ page }) => {
 });
 
 test("says what is missing and moves to it", async ({ page }) => {
-  await page.goto("/worlds/new");
+  await page.goto("/worlds/new/classic");
   await primary(page, "Next: Story").click();
   await primary(page, "Next: Character").click();
   await primary(page, "Next: Rules").click();
