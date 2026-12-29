@@ -1,5 +1,9 @@
 import { isPresetTone, normalizeToneFields, TONE_PRESETS } from "@/contracts";
-import { changeSettings } from "./draft";
+import { ChangedMarker } from "@/features/rules/changed-marker";
+import { CONSEQUENCE_DETAIL_ROWS } from "@/features/rules/consequence-details";
+import { hasChangedRules, isRuleChangedFromPreset } from "@/features/rules/preset-diff";
+import { TonePreviewField } from "@/features/rules/tone-preview-field";
+import { changeSettings, resetRulesToPreset } from "./draft";
 import { FieldError, INPUT, OptionGroup } from "./fields";
 import {
   CONSEQUENCES,
@@ -24,17 +28,33 @@ const TONES: readonly Option<string>[] = [
 ];
 
 export function RulesStep({ draft, onChange, errors }: StepProps) {
-  const { settings } = draft;
+  const { settings, preset } = draft;
   const isPresetToneSelected = isPresetTone(settings.tone);
   const usage = MODEL_USAGE[settings.modelUsageStop];
+  const changed = (key: Parameters<typeof isRuleChangedFromPreset>[2]) =>
+    isRuleChangedFromPreset(preset, settings, key);
+  const canReset = hasChangedRules(preset, settings);
 
   const setTone = (tone: string) => onChange(changeSettings(draft, normalizeToneFields(tone)));
 
   return (
     <>
+      {canReset && (
+        <button
+          type="button"
+          onClick={() => onChange(resetRulesToPreset(draft))}
+          className="min-h-11 w-full rounded-lg border border-line bg-surface text-sm font-medium"
+        >
+          Reset all rules to preset defaults
+        </button>
+      )}
+
       <div>
+        <p className="font-medium">
+          Tone
+          <ChangedMarker changed={changed("tone")} />
+        </p>
         <OptionGroup
-          legend="Tone"
           name="tone"
           layout="grid"
           options={TONES}
@@ -57,6 +77,7 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
             {errors.tone && <FieldError id="error-tone">{errors.tone}</FieldError>}
           </>
         )}
+        <TonePreviewField preset={preset} tone={settings.tone} disabled={!settings.tone.trim()} />
       </div>
 
       <OptionGroup
@@ -66,20 +87,33 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
         options={STRUCTURES}
         value={settings.structure}
         onChange={(structure) => onChange(changeSettings(draft, { structure }))}
+        changed={changed("structure")}
       />
-      <OptionGroup
-        legend="Consequences"
-        name="consequences"
-        options={CONSEQUENCES}
-        value={settings.consequences}
-        onChange={(consequences) => onChange(changeSettings(draft, { consequences }))}
-      />
+      <div>
+        <OptionGroup
+          legend="Consequences"
+          name="consequences"
+          options={CONSEQUENCES}
+          value={settings.consequences}
+          onChange={(consequences) => onChange(changeSettings(draft, { consequences }))}
+          changed={changed("consequences")}
+        />
+        <dl className="mt-2 space-y-2 rounded-lg border border-line bg-surface p-3 text-sm">
+          {CONSEQUENCE_DETAIL_ROWS[settings.consequences].map(({ label, text }) => (
+            <div key={label}>
+              <dt className="font-medium">{label}</dt>
+              <dd className="text-muted">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       <OptionGroup
         legend="Turn length"
         name="turn-length"
         options={TURN_LENGTHS}
         value={settings.turnLength}
         onChange={(turnLength) => onChange(changeSettings(draft, { turnLength }))}
+        changed={changed("turnLength")}
       />
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
         <input
@@ -90,7 +124,10 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
           }
           className="size-5 accent-accent"
         />
-        Adaptive turn length (story can stretch or shorten when the moment needs it)
+        <span>
+          Adaptive turn length (story can stretch or shorten when the moment needs it)
+          <ChangedMarker changed={changed("turnLengthAdaptive")} />
+        </span>
       </label>
       <OptionGroup
         legend="Dice rolls"
@@ -98,6 +135,7 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
         options={DICE}
         value={settings.rngFrequency}
         onChange={(rngFrequency) => onChange(changeSettings(draft, { rngFrequency }))}
+        changed={changed("rngFrequency")}
       />
       {settings.rngFrequency !== "off" && (
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
@@ -109,7 +147,10 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
             }
             className="size-5 accent-accent"
           />
-          Tap to roll (reveal the d20 yourself before narration)
+          <span>
+            Tap to roll (reveal the d20 yourself before narration)
+            <ChangedMarker changed={changed("tapToRoll")} />
+          </span>
         </label>
       )}
 
@@ -122,6 +163,7 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
         options={HEAT_LEVELS}
         value={settings.heatLevel}
         onChange={(heatLevel) => onChange(changeSettings(draft, { heatLevel }))}
+        changed={changed("heatLevel")}
       />
       <OptionGroup
         legend="Romance pacing"
@@ -129,6 +171,7 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
         options={ROMANCE_PACINGS}
         value={settings.romancePacing}
         onChange={(romancePacing) => onChange(changeSettings(draft, { romancePacing }))}
+        changed={changed("romancePacing")}
       />
       <OptionGroup
         legend="Love interests"
@@ -136,12 +179,14 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
         options={LOVE_INTEREST_MODES}
         value={settings.loveInterestMode}
         onChange={(loveInterestMode) => onChange(changeSettings(draft, { loveInterestMode }))}
+        changed={changed("loveInterestMode")}
       />
 
       <div>
         <div className="flex items-baseline justify-between gap-3">
           <label htmlFor="field-usage" className="font-medium">
             Model usage
+            <ChangedMarker changed={changed("modelUsageStop")} />
           </label>
           <span className="text-sm font-medium text-accent">{usage.label}</span>
         </div>

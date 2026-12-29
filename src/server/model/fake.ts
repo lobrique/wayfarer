@@ -144,6 +144,13 @@ const defaultResponders: Record<ModelTask, FakeResponder> = {
       downside: "The story finds ways to lean on this trait.",
     };
   },
+
+  tone_preview: (request) => {
+    const tone = /Tone to demonstrate: (.+)/.exec(lastUserMessage(request))?.[1] ?? "literary";
+    return {
+      sample: `You pause at the threshold, weighing the ${tone.toLowerCase()} hush of the room.\n\nYou take one slow breath and step inside, ready for whatever detail the story offers next.`,
+    };
+  },
 };
 
 /**

@@ -63,22 +63,36 @@ export function editDraft(draft: Draft, changes: Partial<Omit<Draft, "requestId"
   return { ...draft, ...changes, requestId: randomRequestId() };
 }
 
+function settingsDiffFromPreset(preset: WorldPreset, settings: WorldSettings) {
+  const baseline = presetSettings(preset);
+  return worldSettingsSchema.keyof().options.filter((key) => settings[key] !== baseline[key]);
+}
+
 export function choosePreset(draft: Draft, preset: WorldPreset): Draft {
-  const kept = Object.fromEntries(draft.changedSettings.map((key) => [key, draft.settings[key]]));
+  const kept = Object.fromEntries(
+    settingsDiffFromPreset(draft.preset, draft.settings).map((key) => [key, draft.settings[key]]),
+  );
+  const settings = { ...presetSettings(preset), ...kept };
   return editDraft(draft, {
     preset,
-    settings: { ...presetSettings(preset), ...kept },
+    settings,
+    changedSettings: settingsDiffFromPreset(preset, settings),
     traits: [],
     traitSeed: Math.floor(Math.random() * 2 ** 31),
   });
 }
 
 export function changeSettings(draft: Draft, changes: Partial<WorldSettings>): Draft {
-  const keys = worldSettingsSchema.keyof().options.filter((key) => key in changes);
+  const settings = { ...draft.settings, ...changes };
   return editDraft(draft, {
-    settings: { ...draft.settings, ...changes },
-    changedSettings: [...new Set([...draft.changedSettings, ...keys])],
+    settings,
+    changedSettings: settingsDiffFromPreset(draft.preset, settings),
   });
+}
+
+export function resetRulesToPreset(draft: Draft): Draft {
+  const settings = presetSettings(draft.preset);
+  return editDraft(draft, { settings, changedSettings: [] });
 }
 
 export function entryFromPool(trait: PoolTrait): SelectedTrait {

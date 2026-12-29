@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ChangedMarker } from "@/features/rules/changed-marker";
 import type { Option } from "./options";
 
 export const INPUT =
@@ -15,20 +16,29 @@ export function OptionGroup<T extends string>({
   value,
   onChange,
   layout = "row",
+  changed = false,
 }: {
-  legend: string;
+  /** Omit when an outer label names the group. */
+  legend?: string;
   name: string;
   options: readonly Option<T>[];
   value: T;
   onChange: (value: T) => void;
   layout?: "row" | "grid" | "list";
+  /** Shows a dot when this rule differs from the preset default. */
+  changed?: boolean;
 }) {
   const isList = layout === "list";
   const selected = options.find((option) => option.value === value);
 
   return (
     <fieldset>
-      <legend className="mb-2 font-medium">{legend}</legend>
+      {legend !== undefined && (
+        <legend className="mb-2 font-medium">
+          {legend}
+          <ChangedMarker changed={changed} />
+        </legend>
+      )}
       <div
         className={
           { row: "flex gap-2", grid: "grid grid-cols-2 gap-2", list: "flex flex-col gap-2" }[layout]

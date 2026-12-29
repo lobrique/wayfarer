@@ -1,5 +1,13 @@
 import { useId, useState, type ReactNode } from "react";
-import { TONE_PRESETS, type WorldSettings } from "@/contracts";
+import { TONE_PRESETS, type WorldPreset, type WorldSettings } from "@/contracts";
+import { ChangedMarker } from "@/features/rules/changed-marker";
+import { CONSEQUENCE_DETAIL_ROWS } from "@/features/rules/consequence-details";
+import {
+  hasChangedRules,
+  isRuleChangedFromPreset,
+  resetRulesPatch,
+} from "@/features/rules/preset-diff";
+import { TonePreviewField } from "@/features/rules/tone-preview-field";
 import { ModelUsageSlider } from "../model-usage-slider";
 import {
   CONSEQUENCES,
@@ -19,11 +27,16 @@ import { SectionHeading } from "./section-parts";
 const STATUS_TEXT = {
   idle: "Changes save right away and apply from the next turn.",
   saving: "Saving…",
-  saved: "Saved. Applies from the next turn.",
 };
 
-export function SettingsSection({ editor }: { editor: SettingsEditor }) {
-  const { settings, save } = editor;
+export function SettingsSection({
+  editor,
+  preset,
+}: {
+  editor: SettingsEditor;
+  preset: WorldPreset;
+}) {
+  const { settings, save, savePatch } = editor;
 
   const failure = (name: SettingName) =>
     editor.failures[name] && (
@@ -32,18 +45,32 @@ export function SettingsSection({ editor }: { editor: SettingsEditor }) {
       </p>
     );
 
+  const changed = (key: SettingName) => isRuleChangedFromPreset(preset, settings, key);
+  const canReset = hasChangedRules(preset, settings);
+
   return (
     <>
       <SectionHeading>World Settings</SectionHeading>
       <p role="status" className="mt-1 text-sm text-muted">
-        {STATUS_TEXT[editor.status]}
+        {STATUS_TEXT[editor.status === "saving" ? "saving" : "idle"]}
       </p>
+
+      {canReset && (
+        <button
+          type="button"
+          onClick={() => savePatch(resetRulesPatch(preset, settings))}
+          className="mt-4 min-h-11 w-full rounded-lg border border-line bg-canvas text-sm font-medium"
+        >
+          Reset all rules to preset defaults
+        </button>
+      )}
 
       <div className="mt-5 space-y-7">
         <div>
           <ModelUsageSlider
             value={settings.modelUsageStop}
             onChange={(stop) => save("modelUsageStop", stop)}
+            changed={changed("modelUsageStop")}
           />
           <p className="text-sm text-muted">{MODEL_USAGE[settings.modelUsageStop].description}</p>
           {failure("modelUsageStop")}
@@ -54,8 +81,14 @@ export function SettingsSection({ editor }: { editor: SettingsEditor }) {
           settings={settings}
           onChange={save}
           failure={failure("rngFrequency")}
+          changed={changed("rngFrequency")}
         />
-        <ToneField tone={settings.tone} onSave={(tone) => save("tone", tone)}>
+        <ToneField
+          preset={preset}
+          tone={settings.tone}
+          changed={changed("tone")}
+          onSave={(tone) => save("tone", tone)}
+        >
           {failure("tone")}
         </ToneField>
         <OptionGroup
@@ -64,20 +97,33 @@ export function SettingsSection({ editor }: { editor: SettingsEditor }) {
           settings={settings}
           onChange={save}
           failure={failure("structure")}
+          changed={changed("structure")}
         />
-        <OptionGroup
-          name="consequences"
-          options={CONSEQUENCES}
-          settings={settings}
-          onChange={save}
-          failure={failure("consequences")}
-        />
+        <div>
+          <OptionGroup
+            name="consequences"
+            options={CONSEQUENCES}
+            settings={settings}
+            onChange={save}
+            failure={failure("consequences")}
+            changed={changed("consequences")}
+          />
+          <dl className="mt-2 space-y-2 rounded-lg border border-line bg-canvas p-3 text-sm">
+            {CONSEQUENCE_DETAIL_ROWS[settings.consequences].map(({ label, text }) => (
+              <div key={label}>
+                <dt className="font-medium">{label}</dt>
+                <dd className="text-muted">{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
         <OptionGroup
           name="turnLength"
           options={TURN_LENGTH}
           settings={settings}
           onChange={save}
           failure={failure("turnLength")}
+          changed={changed("turnLength")}
         />
         <p className="text-sm text-muted">
           Romance is for adults 18+. Intimacy stays within the heat level you pick.
@@ -88,6 +134,7 @@ export function SettingsSection({ editor }: { editor: SettingsEditor }) {
           settings={settings}
           onChange={save}
           failure={failure("heatLevel")}
+          changed={changed("heatLevel")}
         />
         <OptionGroup
           name="romancePacing"
@@ -95,6 +142,7 @@ export function SettingsSection({ editor }: { editor: SettingsEditor }) {
           settings={settings}
           onChange={save}
           failure={failure("romancePacing")}
+          changed={changed("romancePacing")}
         />
         <OptionGroup
           name="loveInterestMode"
@@ -102,6 +150,7 @@ export function SettingsSection({ editor }: { editor: SettingsEditor }) {
           settings={settings}
           onChange={save}
           failure={failure("loveInterestMode")}
+          changed={changed("loveInterestMode")}
         />
       </div>
     </>
@@ -123,12 +172,14 @@ function OptionGroup<
   settings,
   onChange,
   failure,
+  changed,
 }: {
   name: Name;
   options: Record<WorldSettings[Name], { label: string; description: string }>;
   settings: WorldSettings;
   onChange: (name: Name, value: WorldSettings[Name]) => void;
   failure: ReactNode;
+  changed: boolean;
 }) {
   const id = useId();
   const entries = Object.entries(options) as [
@@ -137,7 +188,10 @@ function OptionGroup<
   ][];
   return (
     <fieldset>
-      <legend className="font-medium">{SETTING_NAMES[name]}</legend>
+      <legend className="font-medium">
+        {SETTING_NAMES[name]}
+        <ChangedMarker changed={changed} />
+      </legend>
       {failure}
       <div className="mt-1">
         {entries.map(([value, { label, description }]) => (
@@ -167,11 +221,15 @@ function OptionGroup<
 }
 
 function ToneField({
+  preset,
   tone,
+  changed,
   onSave,
   children,
 }: {
+  preset: WorldPreset;
   tone: string;
+  changed: boolean;
   onSave: (tone: string) => void;
   children: ReactNode;
 }) {
@@ -185,10 +243,13 @@ function ToneField({
     if (next && next !== tone) onSave(next);
   };
 
+  const previewTone = typed ?? tone;
+
   return (
     <div>
       <label htmlFor={id} className="font-medium">
         {SETTING_NAMES.tone}
+        <ChangedMarker changed={changed} />
       </label>
       <p id={`${id}-about`} className="text-sm text-muted">
         Pick one or write your own.
@@ -197,7 +258,7 @@ function ToneField({
       <input
         id={id}
         aria-describedby={`${id}-about`}
-        value={typed ?? tone}
+        value={previewTone}
         maxLength={200}
         enterKeyHint="done"
         onChange={(event) => setTyped(event.target.value)}
@@ -210,18 +271,19 @@ function ToneField({
         className="mt-2 min-h-11 w-full rounded-lg border border-muted bg-canvas px-3 text-base"
       />
       <div className="mt-2 flex flex-wrap gap-2">
-        {TONE_PRESETS.map((preset) => (
+        {TONE_PRESETS.map((tonePreset) => (
           <button
-            key={preset}
+            key={tonePreset}
             type="button"
-            aria-pressed={tone === preset}
-            onClick={() => commit(preset)}
+            aria-pressed={tone === tonePreset}
+            onClick={() => commit(tonePreset)}
             className="min-h-11 rounded-lg border border-line px-3 text-sm aria-pressed:border-accent aria-pressed:font-medium"
           >
-            {preset}
+            {tonePreset}
           </button>
         ))}
       </div>
+      <TonePreviewField preset={preset} tone={previewTone} disabled={!previewTone.trim()} />
     </div>
   );
 }

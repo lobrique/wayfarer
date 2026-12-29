@@ -9,6 +9,7 @@ export interface SettingsEditor {
   /** What to show: the saved settings with any change still being saved on top. */
   settings: WorldSettings;
   save: <Name extends SettingName>(name: Name, value: WorldSettings[Name]) => void;
+  savePatch: (patch: UpdateSettingsRequest) => void;
   status: "idle" | "saving" | "saved";
   /** Why a setting went back to its saved value. */
   failures: Partial<Record<SettingName, string>>;
@@ -36,6 +37,27 @@ export function useWorldSettings(worldId: string, saved: WorldSettings): Setting
       message === undefined ? others : { ...others, [name]: message },
     );
 
+  const enqueueSave = (change: UpdateSettingsRequest, names: SettingName[]) => {
+    for (const name of names) setFailure(name);
+    setHasSaved(false);
+    startSaving(async () => {
+      applyChange(change);
+      const request = lastRequest.current.then(() =>
+        saveJson(apiPaths.settings(worldId), "PATCH", change),
+      );
+      lastRequest.current = request.catch(() => {});
+      try {
+        await request;
+        for (const name of names) setFailure(name);
+        setHasSaved(true);
+        startTransition(() => router.refresh());
+      } catch (error) {
+        const message = toSaveError(error).message;
+        for (const name of names) setFailure(name, message);
+      }
+    });
+  };
+
   return {
     settings,
     failures,
@@ -44,26 +66,7 @@ export function useWorldSettings(worldId: string, saved: WorldSettings): Setting
       setFailures({});
       setHasSaved(false);
     },
-    save: (name, value) => {
-      const change: UpdateSettingsRequest = { [name]: value };
-      setFailure(name);
-      setHasSaved(false);
-      startSaving(async () => {
-        applyChange(change);
-        const request = lastRequest.current.then(() =>
-          saveJson(apiPaths.settings(worldId), "PATCH", change),
-        );
-        lastRequest.current = request.catch(() => {});
-        try {
-          await request;
-          setFailure(name);
-          setHasSaved(true);
-          startTransition(() => router.refresh());
-        } catch (error) {
-          // No refresh here: without a connection Next.js would leave the page.
-          setFailure(name, toSaveError(error).message);
-        }
-      });
-    },
+    save: (name, value) => enqueueSave({ [name]: value }, [name]),
+    savePatch: (patch) => enqueueSave(patch, Object.keys(patch) as SettingName[]),
   };
 }

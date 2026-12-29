@@ -69,6 +69,16 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
 
   const settings = useWorldSettings(data.world.id, data.settings);
   const story = useStoryEditor(data.world.id, data.storySoFar);
+  const [showSettingsToast, setShowSettingsToast] = useState(false);
+
+  useEffect(() => {
+    if (settings.status !== "saved") return;
+    // Brief confirmation after each successful save; timer clears it without another edit.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- toast follows async save status
+    setShowSettingsToast(true);
+    const timer = window.setTimeout(() => setShowSettingsToast(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [settings.status]);
 
   const open = ({ section: requested, highlight }: OpenWorldDrawerRequest = {}) => {
     const panel = dialog.current;
@@ -117,6 +127,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
     setRowHighlight(undefined);
     story.stopIfUnchanged();
     settings.clearMessages();
+    setShowSettingsToast(false);
     // The browser returns focus by itself, except that Safari does not focus a tapped button.
     if (document.activeElement === document.body) trigger.current?.focus();
     const animations = dialog.current?.getAnimations() ?? [];
@@ -147,6 +158,15 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
       >
         <BookUser aria-hidden className="size-5" />
       </button>
+
+      {showSettingsToast && phase === "open" && (
+        <div
+          role="status"
+          className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-30 mx-auto max-w-md rounded-lg border border-line bg-surface px-4 py-3 text-center text-sm shadow-lg"
+        >
+          Saved. New rules apply from the next turn.
+        </div>
+      )}
 
       {phase === "closed" && failedSettings.length > 0 && (
         <div
@@ -222,7 +242,9 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
               {section === "reputation" && (
                 <ReputationSection factions={data.factions} highlightName={rowHighlight} />
               )}
-              {section === "settings" && <SettingsSection editor={settings} />}
+              {section === "settings" && (
+                <SettingsSection editor={settings} preset={data.world.preset} />
+              )}
               {section === "story" && (
                 <StorySection
                   editor={story}

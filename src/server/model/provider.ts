@@ -13,9 +13,16 @@ import type { ModelUsageTier } from "@/contracts";
  * | `narration`     | `streamText`     | prose                                |
  * | `summary`       | `generateText`   | prose, replaces the rolling summary  |
  * | `custom_trait`  | `generateObject` | `generatedCustomTraitSchema` (free)  |
+ * | `tone_preview`  | `generateObject` | `generatedTonePreviewSchema` (free)    |
  */
 export type ModelTask =
-  "world_bible" | "action_check" | "scene_outcome" | "narration" | "summary" | "custom_trait";
+  | "world_bible"
+  | "action_check"
+  | "scene_outcome"
+  | "narration"
+  | "summary"
+  | "custom_trait"
+  | "tone_preview";
 
 /**
  * Callers describe the situation and never name a model. The router turns this
