@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Trash2 } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -9,7 +9,14 @@ import { formatRelativeTime } from "@/lib/format-relative-time";
 import { WorldBanner } from "./world-banner";
 import { PlayerErrorAlert } from "@/features/player-error-alert";
 import { DeleteWorldDialog } from "./delete-world-dialog";
-import { DeleteWorldError, requestDeleteWorld } from "./delete-world";
+import { LibraryCardMenu } from "./library-card-menu";
+import { RenameWorldDialog } from "./rename-world-dialog";
+import {
+  requestDeleteWorld,
+  requestDuplicateWorld,
+  requestRenameWorld,
+  WorldActionError,
+} from "./world-actions";
 
 function teaserLine(world: LibraryWorldSummary): string {
   if (world.lastTeaser.trim()) return world.lastTeaser;
@@ -19,9 +26,11 @@ function teaserLine(world: LibraryWorldSummary): string {
 
 export function LibraryWorldCard({ world }: { world: LibraryWorldSummary }) {
   const router = useRouter();
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const deleteDialogRef = useRef<HTMLDialogElement>(null);
+  const renameDialogRef = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<DeleteWorldError | null>(null);
+  const [error, setError] = useState<WorldActionError | null>(null);
+  const [renameError, setRenameError] = useState<string | null>(null);
 
   const action = world.ending ? "Read" : "Resume";
   const playedLabel = useMemo(
@@ -29,27 +38,62 @@ export function LibraryWorldCard({ world }: { world: LibraryWorldSummary }) {
     [world.lastPlayedAt],
   );
 
-  const confirmDelete = () => {
-    setError(null);
-    dialogRef.current?.showModal();
-  };
+  const clearError = () => setError(null);
 
-  const deleteWorld = async () => {
+  const runAction = async (task: () => Promise<void>) => {
     setBusy(true);
     setError(null);
     try {
-      await requestDeleteWorld(world.id);
+      await task();
       router.refresh();
     } catch (caught) {
       setError(
-        caught instanceof DeleteWorldError
+        caught instanceof WorldActionError
           ? caught
-          : new DeleteWorldError("Something went wrong. Try again.", "internal"),
+          : new WorldActionError("Something went wrong. Try again.", "internal"),
       );
     } finally {
       setBusy(false);
     }
   };
+
+  const openRename = () => {
+    clearError();
+    setRenameError(null);
+    renameDialogRef.current?.showModal();
+  };
+
+  const openDelete = () => {
+    clearError();
+    deleteDialogRef.current?.showModal();
+  };
+
+  const duplicateWorld = () =>
+    runAction(async () => {
+      await requestDuplicateWorld(world.id);
+    });
+
+  const renameWorld = async (title: string) => {
+    setBusy(true);
+    setRenameError(null);
+    setError(null);
+    try {
+      await requestRenameWorld(world.id, title);
+      renameDialogRef.current?.close();
+      router.refresh();
+    } catch (caught) {
+      const failure =
+        caught instanceof WorldActionError
+          ? caught
+          : new WorldActionError("Something went wrong. Try again.", "internal");
+      if (failure.code === "invalid_request") setRenameError(failure.message);
+      else setError(failure);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteWorld = () => runAction(() => requestDeleteWorld(world.id));
 
   return (
     <li className="relative">
@@ -88,15 +132,13 @@ export function LibraryWorldCard({ world }: { world: LibraryWorldSummary }) {
           </div>
         </div>
       </Link>
-      <button
-        type="button"
+      <LibraryCardMenu
+        worldTitle={world.title}
         disabled={busy}
-        onClick={confirmDelete}
-        aria-label={`Delete ${world.title}`}
-        className="absolute end-2 top-2 z-20 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-line bg-surface/90 text-muted backdrop-blur-sm hover:border-danger hover:text-danger disabled:opacity-50"
-      >
-        <Trash2 aria-hidden className="size-4" />
-      </button>
+        onRename={openRename}
+        onDuplicate={duplicateWorld}
+        onDelete={openDelete}
+      />
       {error ? (
         <div className="absolute inset-x-4 bottom-4 z-20">
           <PlayerErrorAlert
@@ -104,10 +146,21 @@ export function LibraryWorldCard({ world }: { world: LibraryWorldSummary }) {
           />
         </div>
       ) : null}
+      <RenameWorldDialog
+        ref={renameDialogRef}
+        initialTitle={world.title}
+        busy={busy}
+        error={renameError}
+        onCancel={() => {
+          setRenameError(null);
+          clearError();
+        }}
+        onRename={renameWorld}
+      />
       <DeleteWorldDialog
-        ref={dialogRef}
+        ref={deleteDialogRef}
         title={world.title}
-        onKeep={() => {}}
+        onKeep={clearError}
         onDelete={deleteWorld}
       />
     </li>

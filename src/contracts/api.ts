@@ -15,8 +15,10 @@ import {
 export const apiPaths = {
   /** POST createWorldRequest -> stream of createWorldEvent */
   worlds: () => "/api/worlds",
-  /** DELETE -> 204 when the world is removed from this library */
+  /** PATCH renameWorldRequest -> renameWorldResponse; DELETE -> 204 */
   world: (worldId: string) => `/api/worlds/${worldId}`,
+  /** POST -> duplicateWorldResponse */
+  duplicateWorld: (worldId: string) => `/api/worlds/${worldId}/duplicate`,
   /** POST generateCustomTraitRequest -> generatedCustomTrait */
   customTrait: () => "/api/traits/custom",
   /** POST generateTonePreviewRequest -> generatedTonePreview */
@@ -47,6 +49,17 @@ export const createWorldRequestSchema = z.object({
   settings: worldSettingsSchema,
 });
 export type CreateWorldRequest = z.infer<typeof createWorldRequestSchema>;
+
+export const renameWorldRequestSchema = z.object({
+  title: z.string().trim().min(1).max(80),
+});
+export type RenameWorldRequest = z.infer<typeof renameWorldRequestSchema>;
+
+export const renameWorldResponseSchema = z.object({ title: z.string() });
+export type RenameWorldResponse = z.infer<typeof renameWorldResponseSchema>;
+
+export const duplicateWorldResponseSchema = z.object({ worldId: z.uuid() });
+export type DuplicateWorldResponse = z.infer<typeof duplicateWorldResponseSchema>;
 
 export const createWorldStageSchema = z.enum(["world", "opening", "choices", "saving"]);
 export type CreateWorldStage = z.infer<typeof createWorldStageSchema>;
