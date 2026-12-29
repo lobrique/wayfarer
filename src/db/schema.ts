@@ -247,6 +247,14 @@ export const scenes = pgTable(
   ],
 );
 
+/** Monthly Model Usage budget draw for the signed-in user (one row per account). */
+export const userModelUsage = pgTable("user_model_usage", {
+  userId: text("user_id").primaryKey(),
+  /** Calendar month key, `YYYY-MM`, in America/Indianapolis. */
+  periodMonth: text("period_month").notNull(),
+  unitsUsed: integer("units_used").notNull().default(0),
+});
+
 /** Failed passcode guesses, counted per hashed client address and once for everyone. */
 export const unlockAttempts = pgTable("unlock_attempts", {
   key: text("key").primaryKey(),

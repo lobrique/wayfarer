@@ -8,6 +8,7 @@ export * from "./errors";
 export * from "./json-lines";
 export * from "./scene";
 export * from "./settings";
+export * from "./model-pricing";
 export * from "./tone-preview";
 export * from "./traits";
 export * from "./turn";

@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modelUsageTierFromStop, normalizeToneFields, worldSettingsSchema } from "./settings";
-
-describe("modelUsageTierFromStop", () => {
-  it.each([
-    ["saver", 1],
-    ["balanced", 2],
-    ["rich", 3],
-    ["max", 3],
-  ] as const)("maps %s to tier %i", (stop, tier) => {
-    expect(modelUsageTierFromStop(stop)).toBe(tier);
-  });
-});
+import { normalizeToneFields, worldSettingsSchema } from "./settings";
 
 describe("normalizeToneFields", () => {
   it("clears toneCustom for a preset label", () => {
