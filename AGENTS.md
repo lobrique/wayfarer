@@ -12,6 +12,7 @@ Its full history is public too, so nothing private or personal goes in code, fix
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `pnpm dev`                                   | Dev server. Needs `WAYFARER_PASSCODE` and `SESSION_SECRET` in `.env.local`.                                 |
 | `pnpm db:seed`                               | Adds the sample world, replacing an earlier copy. Stop `pnpm dev` first if you use the in-process database. |
+| `pnpm sync`                                  | After `git pull`: `pnpm install` then `pnpm db:migrate`.                                                    |
 | `pnpm db:migrate`                            | Applies migrations. The in-process database migrates itself.                                                |
 | `pnpm db:migrate:deploy`                     | What `vercel-build` runs before `next build`. Skips previews unless `MIGRATE_PREVIEW=true`.                 |
 | `pnpm db:generate --name <change>`           | Writes a migration after a change to `src/db/schema.ts`.                                                    |
