@@ -15,6 +15,7 @@ import type { Db } from "@/db/client";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ModelError, type ModelProvider } from "@/server/model";
 import { recordModelUsage } from "@/server/model/usage-budget";
+import { choiceFromGenerated } from "@/server/turns/normalize-choice";
 import { branchWorldPromptLine } from "./branch-context";
 import { choicesPrompt, openingPrompt, worldPrompt } from "./prompts";
 
@@ -92,7 +93,7 @@ export async function generateWorld(
     world,
     opening: {
       narrativeText: opening.text,
-      choices: object.choices.map((choice, index) => ({ id: String(index + 1), ...choice })),
+      choices: object.choices.map((choice, index) => choiceFromGenerated(String(index + 1), choice)),
       modelId: opening.modelId,
     },
   };

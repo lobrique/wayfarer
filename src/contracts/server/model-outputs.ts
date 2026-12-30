@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { nameSchema } from "../entities";
-import { choiceSchema, difficultyClassSchema } from "../scene";
+import { difficultyClassSchema, generatedChoiceSchema } from "../scene";
 import { rollTagSchema } from "../traits";
 import { stateDiffSchema } from "./state";
 import { newFactionSchema, newItemSchema, newNpcSchema, worldBibleSchema } from "./world-bible";
@@ -64,7 +64,7 @@ export type VisualTrigger = z.infer<typeof visualTriggerSchema>;
 /** Output of the `scene_outcome` task, extracted from finished narration. */
 export const sceneOutcomeSchema = z.object({
   /** Three or four, or none when `stateDiff.ending` is set. The server assigns ids. */
-  choices: z.array(choiceSchema.omit({ id: true })).max(4),
+  choices: z.array(generatedChoiceSchema).max(4),
   stateDiff: stateDiffSchema,
   /** NPCs physically present when the scene ends; drives `in_scene` on the server. */
   npcsInScene: z.array(nameSchema).max(12).default([]),

@@ -157,7 +157,8 @@ ${worldBrief(ctx)}`,
 Scene just shown:
 ${narration}
 
-Return choices for what happens next (3 or 4, or none if ending is set).`,
+Return choices for what happens next (3 or 4, or none if ending is set).
+For each choice with isRisky true, set riskReason to 1–2 sentences of in-world stakes (who you might anger, what could go wrong socially or physically). No meta about dice or game rules. Set riskReason to an empty string when isRisky is false.`,
   };
 }
 

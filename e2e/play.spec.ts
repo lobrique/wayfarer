@@ -64,8 +64,29 @@ test.describe("reading the seeded world", () => {
         name: /Risky choice, may roll dice: Hold up your chain/,
       });
       await expect(risky).toBeVisible();
-      await page.getByRole("button", { name: "Why is this risky?" }).first().click();
-      await expect(page.getByText(/key moments only/i)).toBeVisible();
+      await page.getByRole("button", { name: "Why is this risky in the story?" }).first().click();
+      await expect(page.getByText(/crossbow/i)).toBeVisible();
+    });
+
+    test("starts at the latest scene when resuming a world in progress", async ({ page }) => {
+      await page.goto(SEEDED_WORLD.path);
+      const main = page.locator("main");
+      await expect
+        .poll(async () => main.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+        .toBeLessThanOrEqual(120);
+      await main.evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      await page.reload();
+      await expect
+        .poll(async () => main.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+        .toBeLessThanOrEqual(120);
+      await page.getByRole("link", { name: "Back to your worlds" }).click();
+      await page.getByRole("link", { name: SEEDED_WORLD.title }).click();
+      await expect
+        .poll(async () => main.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+        .toBeLessThanOrEqual(120);
+      await expect(page.getByText("The key goes in.")).toBeVisible();
     });
 
     test("shows a stale reopen recap after a long break", async ({ page }) => {
@@ -74,6 +95,18 @@ test.describe("reading the seeded world", () => {
       await expect(page.getByText("You questioned the toll keeper")).toBeVisible();
       await page.getByRole("button", { name: "Continue reading" }).click();
       await expect(page.getByTestId("play-recap-card")).toHaveCount(0);
+    });
+
+    test("scrolls to the bottom when a choice is selected", async ({ page }) => {
+      await page.goto(SEEDED_WORLD.path);
+      const main = page.locator("main");
+      await main.evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      await page.getByRole("button", { name: /Ask him who pays him/ }).click();
+      await expect
+        .poll(async () => main.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+        .toBeLessThanOrEqual(120);
     });
 
     test("collapses the choice footer for more reading space", async ({ page }) => {

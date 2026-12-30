@@ -171,6 +171,7 @@ ${openingBrief(request, world)}`,
 
 ${opening}
 
-Return the 3 or 4 choices the player sees next. Each is one short sentence that starts with a verb and can be done right now. This is the starting point, so nothing in the world has changed yet.`,
+Return the 3 or 4 choices the player sees next. Each is one short sentence that starts with a verb and can be done right now. This is the starting point, so nothing in the world has changed yet.
+For isRisky true, include riskReason (1–2 in-world sentences). Set riskReason to an empty string when isRisky is false.`,
   };
 }

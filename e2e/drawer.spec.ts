@@ -7,10 +7,10 @@ const OWN_WORLD: Record<string, string> = {
   desktop: "/worlds/a0000000-0002-4000-8000-000000000001",
 };
 
-const drawer = (page: Page) => page.getByRole("dialog", { name: "World details" });
+const drawer = (page: Page) => page.getByRole("dialog", { name: "Codex" });
 
 async function openDrawer(page: Page, section?: string): Promise<Locator> {
-  await page.getByRole("button", { name: "Open world details" }).click();
+  await page.getByRole("button", { name: "Open Codex" }).click();
   await expect(drawer(page)).toBeVisible();
   if (section) await drawer(page).getByRole("tab", { name: section }).click();
   return drawer(page).getByRole("tabpanel");
@@ -68,7 +68,7 @@ test.describe("reading the seeded world", () => {
   });
 
   test("works by keyboard, keeps focus inside and gives it back", async ({ page }) => {
-    const trigger = page.getByRole("button", { name: "Open world details" });
+    const trigger = page.getByRole("button", { name: "Open Codex" });
     await trigger.focus();
     await page.keyboard.press("Enter");
     const tab = (name: string) => drawer(page).getByRole("tab", { name });
@@ -304,7 +304,7 @@ test.describe("changing a world", () => {
       await dialog.accept();
     });
     await Promise.all([asked, page.reload()]);
-    await page.getByRole("button", { name: "Open world details" }).click();
+    await page.getByRole("button", { name: "Open Codex" }).click();
     await expect(box).toHaveValue("Half a thought");
     await expect(panel.getByText("unsaved edits from your last visit")).toBeVisible();
 

@@ -44,20 +44,34 @@ describe("choicesIncludeRisky", () => {
 });
 
 describe("riskyChoiceDetail", () => {
-  it("mentions dice when adventure systems and rolls are on", () => {
-    const detail = riskyChoiceDetail("both", "key_moments", "hardcore");
+  const riskyNoStory = { id: "a", text: "Leap", isRisky: true as const };
+  const riskyWithStory = {
+    id: "b",
+    text: "Leap",
+    isRisky: true as const,
+    riskReason: "The clerk will remember your tone.",
+  };
+
+  it("prefers in-world riskReason when present", () => {
+    expect(riskyChoiceDetail(riskyWithStory, "both", "key_moments", "hardcore")).toBe(
+      "The clerk will remember your tone.",
+    );
+  });
+
+  it("falls back to settings when riskReason is missing", () => {
+    const detail = riskyChoiceDetail(riskyNoStory, "both", "key_moments", "hardcore");
     expect(detail).toContain("d20");
     expect(detail).toContain("hardcore");
   });
 
   it("is honest when dice are off", () => {
-    const detail = riskyChoiceDetail("adventure", "off", "forgiving");
+    const detail = riskyChoiceDetail(riskyNoStory, "adventure", "off", "forgiving");
     expect(detail).toContain("Dice are turned off");
     expect(detail).not.toContain("d20 roll because");
   });
 
   it("notes relationship mode without inventing rolls", () => {
-    const detail = riskyChoiceDetail("relationship", "frequent", "forgiving");
+    const detail = riskyChoiceDetail(riskyNoStory, "relationship", "frequent", "forgiving");
     expect(detail).toContain("relationships");
     expect(detail).toContain("not part of play");
   });

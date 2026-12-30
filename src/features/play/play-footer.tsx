@@ -10,10 +10,15 @@ import type {
   RngFrequency,
   StoryMode,
 } from "@/contracts";
-import { choicesIncludeRisky, riskyFooterLegend } from "./choice-affordances";
+import {
+  choicesIncludeRisky,
+  riskyChoiceNeedsSettingsLegend,
+  riskyFooterLegend,
+} from "./choice-affordances";
 import { PlayerErrorAlert } from "@/features/player-error-alert";
 import { ChoiceButtons } from "./choice-buttons";
 import { CollapsiblePlayFooter } from "./collapsible-play-footer";
+import { PlayFooterStack } from "./play-footer-stack";
 import { PlayControls } from "./play-controls";
 
 export function PlayEndedFooter({
@@ -102,64 +107,68 @@ export function PlayFooter({
       busy={busy}
       onExpandedChange={onFooterExpandedChange}
     >
-      <PlayControls
-        modelUsageStop={modelUsageStop}
-        onModelUsageStopChange={onModelUsageStopChange}
-        deepScene={deepScene}
-        onDeepSceneChange={onDeepSceneChange}
-        canUndo={canUndo}
-        onUndo={onUndo}
-        disabled={busy}
-      />
-      {error && <PlayerErrorAlert error={error} />}
-      {turnStatusMessage && (
-        <p
-          className="text-center text-sm text-muted"
-          aria-live="polite"
-          data-testid="play-turn-status"
-        >
-          {turnStatusMessage}
-        </p>
-      )}
-      <ChoiceButtons
-        choices={choices}
-        storyMode={storyMode}
-        rngFrequency={rngFrequency}
-        consequences={consequences}
-        disabled={busy}
-        onChoice={onChoice}
-      />
-      {choicesIncludeRisky(choices) && (
-        <p className="text-center text-xs leading-snug text-muted portrait-play:text-left">
-          {riskyFooterLegend(storyMode, rngFrequency)}
-        </p>
-      )}
-      {choices.length > 0 && (
-        <form onSubmit={submitFreeform} className="flex flex-col gap-2">
-          <label htmlFor={inputId} className="text-sm text-muted">
-            Or describe your own action
-          </label>
-          <div className="flex gap-2">
-            <input
-              id={inputId}
-              type="text"
-              value={freeform}
-              disabled={busy}
-              maxLength={1000}
-              onChange={(event) => setFreeform(event.target.value)}
-              placeholder="Say or do something else…"
-              className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-canvas px-3 text-base"
-            />
-            <button
-              type="submit"
-              disabled={busy || !freeform.trim()}
-              className="min-h-11 shrink-0 rounded-lg bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-50"
-            >
-              Go
-            </button>
-          </div>
-        </form>
-      )}
+      <PlayFooterStack>
+        <div className="flex flex-col gap-3">
+          <ChoiceButtons
+            choices={choices}
+            storyMode={storyMode}
+            rngFrequency={rngFrequency}
+            consequences={consequences}
+            disabled={busy}
+            onChoice={onChoice}
+          />
+          {choicesIncludeRisky(choices) && riskyChoiceNeedsSettingsLegend(choices) && (
+            <p className="text-center text-xs leading-snug text-muted portrait-play:text-left">
+              {riskyFooterLegend(storyMode, rngFrequency)}
+            </p>
+          )}
+          {choices.length > 0 && (
+            <form onSubmit={submitFreeform} className="flex flex-col gap-2">
+              <label htmlFor={inputId} className="text-sm text-muted">
+                Or describe your own action
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id={inputId}
+                  type="text"
+                  value={freeform}
+                  disabled={busy}
+                  maxLength={1000}
+                  onChange={(event) => setFreeform(event.target.value)}
+                  placeholder="Say or do something else…"
+                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-canvas px-3 text-base"
+                />
+                <button
+                  type="submit"
+                  disabled={busy || !freeform.trim()}
+                  className="min-h-11 shrink-0 rounded-lg bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-50"
+                >
+                  Go
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+        <PlayControls
+          modelUsageStop={modelUsageStop}
+          onModelUsageStopChange={onModelUsageStopChange}
+          deepScene={deepScene}
+          onDeepSceneChange={onDeepSceneChange}
+          canUndo={canUndo}
+          onUndo={onUndo}
+          disabled={busy}
+        />
+        {turnStatusMessage && (
+          <p
+            className="text-center text-sm text-muted"
+            aria-live="polite"
+            data-testid="play-turn-status"
+          >
+            {turnStatusMessage}
+          </p>
+        )}
+        {error && <PlayerErrorAlert error={error} />}
+      </PlayFooterStack>
     </CollapsiblePlayFooter>
   );
 }

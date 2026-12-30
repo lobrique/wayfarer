@@ -17,3 +17,8 @@ export function scrollTopAfterPrepend(
 ): number {
   return previousScrollTop + (newScrollHeight - previousScrollHeight);
 }
+
+/** Jump to the latest content without animation (resume, choice select). */
+export function scrollContainerToBottom(container: HTMLElement): void {
+  container.scrollTop = container.scrollHeight;
+}

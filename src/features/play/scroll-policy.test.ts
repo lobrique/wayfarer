@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isPinnedToBottom, scrollTopAfterPrepend, SCROLL_PIN_THRESHOLD_PX } from "./scroll-policy";
+import {
+  isPinnedToBottom,
+  scrollContainerToBottom,
+  scrollTopAfterPrepend,
+  SCROLL_PIN_THRESHOLD_PX,
+} from "./scroll-policy";
 
 describe("isPinnedToBottom", () => {
   function container(scrollHeight: number, scrollTop: number, clientHeight: number): HTMLElement {
@@ -25,5 +30,13 @@ describe("scrollTopAfterPrepend", () => {
   it("shifts scrollTop by the height added above", () => {
     expect(scrollTopAfterPrepend(2000, 500, 2800)).toBe(1300);
     expect(scrollTopAfterPrepend(1000, 0, 1500)).toBe(500);
+  });
+});
+
+describe("scrollContainerToBottom", () => {
+  it("sets scrollTop to scrollHeight", () => {
+    const el = { scrollHeight: 2400, scrollTop: 0 } as HTMLElement;
+    scrollContainerToBottom(el);
+    expect(el.scrollTop).toBe(2400);
   });
 });

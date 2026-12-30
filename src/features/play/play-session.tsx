@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -31,11 +32,13 @@ import { PlayShell } from "./play-shell";
 import { SceneArticle } from "./scene-article";
 import { submitTurn } from "./submit-turn";
 import { pendingSceneStatus, playTurnFooterStatus, shouldBufferNarration } from "./tap-to-roll";
-import { isPinnedToBottom, scrollTopAfterPrepend } from "./scroll-policy";
+import { isPinnedToBottom, scrollContainerToBottom, scrollTopAfterPrepend } from "./scroll-policy";
 import { undoTurn } from "./undo-turn";
 import { ILLUSTRATION_BEAT_IDS } from "@/contracts";
 import { BeatIllustration } from "./beat-illustration";
 import { useIllustrationJob } from "./use-illustration-job";
+import { SceneCastBar } from "./scene-cast-bar";
+import { npcsInSceneForCast } from "./scene-cast-roster";
 
 type PendingTurn = {
   requestId: string;
@@ -78,6 +81,7 @@ export function PlaySession({
   const prevSceneCountRef = useRef(data.scenes.length);
   const scrollAfterSceneAppendRef = useRef(false);
   const prependScrollAnchorRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
+  const initialResumeScrollDoneRef = useRef(false);
 
   const scrollToLatest = useCallback(() => {
     scrollEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -139,6 +143,7 @@ export function PlaySession({
   const [recapDismissed, setRecapDismissed] = useState(() => readRecapCardDismissed(data.world.id));
   const [sheetNpc, setSheetNpc] = useState<Npc | null>(null);
   const tapToRoll = data.settings.tapToRoll;
+  const sceneCastNpcs = useMemo(() => npcsInSceneForCast(npcs), [npcs]);
 
   const dismissOpeningCard = useCallback(() => {
     persistOpeningCardDismissed(worldId);
@@ -149,6 +154,29 @@ export function PlaySession({
     persistRecapCardDismissed(worldId);
     setRecapDismissed(true);
   }, [worldId]);
+
+  // Resume / reload: catch up to the latest scene (turn 0 with opening card stays reader-style at top).
+  useLayoutEffect(() => {
+    if (initialResumeScrollDoneRef.current) return;
+    const container = scrollContainerRef.current;
+    if (!container || scenes.length === 0) return;
+
+    const readerModeTurnZero = world.turnCount === 0 && !openingDismissed;
+    if (readerModeTurnZero) {
+      initialResumeScrollDoneRef.current = true;
+      return;
+    }
+
+    const scrollNow = () => {
+      scrollContainerToBottom(container);
+      setPinnedToBottom(true);
+      setContentBelowUnread(false);
+      initialResumeScrollDoneRef.current = true;
+    };
+
+    scrollNow();
+    requestAnimationFrame(scrollNow);
+  }, [scenes.length, world.turnCount, openingDismissed]);
 
   useEffect(() => {
     rollRevealedRef.current = rollRevealed;
@@ -228,6 +256,10 @@ export function PlaySession({
       const requestId = randomRequestId();
       const turnNumber = world.turnCount + 1;
       const userAction = actionLabel(action, latestScene.choices);
+      setContentBelowUnread(false);
+      const container = scrollContainerRef.current;
+      if (container) scrollContainerToBottom(container);
+      else scrollEnd.current?.scrollIntoView({ behavior: "auto", block: "end" });
       setBusy(true);
       setError(null);
       rollRevealedRef.current = false;
@@ -405,6 +437,9 @@ export function PlaySession({
       }
     >
       <div className="relative flex flex-col gap-8 portrait-play:gap-6">
+        {!showOpeningCard && !ended && (
+          <SceneCastBar npcs={sceneCastNpcs} onNpcPress={setSheetNpc} />
+        )}
         {showOpeningCard && (
           <OpeningCard
             world={world}

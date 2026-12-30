@@ -26,8 +26,6 @@ export function ChoiceButtons({
 }) {
   if (choices.length === 0) return null;
 
-  const detailCopy = riskyChoiceDetail(storyMode, rngFrequency, consequences);
-
   return (
     <ul className="flex flex-col gap-2" aria-label="Choices">
       {choices.map((choice) => (
@@ -36,7 +34,7 @@ export function ChoiceButtons({
           choice={choice}
           storyMode={storyMode}
           rngFrequency={rngFrequency}
-          detailCopy={detailCopy}
+          consequences={consequences}
           disabled={disabled}
           onChoice={onChoice}
         />
@@ -49,14 +47,14 @@ function ChoiceRow({
   choice,
   storyMode,
   rngFrequency,
-  detailCopy,
+  consequences,
   disabled,
   onChoice,
 }: {
   choice: Choice;
   storyMode: StoryMode;
   rngFrequency: RngFrequency;
-  detailCopy: string;
+  consequences: Consequences;
   disabled?: boolean;
   onChoice: (choiceId: string) => void;
 }) {
@@ -64,6 +62,8 @@ function ChoiceRow({
   const [detailOpen, setDetailOpen] = useState(false);
   const diceHint = choiceShowsDiceHint(choice, storyMode, rngFrequency);
   const risky = choice.isRisky;
+  const detailCopy = riskyChoiceDetail(choice, storyMode, rngFrequency, consequences);
+  const storyStakes = Boolean(choice.riskReason?.trim());
 
   const label = diceHint
     ? `Risky choice, may roll dice: ${choice.text}`
@@ -117,18 +117,20 @@ function ChoiceRow({
         <button
           type="button"
           disabled={disabled}
-          aria-label="Why is this risky?"
+          aria-label={
+            storyStakes ? "Why is this risky in the story?" : "Why is this choice marked risky?"
+          }
           aria-expanded={detailOpen}
           aria-controls={detailId}
           onClick={() => setDetailOpen((open) => !open)}
-          className="flex min-h-11 w-11 shrink-0 items-center justify-center border-l border-danger/30 disabled:opacity-50"
+          className="flex min-h-11 w-11 shrink-0 items-center justify-center border-l border-danger/45 bg-danger/10 text-danger disabled:opacity-50 portrait-play:w-12 portrait-play:bg-danger/15"
         >
-          <Info className="size-4 text-muted" aria-hidden />
+          <Info className="size-4 shrink-0" aria-hidden />
         </button>
       </div>
       <p
         id={detailId}
-        className={`text-xs leading-relaxed text-muted ${detailOpen ? "px-1" : "sr-only"}`}
+        className={`text-xs leading-relaxed ${detailOpen ? "px-1 text-ink" : "sr-only"} ${storyStakes ? "" : "text-muted"}`}
       >
         {detailCopy}
       </p>
