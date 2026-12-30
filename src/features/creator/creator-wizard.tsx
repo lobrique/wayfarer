@@ -215,7 +215,15 @@ export function CreatorWizard({
     (nextLabel ? `Next: ${nextLabel}` : failure ? "Try Again" : "Create World");
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={failure ? "pb-60" : "pb-40"}>
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className={
+        failure
+          ? "pb-[calc(15rem+env(safe-area-inset-bottom))]"
+          : "pb-[calc(11.5rem+env(safe-area-inset-bottom))]"
+      }
+    >
       {topBanner}
       <div className="flex flex-col gap-8">
         <Panel
@@ -241,7 +249,7 @@ export function CreatorWizard({
         Start over
       </button>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-canvas px-safe pb-[env(safe-area-inset-bottom)]">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas px-safe pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(0,0,0,0.08)] supports-[backdrop-filter]:bg-canvas/98 supports-[backdrop-filter]:backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-3">
           {footerHint?.({ step, stepIndex, stepCount: steps.length })}
           {failure && (

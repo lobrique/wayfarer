@@ -193,24 +193,26 @@ export function CharacterStep({ draft, onChange, errors }: StepProps) {
             Invent a trait
           </button>
         </div>
-        <TraitSection
-          label="Strengths"
-          traits={offer.strengths}
-          draft={draft}
-          isFull={isFull}
-          detailId={detailId}
-          onDetail={setDetailId}
-          onChange={onChange}
-        />
-        <TraitSection
-          label="Flaws"
-          traits={offer.flaws}
-          draft={draft}
-          isFull={isFull}
-          detailId={detailId}
-          onDetail={setDetailId}
-          onChange={onChange}
-        />
+        <div className="portrait-play:max-h-[min(42dvh,28rem)] portrait-play:overflow-y-auto portrait-play:overscroll-contain portrait-play:pr-0.5">
+          <TraitSection
+            label="Strengths"
+            traits={offer.strengths}
+            draft={draft}
+            isFull={isFull}
+            detailId={detailId}
+            onDetail={setDetailId}
+            onChange={onChange}
+          />
+          <TraitSection
+            label="Flaws"
+            traits={offer.flaws}
+            draft={draft}
+            isFull={isFull}
+            detailId={detailId}
+            onDetail={setDetailId}
+            onChange={onChange}
+          />
+        </div>
         {detailTrait && (
           <div className="mt-3">
             <TraitDetail trait={detailTrait} />

@@ -17,7 +17,6 @@ export function GuidedWelcomeStep() {
           <li>Optionally pick fiction trope shapes for tone (no real titles).</li>
           <li>Start fresh or branch a saved academy into a what-if term.</li>
           <li>Set cast size, POV, and how far scenes roam.</li>
-          <li>Choose solo play, pass-and-play, or partner library co-op.</li>
           <li>Decide whether a sealed secret stays hidden until you earn the reveal.</li>
           <li>Choose one of six academy presets and a library title.</li>
           <li>Confirm story mode and relationship rules.</li>

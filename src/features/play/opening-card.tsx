@@ -103,18 +103,16 @@ export function OpeningCard({
                 </dd>
               </div>
             )}
-            <div>
-              <dt className="text-xs font-medium tracking-wide text-muted uppercase">You</dt>
-              <dd className="mt-1 leading-relaxed text-muted portrait-play:text-[0.9375rem] portrait-play:leading-[1.6]">
-                <span className="text-ink">{protagonistName}</span>
-                {goal && (
-                  <>
-                    <span aria-hidden> — </span>
-                    {goal}
-                  </>
-                )}
-              </dd>
-            </div>
+            {goal && (
+              <div>
+                <dt className="text-xs font-medium tracking-wide text-muted uppercase">Goal</dt>
+                <dd className="mt-1 leading-relaxed text-muted portrait-play:text-[0.9375rem] portrait-play:leading-[1.6]">
+                  <span className="text-ink">{protagonistName}</span>
+                  <span aria-hidden> — </span>
+                  {goal}
+                </dd>
+              </div>
+            )}
             {hook && (
               <div>
                 <dt className="text-xs font-medium tracking-wide text-muted uppercase">Premise</dt>
