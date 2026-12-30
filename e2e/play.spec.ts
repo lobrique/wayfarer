@@ -37,6 +37,12 @@ test.describe("reading the seeded world", () => {
       await expect(page.getByTestId("play-header-status")).toContainText("Opening scene");
       await expect(page.getByTestId("play-opening-card")).toBeVisible();
       await expect(page.getByText("The river is vanishing")).toBeVisible();
+      await expect(page.getByTestId("play-opening-romance-cast")).toContainText(
+        "Two romance threads are possible",
+      );
+      await expect(page.getByTestId("play-opening-romance-cast")).toContainText(
+        "2 recurring interests",
+      );
       await page.getByRole("button", { name: "Start reading" }).click();
       await expect(page.getByTestId("play-opening-card")).toHaveCount(0);
     });

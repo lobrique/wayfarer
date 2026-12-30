@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import type { GeneratedWorld } from "@/contracts/server";
+import { testCreateWorldRequest } from "@/test/create-world-request";
+import { openingPrompt, worldPrompt } from "./prompts";
+
+const sampleWorld: GeneratedWorld = {
+  title: "Sample",
+  genre: "Drama",
+  currentLocation: "Hall",
+  currentTimeLabel: "Day 1, morning",
+  playerStatus: "Well",
+  bible: {
+    premise: "A term begins.",
+    setting: "A campus on a hill.",
+    rules: ["Honesty matters."],
+    locations: [{ name: "Hall", description: "Stone steps." }],
+    hiddenPlot: null,
+  },
+  npcs: [
+    {
+      name: "Rae",
+      role: "Student",
+      relationshipScore: 0,
+      relationshipLabel: "Stranger",
+      knownFacts: [{ text: "Carries a sketchbook.", isSecret: false }],
+    },
+  ],
+  inventory: [{ name: "Bag", description: "", quantity: 1, isKeyItem: false }],
+  factions: [{ name: "House A", score: 0, standingLabel: "Unknown", notes: "" }],
+};
+
+describe("opening diversity prompts", () => {
+  it("omits multi-romance cast rules for a single love interest", () => {
+    const request = testCreateWorldRequest({}, { loveInterestMode: "single" });
+    const { system } = worldPrompt(request);
+    expect(system).not.toContain("Multi-romance cast");
+    expect(openingPrompt(request, sampleWorld).user).not.toContain("multi-romance");
+  });
+
+  it("requires distinct cast hooks in world_bible for triangle worlds", () => {
+    const request = testCreateWorldRequest({}, { loveInterestMode: "triangle" });
+    const { system } = worldPrompt(request);
+    expect(system).toContain("Multi-romance cast");
+    expect(system).toContain("isLoveInterest set to true");
+    expect(system).toContain("gossip-about-a-man");
+  });
+
+  it("extends opening scene instructions for harem worlds", () => {
+    const request = testCreateWorldRequest({}, { loveInterestMode: "harem" });
+    const { user } = openingPrompt(request, sampleWorld);
+    expect(user).toContain("Opening scene (multi-romance)");
+    expect(user).toContain("two friends discussing a guy and a professor");
+  });
+});

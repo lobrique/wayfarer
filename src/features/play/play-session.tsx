@@ -344,6 +344,7 @@ export function PlaySession({
   };
 
   const showOpeningCard = world.turnCount === 0 && !openingDismissed && !ended;
+  const loveInterestCount = npcs.filter((npc) => npc.isLoveInterest).length;
   const showRecapCard = Boolean(data.playRecap) && !recapDismissed && !showOpeningCard && !ended;
   const showJumpToLatest = !pinnedToBottom && Boolean(pending ?? contentBelowUnread);
 
@@ -394,6 +395,8 @@ export function PlaySession({
             protagonistGoal={data.protagonistGoal}
             openingPremise={data.openingPremise}
             openingSetting={data.openingSetting}
+            loveInterestMode={data.settings.loveInterestMode}
+            loveInterestCount={loveInterestCount}
             onDismiss={dismissOpeningCard}
           />
         )}

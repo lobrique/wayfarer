@@ -10,6 +10,10 @@ import {
 import type { GeneratedWorld } from "@/contracts/server";
 import { encodePronouns } from "@/server/characters/pronouns";
 import { describeSettings, gameMasterPrompt } from "./game-master";
+import {
+  describeOpeningSceneDiversity,
+  describeWorldBibleCastDiversity,
+} from "./opening-diversity";
 
 const PRESETS: Record<WorldPreset, string> = {
   low_magic_frontier:
@@ -57,6 +61,7 @@ const PLOT_RULES = {
 
 export function worldPrompt(request: CreateWorldRequest, branchWorldLine: string | null = null) {
   const npcRange = castScopeNpcRange(request.castScope.castSize);
+  const castDiversity = describeWorldBibleCastDiversity(request);
   return {
     system: `You design worlds for Wayfarer, a second-person interactive story game. Invent one world, ready for its opening scene.
 
@@ -78,7 +83,9 @@ Secrets:
 - ${PLOT_RULES[request.settings.structure]}
 
 World settings:
-${describeSettings(request.settings)}`,
+${describeSettings(request.settings)}${castDiversity ? `
+
+${castDiversity}` : ""}`,
     user: `Template: ${PRESETS[request.preset]}
 
 Player character:
@@ -136,11 +143,14 @@ The story opens at ${world.currentLocation}, ${world.currentTimeLabel}.`;
 }
 
 export function openingPrompt(request: CreateWorldRequest, world: GeneratedWorld) {
+  const openingDiversity = describeOpeningSceneDiversity(request.settings);
   return {
     system: `${gameMasterPrompt(request.settings)}
 
 ${openingBrief(request, world)}`,
-    user: `Write the opening scene. The player has not acted yet, so put them in the place, let something happen that asks for a response, and stop there. Bring in at least one of the people above and introduce nobody else by name. Do not give or change any items. Return only the story as plain paragraphs separated by blank lines, with no heading, markup or list of choices.`,
+    user: `Write the opening scene. The player has not acted yet, so put them in the place, let something happen that asks for a response, and stop there. Bring in at least one of the people above and introduce nobody else by name. Do not give or change any items. Return only the story as plain paragraphs separated by blank lines, with no heading, markup or list of choices.${openingDiversity ? `
+
+${openingDiversity}` : ""}`,
   };
 }
 

@@ -19,6 +19,19 @@ for (const [n, title] of Object.entries({ ...COPIES, ...PLAY_COPIES })) {
 }
 const opening = copyOpeningWorldFixture(pellsLanding, 5, "Play at opening");
 opening.world.userId = "primary";
+opening.world.loveInterestMode = "triangle";
+const openingCast = copyWorldFixture(pellsLanding, 5, "Play at opening");
+const dunstan = openingCast.npcs.find((npc) => npc.name === "Dunstan Orr");
+if (dunstan) {
+  opening.npcs.push({
+    ...dunstan,
+    isLoveInterest: true,
+    relationshipScore: 0,
+    relationshipLabel: "Stranger",
+    lastInteraction: null,
+    inScene: false,
+  });
+}
 await insertWorldFixture(connection.db, opening);
 
 const tapToRoll = copyWorldFixture(pellsLanding, TAP_TO_ROLL_COPY, "Tap to roll test world");
