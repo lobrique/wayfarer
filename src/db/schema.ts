@@ -30,11 +30,13 @@ import {
   storyModeSchema,
   modelUsageStopSchema,
   romancePacingSchema,
+  readingLevelSchema,
   rngFrequencySchema,
   structureSchema,
   turnLengthSchema,
   worldPresetSchema,
   type Consequences,
+  type ReadingLevel,
   type HeatLevel,
   type LoveInterestMode,
   type MechanicsMode,
@@ -84,6 +86,10 @@ export const worlds = pgTable(
     genre: text("genre").notNull(),
     tone: text("tone").notNull(),
     toneCustom: text("tone_custom"),
+    readingLevel: text("reading_level")
+      .$type<ReadingLevel>()
+      .notNull()
+      .default("straightforward"),
     structure: text("structure").$type<Structure>().notNull(),
     consequences: text("consequences").$type<Consequences>().notNull(),
     turnLength: text("turn_length").$type<TurnLength>().notNull(),
@@ -153,6 +159,7 @@ export const worlds = pgTable(
     uniqueIndex("worlds_user_title_active_unique")
       .on(t.userId, sql`lower(${t.title})`)
       .where(sql`${t.deletedAt} is null`),
+    check("worlds_reading_level_check", oneOf(t.readingLevel, readingLevelSchema.options)),
     check("worlds_preset_check", oneOf(t.preset, worldPresetSchema.options)),
     check("worlds_mechanics_mode_check", oneOf(t.mechanicsMode, mechanicsModeSchema.options)),
     check("worlds_story_mode_check", oneOf(t.storyMode, storyModeSchema.options)),

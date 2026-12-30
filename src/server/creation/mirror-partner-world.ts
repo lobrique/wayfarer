@@ -51,6 +51,7 @@ export async function mirrorWorldToPartnerLibrary(worldId: string, db: Db): Prom
           genre: source.genre,
           tone: source.tone,
           toneCustom: source.toneCustom,
+          readingLevel: source.readingLevel,
           structure: source.structure,
           consequences: source.consequences,
           turnLength: source.turnLength,

@@ -3,6 +3,7 @@ import type {
   HeatLevel,
   LoveInterestMode,
   ModelUsageStop,
+  ReadingLevel,
   RomancePacing,
   RngFrequency,
   StoryMode,
@@ -74,6 +75,17 @@ export const HEAT_LEVEL: Record<HeatLevel, Option> = {
   },
 };
 
+export const READING_LEVEL: Record<ReadingLevel, Option> = {
+  straightforward: {
+    label: "Straightforward",
+    description: "Plain words and clear sentences. Easy to read at a glance.",
+  },
+  literary: {
+    label: "Literary",
+    description: "Richer vocabulary and more varied sentences when the scene calls for it.",
+  },
+};
+
 export const ROMANCE_PACING: Record<RomancePacing, Option> = {
   slow_burn: { label: "Slow burn", description: "Romance unfolds gradually over many scenes." },
   steady: { label: "Steady", description: "A natural, moderate romantic pace." },
@@ -128,6 +140,7 @@ export const SETTING_NAMES: Record<keyof WorldSettings, string> = {
   tapToRoll: "Tap to roll",
   tone: "Tone",
   toneCustom: "Custom tone",
+  readingLevel: "Reading level",
   structure: "Structure",
   consequences: "Consequences",
   turnLength: "Turn length",
@@ -188,6 +201,8 @@ export function describeSetting<Name extends keyof WorldSettings>(
       return magicTechShortLabel(settings.magicTechLevel);
     case "toneCustom":
       return settings.toneCustom ?? settings.tone;
+    case "readingLevel":
+      return READING_LEVEL[settings.readingLevel].label;
     default:
       return settings.tone;
   }

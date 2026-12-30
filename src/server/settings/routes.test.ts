@@ -89,6 +89,7 @@ describe("PATCH settings", () => {
       mechanicsMode: "narrative_only" as const,
       heatLevel: "steamy" as const,
       romancePacing: "slow_burn" as const,
+      readingLevel: "literary" as const,
       loveInterestMode: "triangle" as const,
     };
     const response = await call(PATCH, settings);

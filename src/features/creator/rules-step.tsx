@@ -24,6 +24,7 @@ import {
   modelUsageStopFromIndex,
   modelUsageStopIndex,
   TURN_LENGTHS,
+  READING_LEVELS,
   ROMANCE_PACINGS,
   STRUCTURES,
   type Option,
@@ -96,6 +97,15 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
         )}
         <TonePreviewField preset={preset} tone={settings.tone} disabled={!settings.tone.trim()} />
       </div>
+
+      <OptionGroup
+        legend="Reading level"
+        name="reading-level"
+        options={READING_LEVELS}
+        value={settings.readingLevel}
+        onChange={(readingLevel) => onChange(changeSettings(draft, { readingLevel }))}
+        changed={changed("readingLevel")}
+      />
 
       <MagicTechSlider
         id="field-magic-tech"

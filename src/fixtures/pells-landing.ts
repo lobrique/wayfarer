@@ -499,6 +499,7 @@ export const pellsLanding: WorldFixture = {
     preset: "low_magic_frontier",
     genre: "Low-magic frontier",
     tone: "Grounded & Literary",
+    readingLevel: "literary",
     structure: "sandbox_with_plot",
     consequences: "realistic",
     toneCustom: null,

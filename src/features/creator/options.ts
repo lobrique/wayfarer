@@ -4,6 +4,7 @@ import {
   type HeatLevel,
   type LoveInterestMode,
   type ModelUsageStop,
+  type ReadingLevel,
   type RomancePacing,
   type RngFrequency,
   type StoryMode,
@@ -62,6 +63,7 @@ export const PRESETS: readonly PresetOption[] = [
     description: "Wet neon, old debts, and a case nobody wants solved.",
     presetRuleDefaults: {
       tone: "Gritty & Noir",
+      readingLevel: "literary",
       structure: "focused_questline",
       storyMode: "adventure",
       magicTechLevel: 85,
@@ -103,6 +105,7 @@ export const PRESETS: readonly PresetOption[] = [
       mechanicsMode: "narrative_only",
       storyMode: "relationship",
       tone: "Grounded & Literary",
+      readingLevel: "literary",
       structure: "sandbox_with_plot",
       consequences: "forgiving",
       rngFrequency: "off",
@@ -180,6 +183,7 @@ export const PRESETS: readonly PresetOption[] = [
       mechanicsMode: "narrative_only",
       storyMode: "relationship",
       tone: "Grounded & Literary",
+      readingLevel: "literary",
       structure: "sandbox_with_plot",
       consequences: "realistic",
       rngFrequency: "key_moments",
@@ -298,6 +302,19 @@ export const HEAT_LEVELS: readonly Option<HeatLevel>[] = [
     value: "explicit",
     label: "Explicit",
     description: "Adult intimate scenes when the story earns them.",
+  },
+];
+
+export const READING_LEVELS: readonly Option<ReadingLevel>[] = [
+  {
+    value: "straightforward",
+    label: "Straightforward",
+    description: "Plain words and clear sentences. Easy to read at a glance.",
+  },
+  {
+    value: "literary",
+    label: "Literary",
+    description: "Richer vocabulary and more varied sentences when the scene calls for it.",
   },
 ];
 
