@@ -1,6 +1,7 @@
 import "server-only";
 import type { KnownFact } from "@/contracts/server";
 import type { StateDiff } from "@/contracts/server";
+import { npcNamesMentionedInText } from "./sync-npc-in-scene";
 
 /** Facts the player may see in Codex Remembers and in-play NPC sheets. */
 export interface NpcPlayerKnowledge {
@@ -13,6 +14,29 @@ const RELATIONSHIP_SPOILER =
 
 export function isRelationshipSpoilerFact(text: string): boolean {
   return RELATIONSHIP_SPOILER.test(text.trim());
+}
+
+/**
+ * NPC names the player has encountered in played scenes (narration by name or state diff).
+ * Used to hide pre-seeded cast from Codex until they enter the story.
+ */
+export function buildPlayerKnownNpcNames(
+  scenes: readonly { narrativeText: string; stateDiff: StateDiff }[],
+  npcRows: readonly { name: string }[],
+): Set<string> {
+  const names = new Set<string>();
+  for (const scene of scenes) {
+    for (const name of npcNamesMentionedInText(scene.narrativeText, npcRows)) {
+      names.add(name);
+    }
+    for (const added of scene.stateDiff.npcsAdded) {
+      names.add(added.name);
+    }
+    for (const updated of scene.stateDiff.npcsUpdated) {
+      names.add(updated.newName ?? updated.name);
+    }
+  }
+  return names;
 }
 
 export function buildNpcPlayerKnowledge(

@@ -107,6 +107,24 @@ export function PlayFooter({
   };
 
   const showTurnOptions = !(busy && choices.length === 0) && (!portraitPlay || turnOptionsEnabled);
+  const compactTurnWait = busy && choices.length === 0;
+
+  if (compactTurnWait) {
+    return (
+      <div className="flex flex-col gap-2 portrait-play:gap-1">
+        {turnStatusMessage && (
+          <p
+            className="text-center text-sm text-muted portrait-play:py-0.5 portrait-play:text-xs"
+            aria-live="polite"
+            data-testid="play-turn-status"
+          >
+            {turnStatusMessage}
+          </p>
+        )}
+        {error && <PlayerErrorAlert error={error} />}
+      </div>
+    );
+  }
 
   return (
     <CollapsiblePlayFooter

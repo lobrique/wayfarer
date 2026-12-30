@@ -241,6 +241,8 @@ export function PlaySession({
   const ended = world.ending !== null;
   const footerChoices = ended || busy || pending ? [] : (latestScene?.choices ?? []);
   const turnStatusMessage = playTurnFooterStatus(pending, tapToRoll, rollRevealed);
+  const waitingOnTurn = busy && footerChoices.length === 0;
+  const layoutFooterExpanded = waitingOnTurn ? false : footerExpanded;
 
   useEffect(() => {
     if (!pending?.narrative) return;
@@ -455,7 +457,7 @@ export function PlaySession({
   return (
     <PlayShell
       mainRef={scrollContainerRef}
-      footerExpanded={footerExpanded}
+      footerExpanded={layoutFooterExpanded}
       header={
         <>
           {backLink}

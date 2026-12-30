@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyStateDiff } from "@/contracts/server";
 import {
   buildNpcPlayerKnowledge,
+  buildPlayerKnownNpcNames,
   isRelationshipSpoilerFact,
   playerVisibleKnownFactTexts,
 } from "./npc-player-known-facts";
@@ -34,6 +35,42 @@ describe("npc player-known facts", () => {
       learnedFactTexts: new Set(),
     });
     expect(narrated).toHaveLength(2);
+  });
+
+  it("lists NPCs only after they appear in narration or state diff", () => {
+    const roster = [
+      { name: "Mara Pell" },
+      { name: "Dunstan Orr" },
+      { name: "Sister Quill" },
+    ];
+    const openingOnly = buildPlayerKnownNpcNames(
+      [
+        {
+          narrativeText: "A woman in oilskins scrapes the hull.",
+          stateDiff: emptyStateDiff(),
+        },
+      ],
+      roster,
+    );
+    expect([...openingOnly]).toEqual([]);
+
+    const afterMeet = buildPlayerKnownNpcNames(
+      [
+        {
+          narrativeText: "A woman scrapes the hull.",
+          stateDiff: emptyStateDiff(),
+        },
+        {
+          narrativeText: "Her name is Mara Pell. Dunstan Orr keeps the ledger.",
+          stateDiff: {
+            ...emptyStateDiff(),
+            npcsAdded: [{ name: "Dunstan Orr", role: "Clerk", relationshipScore: 0, relationshipLabel: "Stranger", knownFacts: [] }],
+          },
+        },
+      ],
+      roster,
+    );
+    expect([...afterMeet].sort()).toEqual(["Dunstan Orr", "Mara Pell"]);
   });
 
   it("collects factsLearned from played scenes", () => {

@@ -17,7 +17,7 @@ import {
 import { illustrationsPipelineEnabled } from "@/server/illustration/config";
 import { sceneCastBarPortraitEnvEnabled, turnOptionsEnvEnabled } from "@/server/play-ui/config";
 import { qualityExportEnvEnabled } from "@/server/quality-export/config";
-import { buildNpcPlayerKnowledge } from "./npc-player-known-facts";
+import { buildNpcPlayerKnowledge, buildPlayerKnownNpcNames } from "./npc-player-known-facts";
 import { preparePlayRecap } from "./play-recap";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
@@ -164,6 +164,8 @@ export async function loadDrawerData(
       : Promise.resolve({ scenes: [], hasEarlier: false }),
   ]);
   const npcKnowledge = buildNpcPlayerKnowledge(knowledgeSceneRows);
+  const playerKnownNpcNames = buildPlayerKnownNpcNames(knowledgeSceneRows, npcRows);
+  const visibleNpcRows = npcRows.filter((npc) => playerKnownNpcNames.has(npc.name));
   const recentScenes = recentScenePage.scenes;
   return stripDrawerDataForStoryMode({
     ...toDrawerData(
@@ -171,7 +173,7 @@ export async function loadDrawerData(
         world,
         character: characterRow,
         traits,
-        npcs: npcRows,
+        npcs: visibleNpcRows,
         inventory,
         factions,
       },

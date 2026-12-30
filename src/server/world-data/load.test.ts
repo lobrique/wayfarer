@@ -30,6 +30,11 @@ describe("client-facing world data", () => {
     expect(library.worlds[0]?.lastPlayedAt).toBeTruthy();
     expect(playDataSchema.parse(play)).toEqual(play);
     expect(drawerDataSchema.parse(drawer)).toEqual(drawer);
+    expect(drawer!.npcs.map((npc) => npc.name).sort()).toEqual([
+      "Dunstan Orr",
+      "Mara Pell",
+      "Sister Quill",
+    ]);
   });
 
   it("never contains the hidden plot or a secret fact", async () => {
