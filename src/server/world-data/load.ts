@@ -15,6 +15,7 @@ import {
   stripSceneForStoryMode,
 } from "./story-mode";
 import { illustrationsPipelineEnabled } from "@/server/illustration/config";
+import { qualityExportEnvEnabled } from "@/server/quality-export/config";
 import { preparePlayRecap } from "./play-recap";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
@@ -147,8 +148,12 @@ export async function loadDrawerData(
   const { traits, ...characterRow } = character;
   const modelUsageMeter = await loadModelUsageMeter(userId, database);
   const settings = toWorldSettings(world);
-  return stripDrawerDataForStoryMode(
-    toDrawerData(
+  const qualityExportEnabled = qualityExportEnvEnabled();
+  const recentScenes = qualityExportEnabled
+    ? (await loadScenes(worldId, userId, { limit: 7 }, database)).scenes
+    : [];
+  return stripDrawerDataForStoryMode({
+    ...toDrawerData(
       {
         world,
         character: characterRow,
@@ -160,5 +165,7 @@ export async function loadDrawerData(
       modelUsageMeter,
       canUndoTurn(settings.consequences, world.turnCount, world.undoUsedThisTurn),
     ),
-  );
+    qualityExportEnabled,
+    recentScenes,
+  });
 }

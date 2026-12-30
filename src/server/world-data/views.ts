@@ -214,5 +214,7 @@ export function toDrawerData(
     storySoFar: row.world.rollingSummary,
     undoAvailable,
     modelUsageMeter,
+    qualityExportEnabled: false,
+    recentScenes: [],
   };
 }

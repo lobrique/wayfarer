@@ -90,5 +90,9 @@ export const drawerDataSchema = z.object({
   /** The editable rolling summary. */
   storySoFar: z.string(),
   modelUsageMeter: modelUsageMeterSchema,
+  /** Dev or WAYFARER_QUALITY_EXPORT: show Codex copy-for-review control. */
+  qualityExportEnabled: z.boolean(),
+  /** Last scenes for the quality bundle; empty when export is disabled. */
+  recentScenes: z.array(sceneSchema),
 });
 export type DrawerData = z.infer<typeof drawerDataSchema>;

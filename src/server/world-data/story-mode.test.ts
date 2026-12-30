@@ -54,6 +54,8 @@ describe("story mode client payload", () => {
         { usedUnits: 0, budgetUnits: 100, periodLabel: "This month" },
       ),
       undoAvailable: true,
+      qualityExportEnabled: false,
+      recentScenes: [],
     };
     const stripped = stripDrawerDataForStoryMode(drawer);
     expect(stripped.inventory).toEqual([]);
