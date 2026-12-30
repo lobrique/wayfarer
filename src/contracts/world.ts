@@ -65,6 +65,8 @@ export const playDataSchema = scenePageSchema.extend({
    * at turn zero.
    */
   playRecap: z.string().min(1).max(2000).nullable(),
+  /** True when illustration jobs may run for this world (per-world flag or server env). */
+  illustrationsEnabled: z.boolean(),
   /** Protagonist fields for the turn-zero opening overview. */
   protagonistName: z.string().min(1),
   protagonistGoal: z.string(),
