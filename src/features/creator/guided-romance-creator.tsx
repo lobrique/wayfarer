@@ -17,6 +17,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   DRAFT_STORAGE_KEYS,
   loadDraft,
+  newRomanceGuidedBenchmarkDraft,
   newRomanceGuidedDraft,
   romanceGuidedDraftHasProgress,
 } from "./draft";
@@ -29,7 +30,11 @@ import { SHOW_SHARED_COOP_STEP } from "./creator-feature-flags";
 import { SharedCoopStep } from "./shared-coop-step";
 import { TwistRevealStep } from "./twist-reveal-step";
 import { InspiredByStep } from "./inspired-by-step";
-import { ROMANCE_ACADEMY_PRESETS } from "./options";
+import {
+  isQaGenreTestPreset,
+  parseRomanceBenchmarkPreset,
+  ROMANCE_GUIDED_PRESETS,
+} from "./qa-genre-presets";
 import { CharacterStep } from "./character-step";
 import { RulesStep } from "./rules-step";
 import { PremiseStep } from "./premise-step";
@@ -56,7 +61,7 @@ const GUIDED_STEPS: WizardStepDef[] = [
     label: "Academy",
     Icon: Globe,
     Panel: WorldStep,
-    presets: ROMANCE_ACADEMY_PRESETS,
+    presets: ROMANCE_GUIDED_PRESETS,
   },
   { step: "story", label: "Story", Icon: BookHeart, Panel: StoryModeStep },
   { step: "character", label: "You", Icon: User, Panel: CharacterStep },
@@ -107,14 +112,26 @@ function GuidedWelcome({
 export function GuidedRomanceCreator({
   branchSources = [],
   partnerLibraryAvailable = false,
+  benchmarkPreset: benchmarkPresetParam,
 }: {
   branchSources?: readonly LibraryWorldSummary[];
   partnerLibraryAvailable?: boolean;
+  /** From `?benchmark=qa_anime_courtyard` — skips welcome and preselects the QA preset. */
+  benchmarkPreset?: string | string[];
 }) {
+  const benchmarkPreset = parseRomanceBenchmarkPreset(benchmarkPresetParam);
   const [phase, setPhase] = useState<"welcome" | "wizard">("welcome");
   const [canResume, setCanResume] = useState(false);
 
   const loadRomance = useCallback(() => loadDraft(DRAFT_STORAGE_KEYS.romanceGuided), []);
+
+  const loadRomanceForWizard = useCallback(() => {
+    const saved = loadRomance();
+    if (benchmarkPreset && !romanceGuidedDraftHasProgress(saved)) {
+      return newRomanceGuidedBenchmarkDraft(benchmarkPreset);
+    }
+    return saved;
+  }, [benchmarkPreset, loadRomance]);
 
   useEffect(() => {
     const saved = loadRomance();
@@ -122,7 +139,14 @@ export function GuidedRomanceCreator({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only gate for welcome
     setCanResume(resume);
     if (resume) setPhase("wizard");
-  }, [loadRomance]);
+    else if (benchmarkPreset) setPhase("wizard");
+  }, [benchmarkPreset, loadRomance]);
+
+  const draftFactory = useCallback(
+    () =>
+      benchmarkPreset ? newRomanceGuidedBenchmarkDraft(benchmarkPreset) : newRomanceGuidedDraft(),
+    [benchmarkPreset],
+  );
 
   if (phase === "welcome") {
     return (
@@ -140,16 +164,20 @@ export function GuidedRomanceCreator({
   return (
     <CreatorWizard
       storageKey={DRAFT_STORAGE_KEYS.romanceGuided}
-      initialDraft={newRomanceGuidedDraft}
-      loadDraft={loadRomance}
+      initialDraft={draftFactory}
+      loadDraft={loadRomanceForWizard}
       steps={GUIDED_STEPS}
       branchSources={branchSources}
       partnerLibraryAvailable={partnerLibraryAvailable}
-      unlockPath="/worlds/new/romance"
-      startOverDraft={newRomanceGuidedDraft}
+      unlockPath={
+        benchmarkPreset ? `/worlds/new/romance?benchmark=${benchmarkPreset}` : "/worlds/new/romance"
+      }
+      startOverDraft={draftFactory}
       topBanner={
         <p className="mb-2 text-sm leading-relaxed text-muted">
-          Guided romance setup — academy presets and relationship-forward defaults.
+          {benchmarkPreset && isQaGenreTestPreset(benchmarkPreset)
+            ? "QA genre benchmark — relationship defaults with the test courtyard preset selected."
+            : "Guided romance setup — academy presets and relationship-forward defaults."}
         </p>
       }
       footerHint={({ step, stepCount }) => {

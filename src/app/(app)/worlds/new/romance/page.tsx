@@ -9,7 +9,12 @@ import { loadLibrary } from "@/server/world-data/load";
 
 export const metadata: Metadata = { title: "Guided romance setup" };
 
-export default async function RomanceNewWorldPage() {
+export default async function RomanceNewWorldPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ benchmark?: string | string[] }>;
+}) {
+  const { benchmark } = await searchParams;
   const session = await requireSession();
   const library = await loadLibrary(session.userId);
   const branchSources = filterAcademyBranchSources(library.worlds);
@@ -27,6 +32,7 @@ export default async function RomanceNewWorldPage() {
       <GuidedRomanceCreator
         branchSources={branchSources}
         partnerLibraryAvailable={partnerLibraryAvailable}
+        benchmarkPreset={benchmark}
       />
     </AppShell>
   );

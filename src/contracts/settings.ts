@@ -19,6 +19,7 @@ export const worldPresetSchema = z.enum([
   "fake_dating_semester",
   "shogun_academy",
   "academy_of_houses",
+  "qa_anime_courtyard",
   "custom",
 ]);
 export type WorldPreset = z.infer<typeof worldPresetSchema>;

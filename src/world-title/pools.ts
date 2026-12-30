@@ -108,6 +108,17 @@ export const TITLE_POOLS: Record<WorldPreset, TitlePool> = {
       crest: ["Houses", "Four Halls", "Founders", "Dorms"],
     },
   },
+  qa_anime_courtyard: {
+    patterns: ["{courtyard} {festival}", "The {bench} {rivalry}", "{lunch} {chaos}"],
+    banks: {
+      courtyard: ["Sunny", "Cherry", "East", "Clockwork", "Late"],
+      festival: ["Festival", "Week", "Bench", "Bell"],
+      bench: ["Shared", "Crowded", "Lucky", "Rival"],
+      rivalry: ["Rivalry", "Truce", "Schedule", "Mix-Up"],
+      lunch: ["Lunch", "Club", "Hallway", "Roof"],
+      chaos: ["Chaos", "Audition", "Election", "Picnic"],
+    },
+  },
   custom: {
     patterns: ["The {tone} {thing}", "{place} of {sign}", "{name} and the {mystery}"],
     banks: {

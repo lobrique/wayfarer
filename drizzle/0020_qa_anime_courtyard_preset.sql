@@ -1,0 +1,2 @@
+ALTER TABLE "worlds" DROP CONSTRAINT "worlds_preset_check";--> statement-breakpoint
+ALTER TABLE "worlds" ADD CONSTRAINT "worlds_preset_check" CHECK ("worlds"."preset" in ('low_magic_frontier', 'cyberpunk_noir', 'deep_space_drift', 'modern_slice_of_life', 'starlight_academy', 'rose_hall_university', 'arcane_collegium', 'fake_dating_semester', 'shogun_academy', 'academy_of_houses', 'qa_anime_courtyard', 'custom'));

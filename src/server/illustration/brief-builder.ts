@@ -20,6 +20,7 @@ const PRESET_MOOD: Record<WorldPreset, string> = {
   fake_dating_semester: "Staged smiles and real nerves",
   shogun_academy: "Discipline, cherry blossoms, honor tested",
   academy_of_houses: "Banners, rivalry, chosen loyalties",
+  qa_anime_courtyard: "Courtyard laughter and friendly rivalry",
   custom: "A story taking its first breath",
 };
 
