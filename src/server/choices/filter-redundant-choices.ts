@@ -15,7 +15,9 @@ export function filterRedundantChoices(
 ): GeneratedChoice[] {
   const references = referencePhrases(context);
   if (references.length === 0) return choices;
-  return choices.filter((choice) => !references.some((ref) => textsAreNearDuplicate(choice.text, ref)));
+  return choices.filter(
+    (choice) => !references.some((ref) => textsAreNearDuplicate(choice.text, ref)),
+  );
 }
 
 function referencePhrases(context: RedundantChoiceContext): string[] {
@@ -97,9 +99,5 @@ function significantWords(text: string): Set<string> {
     "their",
     "s",
   ]);
-  return new Set(
-    text
-      .split(" ")
-      .filter((w) => w.length > 2 && !stop.has(w)),
-  );
+  return new Set(text.split(" ").filter((w) => w.length > 2 && !stop.has(w)));
 }

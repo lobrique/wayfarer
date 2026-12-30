@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  filterRedundantChoices,
-  textsAreNearDuplicate,
-} from "./filter-redundant-choices";
+import { filterRedundantChoices, textsAreNearDuplicate } from "./filter-redundant-choices";
 
 describe("textsAreNearDuplicate", () => {
   it("matches the Akira restatement bug", () => {
@@ -27,9 +24,7 @@ describe("textsAreNearDuplicate", () => {
 });
 
 describe("filterRedundantChoices", () => {
-  const choices = (
-    texts: string[],
-  ): { text: string; isRisky: boolean; riskReason: string }[] =>
+  const choices = (texts: string[]): { text: string; isRisky: boolean; riskReason: string }[] =>
     texts.map((text) => ({ text, isRisky: false, riskReason: "" }));
 
   it("removes choices that repeat the player action this turn", () => {
