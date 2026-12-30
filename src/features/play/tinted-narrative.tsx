@@ -26,7 +26,7 @@ export function tintNarrative(
         key={`${npc.id}-${index}`}
         type="button"
         data-testid={`npc-name-${npc.id}`}
-        className={`inline-flex min-h-11 cursor-pointer items-center rounded-sm px-1 font-serif font-medium underline decoration-current/40 underline-offset-2 ${npcColorClass(npc)}`}
+        className={`inline cursor-pointer touch-manipulation rounded-sm px-0.5 py-0 align-baseline font-serif font-medium underline decoration-current/40 underline-offset-2 ${npcColorClass(npc)}`}
         onClick={() => onNpcPress(npc)}
       >
         {part}

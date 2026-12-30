@@ -154,7 +154,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
         aria-label="Open world details"
         aria-haspopup="dialog"
         onClick={() => open()}
-        className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:text-ink"
+        className="-mr-2 flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-full text-muted hover:text-ink"
       >
         <BookUser aria-hidden className="size-5" />
       </button>

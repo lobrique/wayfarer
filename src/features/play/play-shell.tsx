@@ -21,8 +21,8 @@ export function PlayShell({
 }) {
   return (
     <div className="flex min-h-dvh flex-col portrait-play:max-h-dvh portrait-play:overflow-hidden">
-      <header className="sticky top-0 z-10 shrink-0 border-b border-line bg-canvas pt-[env(safe-area-inset-top)] px-safe">
-        <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-3 px-4">
+      <header className="sticky top-0 isolate z-20 shrink-0 border-b border-line bg-canvas pt-[env(safe-area-inset-top)] px-safe supports-[backdrop-filter]:bg-canvas/95 supports-[backdrop-filter]:backdrop-blur-md">
+        <div className="mx-auto flex min-h-14 w-full max-w-3xl items-center justify-between gap-2 px-4 py-1">
           {header}
         </div>
       </header>

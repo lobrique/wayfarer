@@ -25,6 +25,7 @@ import { ROMANCE_GUIDED_STEPS, romanceGuidedStepIndex } from "./guided-setup";
 import { GuidedWelcomeStep } from "./guided-welcome-step";
 import { BranchWorldStep } from "./branch-world-step";
 import { CastScopeStep } from "./cast-scope-step";
+import { SHOW_SHARED_COOP_STEP } from "./creator-feature-flags";
 import { SharedCoopStep } from "./shared-coop-step";
 import { TwistRevealStep } from "./twist-reveal-step";
 import { InspiredByStep } from "./inspired-by-step";
@@ -39,7 +40,16 @@ const GUIDED_STEPS: WizardStepDef[] = [
   { step: "inspired_by", label: "Inspired by", Icon: Sparkles, Panel: InspiredByStep },
   { step: "branch_world", label: "Branch", Icon: GitBranch, Panel: BranchWorldStep },
   { step: "cast_scope", label: "Cast", Icon: Users, Panel: CastScopeStep },
-  { step: "shared_coop", label: "Co-op", Icon: Handshake, Panel: SharedCoopStep },
+  ...(SHOW_SHARED_COOP_STEP
+    ? ([
+        {
+          step: "shared_coop" as const,
+          label: "Co-op",
+          Icon: Handshake,
+          Panel: SharedCoopStep,
+        },
+      ] as const)
+    : []),
   { step: "twist_reveal", label: "Twist", Icon: EyeOff, Panel: TwistRevealStep },
   {
     step: "world",
@@ -83,7 +93,7 @@ function GuidedWelcome({
   return (
     <form onSubmit={handleSubmit} noValidate className="pb-32">
       <GuidedWelcomeStep />
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-canvas px-safe pb-[env(safe-area-inset-bottom)]">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas px-safe pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(0,0,0,0.08)] supports-[backdrop-filter]:bg-canvas/98 supports-[backdrop-filter]:backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-3">
           <button type="submit" className="btn-primary min-h-12">
             {canResume ? "Continue guided setup" : "Begin guided setup"}

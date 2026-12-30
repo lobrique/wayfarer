@@ -6,12 +6,12 @@ export function PlayHeader({ world }: { world: WorldSummary }) {
     world.turnCount === 0 ? "Opening scene" : `Turn ${world.turnCount.toLocaleString()}`;
 
   return (
-    <div className="min-w-0 flex-1">
+    <div className="max-w-full min-w-0 flex-1 overflow-hidden">
       <h1 className="truncate font-serif text-lg font-semibold tracking-tight portrait-play:text-[1.0625rem] portrait-play:font-medium">
         {world.title}
       </h1>
       <p
-        className="truncate text-xs leading-snug text-muted portrait-play:text-[0.8125rem]"
+        className="line-clamp-2 text-xs leading-snug text-muted portrait-play:line-clamp-2 portrait-play:text-[0.8125rem]"
         data-testid="play-header-status"
       >
         {world.currentLocation}
