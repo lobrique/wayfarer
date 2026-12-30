@@ -173,10 +173,7 @@ export function PlaySession({
 
     const readerModeTurnZero = world.turnCount === 0 && !openingDismissed;
     const recapWouldShow =
-      Boolean(data.playRecap) &&
-      !recapDismissed &&
-      !readerModeTurnZero &&
-      world.ending === null;
+      Boolean(data.playRecap) && !recapDismissed && !readerModeTurnZero && world.ending === null;
     if (readerModeTurnZero || recapWouldShow) {
       initialResumeScrollDoneRef.current = true;
       return;
@@ -191,7 +188,14 @@ export function PlaySession({
 
     scrollNow();
     requestAnimationFrame(scrollNow);
-  }, [scenes.length, world.turnCount, openingDismissed, recapDismissed, data.playRecap, world.ending]);
+  }, [
+    scenes.length,
+    world.turnCount,
+    openingDismissed,
+    recapDismissed,
+    data.playRecap,
+    world.ending,
+  ]);
 
   useEffect(() => {
     rollRevealedRef.current = rollRevealed;

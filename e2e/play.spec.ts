@@ -65,7 +65,9 @@ test.describe("reading the seeded world", () => {
       });
       await expect(risky).toBeVisible();
       await page.getByRole("button", { name: "Why is this risky in the story?" }).first().click();
-      await expect(page.getByText(/He has a crossbow and you are alone at the sluice/)).toBeVisible();
+      await expect(
+        page.getByText(/He has a crossbow and you are alone at the sluice/),
+      ).toBeVisible();
     });
 
     test("starts at the latest scene when resuming a world in progress", async ({ page }) => {
