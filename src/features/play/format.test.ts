@@ -2,10 +2,29 @@ import { describe, expect, it } from "vitest";
 import type { RollResult, StateChange } from "@/contracts";
 import {
   filterStateChangesForDisplay,
+  formatNpcMetLiveAnnouncement,
   formatRollLine,
   formatStateChange,
   isPlaceholderStateText,
 } from "./format";
+
+describe("formatNpcMetLiveAnnouncement", () => {
+  it("includes role when present", () => {
+    expect(
+      formatNpcMetLiveAnnouncement({
+        kind: "npc_met",
+        name: "Dunstan Orr",
+        role: "Toll clerk",
+      }),
+    ).toBe("You met Dunstan Orr, Toll clerk.");
+  });
+
+  it("omits empty role", () => {
+    expect(
+      formatNpcMetLiveAnnouncement({ kind: "npc_met", name: "Mara Pell", role: "  " }),
+    ).toBe("You met Mara Pell.");
+  });
+});
 
 describe("formatRollLine", () => {
   it("lists modifiers and the outcome tier", () => {
