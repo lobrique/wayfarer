@@ -28,6 +28,7 @@ import {
   MODEL_USAGE,
   TURN_LENGTH,
   RNG_FREQUENCY,
+  READING_LEVEL,
   ROMANCE_PACING,
   SETTING_NAMES,
   STORY_MODE,
@@ -168,6 +169,14 @@ export function SettingsSection({
           onChange={(level) => save("magicTechLevel", level)}
         />
         {failure("magicTechLevel")}
+        <OptionGroup
+          name="readingLevel"
+          options={READING_LEVEL}
+          settings={settings}
+          onChange={save}
+          failure={failure("readingLevel")}
+          changed={changed("readingLevel")}
+        />
         <OptionGroup
           name="structure"
           options={STRUCTURE}
@@ -322,6 +331,7 @@ function OptionGroup<
     | "structure"
     | "consequences"
     | "turnLength"
+    | "readingLevel"
     | "romancePacing"
     | "loveInterestMode",
 >({

@@ -56,6 +56,7 @@ export function toWorldSettings(row: WorldRowForClient): WorldSettings {
   return {
     tone: row.tone,
     toneCustom: row.toneCustom ?? null,
+    readingLevel: row.readingLevel,
     structure: row.structure,
     consequences: row.consequences,
     turnLength: row.turnLength,
