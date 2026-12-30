@@ -68,6 +68,14 @@ function shouldDisplayStateChange(change: StateChange): boolean {
   }
 }
 
+/** Screen-reader announcement when someone appears for the first time this scene. */
+export function formatNpcMetLiveAnnouncement(
+  change: Extract<StateChange, { kind: "npc_met" }>,
+): string {
+  const role = change.role.trim();
+  return role ? `You met ${change.name}, ${role}.` : `You met ${change.name}.`;
+}
+
 /** Short label for a state-change pill. */
 export function formatStateChange(change: StateChange): string {
   switch (change.kind) {

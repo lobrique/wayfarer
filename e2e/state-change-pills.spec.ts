@@ -30,6 +30,7 @@ test.describe("state change pills (WAY-66)", () => {
       await page.getByTestId("state-pill-npc-met-Dunstan-Orr").click();
       await expect(drawer(page)).toBeVisible();
       await expect(drawer(page).getByRole("tab", { name: "People", selected: true })).toBeVisible();
+      await expect(drawer(page).locator('[data-highlight="true"]')).toContainText("Dunstan Orr");
     });
   });
 });
