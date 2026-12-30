@@ -30,6 +30,8 @@ export const apiPaths = {
   tonePreview: () => "/api/tone/preview",
   /** POST generatePremisePreviewRequest -> generatedPremisePreview */
   premisePreview: () => "/api/premise/preview",
+  /** POST generatePremisePreviewRequest (variant triple) -> NDJSON premisePreviewStreamEvent */
+  premisePreviewStream: () => "/api/premise/preview/stream",
   /** POST generatePremisePolishRequest -> generatedPremisePolish */
   premisePolish: () => "/api/premise/polish",
   /** PATCH updateSettingsRequest -> worldSettings */
