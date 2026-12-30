@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { choiceShowsDiceHint, diceHintsEnabled } from "./choice-affordances";
+import {
+  choiceShowsDiceHint,
+  choicesIncludeRisky,
+  diceHintsEnabled,
+  riskyChoiceDetail,
+  riskyFooterLegend,
+} from "./choice-affordances";
 
 describe("diceHintsEnabled", () => {
   it("is on for adventure and both when dice are enabled", () => {
@@ -22,5 +28,44 @@ describe("choiceShowsDiceHint", () => {
     expect(choiceShowsDiceHint(risky, "both", "key_moments")).toBe(true);
     expect(choiceShowsDiceHint(safe, "both", "key_moments")).toBe(false);
     expect(choiceShowsDiceHint(risky, "relationship", "key_moments")).toBe(false);
+  });
+});
+
+describe("choicesIncludeRisky", () => {
+  it("is true when any choice is risky", () => {
+    expect(
+      choicesIncludeRisky([
+        { id: "a", text: "Leap", isRisky: true },
+        { id: "b", text: "Wait", isRisky: false },
+      ]),
+    ).toBe(true);
+    expect(choicesIncludeRisky([{ id: "b", text: "Wait", isRisky: false }])).toBe(false);
+  });
+});
+
+describe("riskyChoiceDetail", () => {
+  it("mentions dice when adventure systems and rolls are on", () => {
+    const detail = riskyChoiceDetail("both", "key_moments", "hardcore");
+    expect(detail).toContain("d20");
+    expect(detail).toContain("hardcore");
+  });
+
+  it("is honest when dice are off", () => {
+    const detail = riskyChoiceDetail("adventure", "off", "forgiving");
+    expect(detail).toContain("Dice are turned off");
+    expect(detail).not.toContain("d20 roll because");
+  });
+
+  it("notes relationship mode without inventing rolls", () => {
+    const detail = riskyChoiceDetail("relationship", "frequent", "forgiving");
+    expect(detail).toContain("relationships");
+    expect(detail).toContain("not part of play");
+  });
+});
+
+describe("riskyFooterLegend", () => {
+  it("differs when dice are off", () => {
+    expect(riskyFooterLegend("adventure", "off")).toContain("dice are off");
+    expect(riskyFooterLegend("both", "frequent")).toContain("d20");
   });
 });

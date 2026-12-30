@@ -64,6 +64,8 @@ test.describe("reading the seeded world", () => {
         name: /Risky choice, may roll dice: Hold up your chain/,
       });
       await expect(risky).toBeVisible();
+      await page.getByRole("button", { name: "Why is this risky?" }).first().click();
+      await expect(page.getByText(/key moments only/i)).toBeVisible();
     });
 
     test("shows a stale reopen recap after a long break", async ({ page }) => {
@@ -76,10 +78,15 @@ test.describe("reading the seeded world", () => {
 
     test("collapses the choice footer for more reading space", async ({ page }) => {
       await page.goto(SEEDED_WORLD.path);
+      const main = page.locator("main");
       const choice = page.getByRole("button", { name: /Ask him who pays him/ });
       await expect(choice).toBeVisible();
+      const expandedHeight = await main.evaluate((el) => el.getBoundingClientRect().height);
       await page.getByTestId("play-footer-toggle").click();
       await expect(choice).toBeHidden();
+      await expect
+        .poll(async () => main.evaluate((el) => el.getBoundingClientRect().height))
+        .toBeGreaterThan(expandedHeight);
       await page.getByTestId("play-footer-toggle").click();
       await expect(choice).toBeVisible();
     });

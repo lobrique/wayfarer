@@ -2,7 +2,15 @@
 
 import { RotateCcw } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
-import type { ApiErrorBody, Choice, ModelUsageStop, RngFrequency, StoryMode } from "@/contracts";
+import type {
+  ApiErrorBody,
+  Choice,
+  Consequences,
+  ModelUsageStop,
+  RngFrequency,
+  StoryMode,
+} from "@/contracts";
+import { choicesIncludeRisky, riskyFooterLegend } from "./choice-affordances";
 import { PlayerErrorAlert } from "@/features/player-error-alert";
 import { ChoiceButtons } from "./choice-buttons";
 import { CollapsiblePlayFooter } from "./collapsible-play-footer";
@@ -46,6 +54,7 @@ export function PlayFooter({
   choices,
   storyMode,
   rngFrequency,
+  consequences,
   modelUsageStop,
   onModelUsageStopChange,
   deepScene,
@@ -62,6 +71,7 @@ export function PlayFooter({
   choices: Choice[];
   storyMode: StoryMode;
   rngFrequency: RngFrequency;
+  consequences: Consequences;
   modelUsageStop: ModelUsageStop;
   onModelUsageStopChange: (stop: ModelUsageStop) => void;
   deepScene: boolean;
@@ -115,9 +125,15 @@ export function PlayFooter({
         choices={choices}
         storyMode={storyMode}
         rngFrequency={rngFrequency}
+        consequences={consequences}
         disabled={busy}
         onChoice={onChoice}
       />
+      {choicesIncludeRisky(choices) && (
+        <p className="text-center text-xs leading-snug text-muted portrait-play:text-left">
+          {riskyFooterLegend(storyMode, rngFrequency)}
+        </p>
+      )}
       {choices.length > 0 && (
         <form onSubmit={submitFreeform} className="flex flex-col gap-2">
           <label htmlFor={inputId} className="text-sm text-muted">
