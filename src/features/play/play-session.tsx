@@ -1,7 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type {
   ApiErrorBody,
   Choice,
@@ -23,6 +30,7 @@ import { PlayShell } from "./play-shell";
 import { SceneArticle } from "./scene-article";
 import { submitTurn } from "./submit-turn";
 import { pendingSceneStatus, shouldBufferNarration } from "./tap-to-roll";
+import { isPinnedToBottom, scrollTopAfterPrepend } from "./scroll-policy";
 import { undoTurn } from "./undo-turn";
 
 type PendingTurn = {
@@ -59,13 +67,52 @@ export function PlaySession({
 }) {
   const router = useRouter();
   const worldId = data.world.id;
+  const scrollContainerRef = useRef<HTMLElement>(null);
   const scrollEnd = useRef<HTMLDivElement>(null);
   const rollRevealedRef = useRef(false);
   const prevSceneCountRef = useRef(data.scenes.length);
   const scrollAfterSceneAppendRef = useRef(false);
+  const prependScrollAnchorRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
 
   const scrollToLatest = useCallback(() => {
     scrollEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, []);
+
+  const [pinnedToBottom, setPinnedToBottom] = useState(true);
+  const [contentBelowUnread, setContentBelowUnread] = useState(false);
+
+  const readPinnedFromDom = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return true;
+    return isPinnedToBottom(container);
+  }, []);
+
+  const scrollToLatestIfPinned = useCallback((): boolean => {
+    if (!readPinnedFromDom()) return false;
+    scrollToLatest();
+    return true;
+  }, [readPinnedFromDom, scrollToLatest]);
+
+  const markContentBelowUnread = useCallback(() => {
+    requestAnimationFrame(() => setContentBelowUnread(true));
+  }, []);
+
+  const jumpToLatest = useCallback(() => {
+    setContentBelowUnread(false);
+    scrollToLatest();
+  }, [scrollToLatest]);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const onScroll = () => {
+      const pinned = isPinnedToBottom(container);
+      setPinnedToBottom(pinned);
+      if (pinned) setContentBelowUnread(false);
+    };
+    onScroll();
+    container.addEventListener("scroll", onScroll, { passive: true });
+    return () => container.removeEventListener("scroll", onScroll);
   }, []);
 
   const [scenes, setScenes] = useState(data.scenes);
@@ -120,17 +167,36 @@ export function PlaySession({
   const footerChoices = ended || busy || pending ? [] : (latestScene?.choices ?? []);
 
   useEffect(() => {
-    if (pending?.narrative) scrollToLatest();
-  }, [pending?.narrative, scrollToLatest]);
+    if (!pending?.narrative) return;
+    if (!scrollToLatestIfPinned()) markContentBelowUnread();
+  }, [pending?.narrative, scrollToLatestIfPinned, markContentBelowUnread]);
+
+  useEffect(() => {
+    if (!pending) return;
+    if (!scrollToLatestIfPinned()) markContentBelowUnread();
+  }, [pending?.turnNumber, scrollToLatestIfPinned, markContentBelowUnread, pending]);
 
   useEffect(() => {
     const previous = prevSceneCountRef.current;
     prevSceneCountRef.current = scenes.length;
     if (scenes.length > previous && scrollAfterSceneAppendRef.current) {
       scrollAfterSceneAppendRef.current = false;
-      scrollToLatest();
+      if (!scrollToLatestIfPinned()) markContentBelowUnread();
     }
-  }, [scenes.length, scrollToLatest]);
+  }, [scenes.length, scrollToLatestIfPinned, markContentBelowUnread]);
+
+  useLayoutEffect(() => {
+    const anchor = prependScrollAnchorRef.current;
+    if (!anchor) return;
+    prependScrollAnchorRef.current = null;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    container.scrollTop = scrollTopAfterPrepend(
+      anchor.scrollHeight,
+      anchor.scrollTop,
+      container.scrollHeight,
+    );
+  }, [scenes]);
 
   const showError = useCallback((body: ApiErrorBody) => {
     setError(body);
@@ -261,6 +327,13 @@ export function PlaySession({
   const loadEarlier = async () => {
     const first = scenes[0];
     if (!first || loadingEarlier) return;
+    const container = scrollContainerRef.current;
+    if (container) {
+      prependScrollAnchorRef.current = {
+        scrollHeight: container.scrollHeight,
+        scrollTop: container.scrollTop,
+      };
+    }
     setLoadingEarlier(true);
     try {
       const page = await loadEarlierScenes(worldId, first.turnNumber);
@@ -279,9 +352,12 @@ export function PlaySession({
 
   const showOpeningCard = world.turnCount === 0 && !openingDismissed && !ended;
   const showRecapCard = Boolean(data.playRecap) && !recapDismissed && !showOpeningCard && !ended;
+  const showJumpToLatest =
+    !pinnedToBottom && Boolean(pending ?? contentBelowUnread);
 
   return (
     <PlayShell
+      mainRef={scrollContainerRef}
       footerExpanded={footerExpanded}
       header={
         <>
@@ -318,7 +394,7 @@ export function PlaySession({
         )
       }
     >
-      <div className="flex flex-col gap-8 portrait-play:gap-6">
+      <div className="relative flex flex-col gap-8 portrait-play:gap-6">
         {showOpeningCard && (
           <OpeningCard
             world={world}
@@ -381,6 +457,18 @@ export function PlaySession({
             npcs={npcs}
             onNpcPress={setSheetNpc}
           />
+        )}
+        {showJumpToLatest && (
+          <div className="pointer-events-none sticky bottom-2 z-[5] -mt-4 flex justify-center portrait-play:bottom-1">
+            <button
+              type="button"
+              data-testid="play-jump-to-latest"
+              onClick={jumpToLatest}
+              className="pointer-events-auto min-h-11 rounded-full border border-line bg-canvas/95 px-4 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm"
+            >
+              Jump to latest
+            </button>
+          </div>
         )}
         <div ref={scrollEnd} />
       </div>

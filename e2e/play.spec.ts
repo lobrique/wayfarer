@@ -41,6 +41,17 @@ test.describe("reading the seeded world", () => {
       await expect(page.getByTestId("play-opening-card")).toHaveCount(0);
     });
 
+    test("reader mode keeps the scroll position at the top on load and after dismissing the opening card", async ({
+      page,
+    }) => {
+      await page.goto("/worlds/a0000000-0005-4000-8000-000000000001");
+      const main = page.locator("main");
+      await expect(main).toBeVisible();
+      await expect.poll(async () => main.evaluate((el) => el.scrollTop)).toBe(0);
+      await page.getByRole("button", { name: "Start reading" }).click();
+      await expect.poll(async () => main.evaluate((el) => el.scrollTop)).toBe(0);
+    });
+
     test("marks risky choices with dice hints when adventure dice are on", async ({ page }) => {
       await page.goto(SEEDED_WORLD.path);
       const risky = page.getByRole("button", {
