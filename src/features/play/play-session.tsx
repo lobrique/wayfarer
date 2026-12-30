@@ -44,6 +44,9 @@ import { BeatIllustration } from "./beat-illustration";
 import { useIllustrationJob } from "./use-illustration-job";
 import { SceneCastBar } from "./scene-cast-bar";
 import { npcsInSceneForCast } from "./scene-cast-roster";
+import { EarlierScenesStack } from "./earlier-scenes-stack";
+import { partitionLoadedScenes } from "./scene-compaction";
+import { usePortraitPlayViewport } from "./use-portrait-play-viewport";
 
 type PendingTurn = {
   requestId: string;
@@ -86,6 +89,7 @@ export function PlaySession({
   const prevSceneCountRef = useRef(data.scenes.length);
   const scrollAfterSceneAppendRef = useRef(false);
   const prependScrollAnchorRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
+  const earlierExpandAnchorRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
   const initialResumeScrollDoneRef = useRef(false);
 
   const scrollToLatest = useCallback(() => {
@@ -147,8 +151,24 @@ export function PlaySession({
   );
   const [recapDismissed, setRecapDismissed] = useState(() => readRecapCardDismissed(data.world.id));
   const [sheetNpc, setSheetNpc] = useState<Npc | null>(null);
+  const [earlierScenesExpanded, setEarlierScenesExpanded] = useState(false);
+  const portraitPlay = usePortraitPlayViewport();
   const tapToRoll = data.settings.tapToRoll;
   const sceneCastNpcs = useMemo(() => npcsInSceneForCast(npcs), [npcs]);
+  const scenePartition = useMemo(() => partitionLoadedScenes(scenes), [scenes]);
+  const portraitSceneCompaction = portraitPlay && scenePartition.shouldCompact;
+  const visibleScenes = portraitSceneCompaction ? scenePartition.expanded : scenes;
+
+  const setEarlierScenesExpandedWithScroll = useCallback((expanded: boolean) => {
+    const container = scrollContainerRef.current;
+    if (container) {
+      earlierExpandAnchorRef.current = {
+        scrollHeight: container.scrollHeight,
+        scrollTop: container.scrollTop,
+      };
+    }
+    setEarlierScenesExpanded(expanded);
+  }, []);
 
   const dismissOpeningCard = useCallback(() => {
     persistOpeningCardDismissed(worldId);
@@ -252,6 +272,19 @@ export function PlaySession({
       container.scrollHeight,
     );
   }, [scenes]);
+
+  useLayoutEffect(() => {
+    const anchor = earlierExpandAnchorRef.current;
+    if (!anchor) return;
+    earlierExpandAnchorRef.current = null;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    container.scrollTop = scrollTopAfterPrepend(
+      anchor.scrollHeight,
+      anchor.scrollTop,
+      container.scrollHeight,
+    );
+  }, [earlierScenesExpanded, scenes]);
 
   const showError = useCallback((body: ApiErrorBody) => {
     setError(body);
@@ -494,7 +527,21 @@ export function PlaySession({
             {loadingEarlier ? "Loading…" : "Read earlier scenes"}
           </button>
         )}
-        {scenes.map((scene) => (
+        {portraitSceneCompaction && scenePartition.collapsed.length > 0 && (
+          <EarlierScenesStack
+            collapsed={scenePartition.collapsed}
+            expanded={earlierScenesExpanded}
+            illustrationsEnabled={illustrationsEnabled}
+            showOpeningCard={showOpeningCard}
+            introBeatId={introBeatId}
+            world={world}
+            illustrationJob={illustrationJob}
+            npcs={npcs}
+            onNpcPress={setSheetNpc}
+            onExpandedChange={setEarlierScenesExpandedWithScroll}
+          />
+        )}
+        {visibleScenes.map((scene) => (
           <Fragment key={scene.id}>
             {illustrationsEnabled && !showOpeningCard && scene.turnNumber === 0 && introBeatId && (
               <BeatIllustration world={world} job={illustrationJob} className="mb-4" />
