@@ -24,12 +24,22 @@ export function describeWorldBibleCastDiversity(request: CreateWorldRequest): st
 - Structurally differentiate the cast in this bible before the first scene: unique names, roles, and one-sentence pressures the opening can use.`;
 }
 
-/** Opening-scene guardrails for multi-romance worlds. */
-export function describeOpeningSceneDiversity(settings: WorldSettings): string | null {
-  if (!isMultiRomanceWorld(settings)) return null;
+const OPENING_HOOK_VARIETY = `Opening hook variety:
+- Do not start every opening with "You wake" or "You stand" as the first words.
+- Vary the first beat: a short setting hook (weather, sound, place), dialogue or action involving an NPC, or a brief cinematic moment — then settle into second-person present tense once the player is in the scene.
+- After the hook, most sentences should address the player as "you", and the scene must end with a clear decision point.
+- Keep invented fiction only: no real people, shows, or celebrities; stay within the configured heat and pairing rules.`;
 
-  return `Opening scene (multi-romance):
+/** Opening-scene guardrails for multi-romance worlds. */
+export function describeOpeningSceneDiversity(settings: WorldSettings): string {
+  const lines = [OPENING_HOOK_VARIETY];
+
+  if (isMultiRomanceWorld(settings)) {
+    lines.push(`Opening scene (multi-romance):
 - Put the player in sensory action, not hallway gossip between two similar voices.
 - If two NPCs appear, give them opposed needs or different relationships to the player. Do not reuse a "two friends discussing a guy and a professor" template.
-- Surface at most one love interest clearly in the opening; let others appear through absence, message, or consequence — do not parade every interest at once.`;
+- Surface at most one love interest clearly in the opening; let others appear through absence, message, or consequence — do not parade every interest at once.`);
+  }
+
+  return lines.join("\n\n");
 }
