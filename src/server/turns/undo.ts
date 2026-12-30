@@ -74,10 +74,11 @@ export async function undoTurn(
     const restoreSummary = written !== undefined && world.rollingSummary === written;
 
     await restoreSnapshot(tx, worldId, character.id, anchor.stateBefore, restoreSummary);
+    const restoredTurnCount = anchor.stateBefore.world.turnCount;
     await tx.update(worlds).set({ undoUsedThisTurn: true }).where(eq(worlds.id, worldId));
     await tx
       .delete(scenes)
-      .where(and(eq(scenes.worldId, worldId), gt(scenes.turnNumber, turnNumber)));
+      .where(and(eq(scenes.worldId, worldId), gt(scenes.turnNumber, restoredTurnCount)));
 
     const [previous] = await tx.query.scenes.findMany({
       where: eq(scenes.worldId, worldId),
