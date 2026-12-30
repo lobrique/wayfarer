@@ -56,6 +56,7 @@ export function PlayFooter({
   onFreeform,
   busy,
   error,
+  turnStatusMessage,
   onFooterExpandedChange,
 }: {
   choices: Choice[];
@@ -71,6 +72,7 @@ export function PlayFooter({
   onFreeform: (text: string) => void;
   busy: boolean;
   error: ApiErrorBody | null;
+  turnStatusMessage: string | null;
   onFooterExpandedChange?: (expanded: boolean) => void;
 }) {
   const inputId = useId();
@@ -100,6 +102,15 @@ export function PlayFooter({
         disabled={busy}
       />
       {error && <PlayerErrorAlert error={error} />}
+      {turnStatusMessage && (
+        <p
+          className="text-center text-sm text-muted"
+          aria-live="polite"
+          data-testid="play-turn-status"
+        >
+          {turnStatusMessage}
+        </p>
+      )}
       <ChoiceButtons
         choices={choices}
         storyMode={storyMode}

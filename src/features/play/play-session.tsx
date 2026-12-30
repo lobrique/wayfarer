@@ -22,7 +22,7 @@ import { NpcBottomSheet } from "./npc-bottom-sheet";
 import { PlayShell } from "./play-shell";
 import { SceneArticle } from "./scene-article";
 import { submitTurn } from "./submit-turn";
-import { pendingSceneStatus, shouldBufferNarration } from "./tap-to-roll";
+import { pendingSceneStatus, playTurnFooterStatus, shouldBufferNarration } from "./tap-to-roll";
 import { isPinnedToBottom, scrollTopAfterPrepend } from "./scroll-policy";
 import { undoTurn } from "./undo-turn";
 
@@ -158,6 +158,7 @@ export function PlaySession({
   const latestScene = scenes.at(-1);
   const ended = world.ending !== null;
   const footerChoices = ended || busy || pending ? [] : (latestScene?.choices ?? []);
+  const turnStatusMessage = playTurnFooterStatus(pending, tapToRoll, rollRevealed);
 
   useEffect(() => {
     if (!pending?.narrative) return;
@@ -382,6 +383,7 @@ export function PlaySession({
             onFreeform={(text) => void runTurn({ kind: "freeform", text })}
             busy={busy}
             error={error}
+            turnStatusMessage={turnStatusMessage}
             onFooterExpandedChange={setFooterExpanded}
           />
         )
