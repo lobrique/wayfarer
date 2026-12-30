@@ -106,8 +106,7 @@ export function PlayFooter({
     onFreeform(text);
   };
 
-  const showTurnOptions =
-    !(busy && choices.length === 0) && (!portraitPlay || turnOptionsEnabled);
+  const showTurnOptions = !(busy && choices.length === 0) && (!portraitPlay || turnOptionsEnabled);
 
   return (
     <CollapsiblePlayFooter

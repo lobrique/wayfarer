@@ -15,10 +15,7 @@ import {
   stripSceneForStoryMode,
 } from "./story-mode";
 import { illustrationsPipelineEnabled } from "@/server/illustration/config";
-import {
-  sceneCastBarPortraitEnvEnabled,
-  turnOptionsEnvEnabled,
-} from "@/server/play-ui/config";
+import { sceneCastBarPortraitEnvEnabled, turnOptionsEnvEnabled } from "@/server/play-ui/config";
 import { qualityExportEnvEnabled } from "@/server/quality-export/config";
 import { preparePlayRecap } from "./play-recap";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";

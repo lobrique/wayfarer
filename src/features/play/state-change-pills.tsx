@@ -59,7 +59,7 @@ export function StateChangePills({
         </p>
       )}
       <ul
-        className="mt-3 -mx-1 flex flex-wrap gap-2 px-1 portrait-play:overflow-visible"
+        className="-mx-1 mt-3 flex flex-wrap gap-2 px-1 portrait-play:overflow-visible"
         aria-label="What changed"
       >
         {visible.map((change, index) => {
