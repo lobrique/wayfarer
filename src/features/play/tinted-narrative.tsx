@@ -6,6 +6,28 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** Longest names first; Unicode letter boundaries avoid matching names inside longer words. */
+export function npcNameHighlightPattern(npcs: readonly Npc[]): RegExp {
+  const byName = [...npcs].sort((a, b) => b.name.length - a.name.length);
+  const names = byName.map((npc) => escapeRegExp(npc.name)).join("|");
+  return new RegExp(`(?<!\\p{L})(${names})(?!\\p{L})`, "giu");
+}
+
+export function npcForMatchedNarrativeSegment(
+  npcs: readonly Npc[],
+  segment: string,
+): Npc | undefined {
+  const byName = [...npcs].sort((a, b) => b.name.length - a.name.length);
+  const lower = segment.toLowerCase();
+  return byName.find((row) => {
+    if (row.name.toLowerCase() !== lower) return false;
+    if (row.name === segment) return true;
+    // Case-insensitive for variants like XAREN, but not lowercase common words (guide vs Guide).
+    if (segment === segment.toLowerCase() && row.name !== row.name.toLowerCase()) return false;
+    return true;
+  });
+}
+
 /** Split narrative text and wrap known NPC names in tappable, tinted controls. */
 export function tintNarrative(
   text: string,
@@ -14,12 +36,11 @@ export function tintNarrative(
 ): ReactNode[] {
   if (!text || npcs.length === 0) return [text];
 
-  const byName = [...npcs].sort((a, b) => b.name.length - a.name.length);
-  const pattern = new RegExp(`(${byName.map((npc) => escapeRegExp(npc.name)).join("|")})`, "gi");
+  const pattern = npcNameHighlightPattern(npcs);
 
   const parts = text.split(pattern);
   return parts.map((part, index) => {
-    const npc = byName.find((row) => row.name.toLowerCase() === part.toLowerCase());
+    const npc = npcForMatchedNarrativeSegment(npcs, part);
     if (!npc) return part;
     return (
       <button
