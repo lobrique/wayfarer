@@ -1,8 +1,9 @@
 "use client";
 
 import { X } from "lucide-react";
-import type { LoveInterestMode, WorldSummary } from "@/contracts";
+import type { IllustrationJob, LoveInterestMode, WorldSummary } from "@/contracts";
 import { storyModeCardLabel } from "@/features/creator/story-mode-step";
+import { BeatIllustration } from "./beat-illustration";
 import { WorldBanner } from "@/features/library/world-banner";
 import { openingRomanceCastHint } from "./opening-romance-hint";
 
@@ -28,6 +29,8 @@ export function OpeningCard({
   openingSetting,
   loveInterestMode,
   loveInterestCount,
+  illustrationsEnabled,
+  illustrationJob,
   onDismiss,
 }: {
   world: WorldSummary;
@@ -37,6 +40,8 @@ export function OpeningCard({
   openingSetting: string | null;
   loveInterestMode: LoveInterestMode;
   loveInterestCount: number;
+  illustrationsEnabled: boolean;
+  illustrationJob: IllustrationJob | null;
   onDismiss: () => void;
 }) {
   const conflict = world.centralConflict.trim();
@@ -56,7 +61,11 @@ export function OpeningCard({
       data-testid="play-opening-card"
       className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm"
     >
-      <WorldBanner preset={world.preset} bannerSeed={world.bannerSeed} className="h-20 w-full" />
+      {illustrationsEnabled ? (
+        <BeatIllustration world={world} job={illustrationJob} className="rounded-none border-0" />
+      ) : (
+        <WorldBanner preset={world.preset} bannerSeed={world.bannerSeed} className="h-20 w-full" />
+      )}
       <div className="relative p-4">
         <button
           type="button"

@@ -16,6 +16,7 @@ import { castScopeInputSchema } from "./cast-scope";
 import { sharedCoopInputSchema } from "./shared-coop";
 import { inspiredByInputSchema } from "./inspired-by";
 import { premiseHookTypeSchema, premiseModeSchema } from "./premise";
+import { illustrationJobSchema } from "./illustration";
 
 /** Every JSON endpoint. AGENTS.md says which slice implements each one. */
 export const apiPaths = {
@@ -47,7 +48,13 @@ export const apiPaths = {
   undo: (worldId: string) => `/api/worlds/${worldId}/undo`,
   /** POST useInventoryItemRequest -> drawerData (partial) */
   useInventoryItem: (worldId: string) => `/api/worlds/${worldId}/inventory/use`,
+  /** GET -> illustrationJob for a beat id */
+  illustration: (worldId: string, beatId: string) =>
+    `/api/worlds/${worldId}/illustrations/${encodeURIComponent(beatId)}`,
 } as const;
+
+export const illustrationJobResponseSchema = illustrationJobSchema;
+export type IllustrationJobResponse = z.infer<typeof illustrationJobResponseSchema>;
 
 export const createWorldRequestSchema = z.object({
   /** Stored on the opening scene, so a double tap on Create cannot make two worlds. */

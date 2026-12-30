@@ -21,3 +21,4 @@ export * from "./romance-pairing";
 export * from "./traits";
 export * from "./turn";
 export * from "./world";
+export * from "./illustration";

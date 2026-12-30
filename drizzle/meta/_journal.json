@@ -127,6 +127,13 @@
       "when": 1798551000000,
       "tag": "0017_reading_level_a4",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798606562956,
+      "tag": "0018_illustration_c0",
+      "breakpoints": true
     }
   ]
 }

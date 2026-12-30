@@ -55,6 +55,7 @@ import {
   type TwistRevealMode,
 } from "../contracts/twist-reveal";
 import type { InventoryUseEffect } from "../contracts/entities";
+import type { IllustrationJobStatus } from "../contracts/illustration";
 import type { Choice, RollResult } from "../contracts/scene";
 import type { KnownFact, StateDiff, WorldBible, WorldSnapshot } from "../contracts/server";
 
@@ -141,6 +142,8 @@ export const worlds = pgTable(
     recapCache: jsonb("recap_cache").$type<RecapCache | null>(),
     /** One-line hook for the library card. */
     lastTeaser: text("last_teaser").notNull().default(""),
+    /** When true (or env flag), beat illustration jobs enqueue after create. */
+    illustrationsEnabled: boolean("illustrations_enabled").notNull().default(false),
     /** When set, hidden from the library until purged. */
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -318,6 +321,33 @@ export const factionsReputation = pgTable(
   ],
 );
 
+export const illustrationJobs = pgTable(
+  "illustration_jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    beatId: text("beat_id").notNull(),
+    briefHash: text("brief_hash").notNull(),
+    status: text("status").$type<IllustrationJobStatus>().notNull().default("pending"),
+    assetUrl: text("asset_url"),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    unique("illustration_jobs_world_beat_unique").on(t.worldId, t.beatId),
+    uniqueIndex("illustration_jobs_world_brief_hash_unique").on(t.worldId, t.briefHash),
+    index("illustration_jobs_world_id_idx").on(t.worldId),
+    check(
+      "illustration_jobs_status_check",
+      oneOf(t.status, ["pending", "running", "ready", "failed"] as const),
+    ),
+  ],
+);
+
 export const scenes = pgTable(
   "scenes",
   {
@@ -370,6 +400,11 @@ export const worldsRelations = relations(worlds, ({ one, many }) => ({
   inventory: many(inventoryItems),
   factions: many(factionsReputation),
   scenes: many(scenes),
+  illustrationJobs: many(illustrationJobs),
+}));
+
+export const illustrationJobsRelations = relations(illustrationJobs, ({ one }) => ({
+  world: one(worlds, { fields: [illustrationJobs.worldId], references: [worlds.id] }),
 }));
 
 export const charactersRelations = relations(characters, ({ one, many }) => ({
@@ -403,3 +438,4 @@ export type NpcRow = typeof npcs.$inferSelect;
 export type InventoryItemRow = typeof inventoryItems.$inferSelect;
 export type FactionRow = typeof factionsReputation.$inferSelect;
 export type SceneRow = typeof scenes.$inferSelect;
+export type IllustrationJobRow = typeof illustrationJobs.$inferSelect;
