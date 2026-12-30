@@ -1,14 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type {
   ApiErrorBody,
   Choice,
@@ -352,8 +345,7 @@ export function PlaySession({
 
   const showOpeningCard = world.turnCount === 0 && !openingDismissed && !ended;
   const showRecapCard = Boolean(data.playRecap) && !recapDismissed && !showOpeningCard && !ended;
-  const showJumpToLatest =
-    !pinnedToBottom && Boolean(pending ?? contentBelowUnread);
+  const showJumpToLatest = !pinnedToBottom && Boolean(pending ?? contentBelowUnread);
 
   return (
     <PlayShell

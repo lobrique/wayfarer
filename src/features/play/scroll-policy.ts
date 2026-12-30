@@ -5,8 +5,7 @@ export function isPinnedToBottom(
   container: HTMLElement,
   thresholdPx = SCROLL_PIN_THRESHOLD_PX,
 ): boolean {
-  const distanceFromBottom =
-    container.scrollHeight - container.scrollTop - container.clientHeight;
+  const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
   return distanceFromBottom <= thresholdPx;
 }
 

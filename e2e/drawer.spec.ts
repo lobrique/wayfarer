@@ -201,8 +201,7 @@ test.describe("changing a world", () => {
   test("shows saved status in the settings panel after a change", async ({ page }) => {
     const panel = await openDrawer(page, "Settings");
     const saved = page.waitForResponse(
-      (response) =>
-        response.request().method() === "PATCH" && response.url().includes("/settings"),
+      (response) => response.request().method() === "PATCH" && response.url().includes("/settings"),
     );
     await panel.getByRole("radio", { name: "Hardcore" }).click();
     await saved;
