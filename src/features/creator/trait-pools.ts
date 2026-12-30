@@ -444,6 +444,37 @@ const PRESET_POOL: Record<
       FLAWS.grudgeHolder,
     ],
   },
+  qa_anime_courtyard: {
+    strengths: [
+      poolTrait(
+        "Accidentally Popular",
+        "strength",
+        ["persuasion"],
+        "Invitations multiply no matter how ordinary you try to act.",
+        "You cannot tell kindness from a setup.",
+      ),
+      poolTrait(
+        "Quick Comeback",
+        "strength",
+        ["persuasion", "perception"],
+        "Awkward moments shrink when you laugh first.",
+        "Jokes land when you needed honesty.",
+      ),
+      STRENGTHS.observant,
+      STRENGTHS.silverTongued,
+    ],
+    flaws: [
+      poolTrait(
+        "Soft Heart",
+        "flaw",
+        ["persuasion"],
+        "You accept every errand and shared umbrella.",
+        "Saying no feels cruel even when you should.",
+      ),
+      FLAWS.rumorMagnet,
+      FLAWS.overcommitted,
+    ],
+  },
   custom: {
     strengths: [STRENGTHS.curious, STRENGTHS.restless, STRENGTHS.observant, STRENGTHS.stubborn],
     flaws: [FLAWS.overcommitted, FLAWS.reckless, FLAWS.softHeart, FLAWS.rumorMagnet],
@@ -530,6 +561,11 @@ export const CHARACTER_PLACEHOLDERS: Record<
     bio: "Sorted young, still deciding how much loyalty costs.",
     goal: "Lead your house without losing yourself.",
     fear: "Being used as a pawn in a dance you did not choose.",
+  },
+  qa_anime_courtyard: {
+    bio: "Transfer student still learning everyone's nicknames and grudges.",
+    goal: "Survive the term without breaking anyone's heart on accident.",
+    fear: "The whole courtyard watching when you choose wrong.",
   },
   custom: {
     bio: "Someone with a past they mention only when pressed.",

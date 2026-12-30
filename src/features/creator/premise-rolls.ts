@@ -83,6 +83,10 @@ const PRESET_FLAVOR: Partial<Record<WorldPreset, { prefix: string; conflictTail:
     prefix: "In the collegium halls, ",
     conflictTail: " before the exam circle binds your familiar.",
   },
+  qa_anime_courtyard: {
+    prefix: "In the sunny courtyard, ",
+    conflictTail: " before the festival seating chart makes everything obvious.",
+  },
 };
 
 const STRUCTURE_TWIST: Record<Structure, (conflict: string) => string> = {

@@ -217,6 +217,28 @@ export const PRESETS: readonly PresetOption[] = [
     traits: ["House Loyal", "Politically Savvy"],
   },
   {
+    value: "qa_anime_courtyard",
+    label: "QA · Anime courtyard (multiple)",
+    description:
+      "Test preset: breezy rom-com at a boarding school, several classmates competing for your time—benchmark only, no explicit content.",
+    presetRuleDefaults: {
+      mechanicsMode: "narrative_only",
+      storyMode: "relationship",
+      tone: "Pulpy & Cinematic",
+      readingLevel: "straightforward",
+      structure: "sandbox_with_plot",
+      consequences: "forgiving",
+      rngFrequency: "off",
+      romancePacing: "steady",
+      heatLevel: "fade_to_black",
+      loveInterestMode: "harem",
+      modelUsageStop: "balanced",
+      turnLength: "snappy",
+      magicTechLevel: 32,
+    },
+    traits: ["Accidentally Popular", "Soft Heart"],
+  },
+  {
     value: "custom",
     label: "Custom Blank Canvas",
     description: "No template. Your premise decides everything.",

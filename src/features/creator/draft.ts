@@ -134,9 +134,13 @@ export function romanceGuidedDraftHasProgress(draft: Draft): boolean {
 
 export const newRomanceGuidedDraft = (): Draft => {
   const titleSeed = freshTitleSeed();
+  return buildRomanceGuidedDraft(ROMANCE_STARTING_PRESET, titleSeed);
+};
+
+function buildRomanceGuidedDraft(preset: WorldPreset, titleSeed: number): Draft {
   return {
     requestId: randomRequestId(),
-    preset: ROMANCE_STARTING_PRESET,
+    preset,
     name: "",
     bio: "",
     goal: "",
@@ -145,20 +149,36 @@ export const newRomanceGuidedDraft = (): Draft => {
     traits: [],
     traitSeed: Math.floor(Math.random() * 2 ** 31),
     titleSeed,
-    title: titleForDraft(ROMANCE_STARTING_PRESET, titleSeed),
+    title: titleForDraft(preset, titleSeed),
     premiseMode: "surprise",
     premise: "",
     premiseHookType: null,
     centralConflict: "",
     premisePreviewSeed: Math.floor(Math.random() * 2 ** 31),
-    settings: presetSettings(ROMANCE_STARTING_PRESET),
+    settings: presetSettings(preset),
     changedSettings: [],
     inspiredBy: { ...EMPTY_INSPIRED_BY },
     branchWorld: { ...EMPTY_BRANCH_WORLD },
     castScope: { ...EMPTY_CAST_SCOPE },
     sharedCoop: { ...EMPTY_SHARED_COOP },
   };
-};
+}
+
+/** QA genre benchmarks: preset + cast defaults tuned for the scenario. */
+export function newRomanceGuidedBenchmarkDraft(preset: WorldPreset): Draft {
+  let draft = buildRomanceGuidedDraft(preset, freshTitleSeed());
+  if (preset === "qa_anime_courtyard") {
+    draft = editDraft(draft, {
+      castScope: {
+        ...EMPTY_CAST_SCOPE,
+        castSize: "wide",
+        pov: "ensemble_threads",
+        scope: "campus",
+      },
+    });
+  }
+  return draft;
+}
 
 export function editDraft(draft: Draft, changes: Partial<Omit<Draft, "requestId">>): Draft {
   return { ...draft, ...changes, requestId: randomRequestId() };

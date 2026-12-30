@@ -95,6 +95,15 @@ export const PRESET_SCENES: Record<WorldPreset, readonly string[]> = {
     "  mmm   mmm   mmm   mmm ",
     "ssssssssssssssssssssssss",
   ],
+  qa_anime_courtyard: [
+    "  i    i      i    i    ",
+    "      m  m        m     ",
+    "   mmm    mmm    mmm    ",
+    "  mmmmm  mmmmm  mmmmm   ",
+    " mmmmmmmammmmmmmammmmm  ",
+    " mmmmmmmmmmmmmmmmmmmmmm ",
+    "ssssssssssssssssssssssss",
+  ],
   custom: [
     "                        ",
     "                        ",

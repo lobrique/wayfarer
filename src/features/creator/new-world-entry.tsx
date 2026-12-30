@@ -1,5 +1,6 @@
-import { Compass, GraduationCap } from "lucide-react";
+import { Compass, GraduationCap, FlaskConical } from "lucide-react";
 import Link from "next/link";
+import { QA_ANIME_COURTYARD_BENCHMARK_PARAM } from "./qa-genre-presets";
 import { CHOICE } from "./fields";
 
 export function NewWorldEntry() {
@@ -22,6 +23,13 @@ export function NewWorldEntry() {
           icon={Compass}
           title="Classic creator"
           description="All genre presets, from frontier fantasy to cyberpunk and slice-of-life."
+        />
+        <EntryCard
+          href={`/worlds/new/romance?benchmark=${QA_ANIME_COURTYARD_BENCHMARK_PARAM}`}
+          icon={FlaskConical}
+          title="QA · Anime courtyard benchmark"
+          description="One-tap test preset: multiple romance rivals, light rom-com tone—use when comparing engine quality across genres."
+          badge="QA / dev"
         />
       </div>
     </div>

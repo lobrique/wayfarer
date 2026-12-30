@@ -36,6 +36,8 @@ const PRESETS: Record<WorldPreset, string> = {
     "Shogun Academy: a disciplined training academy of honor codes, ranked duels, mentors, and restraint that barely hides desire.",
   academy_of_houses:
     "Academy of Houses: a school split into rival houses with shared rituals, tournaments, dances, and shifting alliances.",
+  qa_anime_courtyard:
+    "QA test — Anime-influenced courtyard rom-com: a boarding academy where several classmates openly compete for the protagonist's attention. Trope-forward, warm and lightly comedic misunderstandings; romance stays fade-to-black with no explicit intimacy in prompts.",
   custom: "Blank canvas: no template. Take genre and setting from the premise.",
 };
 
