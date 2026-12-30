@@ -131,7 +131,12 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await expect(page.getByRole("button", { name: "Turn options" })).toBeEnabled();
   await page.getByRole("button", { name: "Turn options" }).click();
   await expect(page.getByRole("button", { name: "Undo last turn" })).toBeEnabled();
+  const undone = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" && response.url().includes("/undo") && response.ok(),
+  );
   await page.getByRole("button", { name: "Undo last turn" }).click();
+  await undone;
   await expect(scenes).toHaveCount(2);
   await page.reload();
   await expect(scenes).toHaveCount(2);

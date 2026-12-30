@@ -224,7 +224,14 @@ test.describe("changing a world", () => {
     }
     const tone = panel.getByRole("textbox", { name: "Tone" });
     await tone.fill("Dry and unhurried");
+    const toneSaved = page.waitForResponse(
+      (response) =>
+        response.request().method() === "PATCH" &&
+        response.url().includes("/settings") &&
+        response.ok(),
+    );
     await tone.press("Enter");
+    await toneSaved;
     await expect(
       page.getByRole("status").filter({ hasText: "Saved. New rules apply" }),
     ).toBeVisible();
