@@ -4,7 +4,6 @@ import type { Db } from "@/db/client";
 import { illustrationJobs } from "@/db/schema";
 import { hashIllustrationBrief } from "./brief-hash";
 import { illustrationsPipelineEnabled } from "./config";
-import { processIllustrationJobsStub } from "./processor-stub";
 
 export type EnqueueIllustrationInput = {
   worldId: string;
@@ -29,11 +28,10 @@ export async function enqueueIllustrationJobs(
           worldId: input.worldId,
           beatId,
           briefHash,
+          brief,
           status: "pending",
         })
         .onConflictDoNothing();
     }
   });
-
-  await processIllustrationJobsStub(db, input.worldId);
 }

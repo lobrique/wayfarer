@@ -134,6 +134,13 @@
       "when": 1798606562956,
       "tag": "0018_illustration_c0",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798610127160,
+      "tag": "0019_plain_lester",
+      "breakpoints": true
     }
   ]
 }

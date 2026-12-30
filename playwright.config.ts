@@ -18,17 +18,23 @@ const env = {
   MODEL_PROVIDER: "fake",
 };
 
+const ciE2e = Boolean(process.env.CI);
+
 export default defineConfig({
   testDir: "./e2e",
-  fullyParallel: true,
-  forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  fullyParallel: !ciE2e,
+  // CI e2e shares one Postgres database; parallel projects/workers race on fixture ids.
+  workers: ciE2e ? 1 : undefined,
+  forbidOnly: ciE2e,
+  retries: ciE2e ? 1 : 0,
+  reporter: ciE2e ? [["list"], ["html", { open: "never" }]] : "list",
   use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
-  projects: [
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-  ],
+  projects: ciE2e
+    ? [{ name: "desktop", use: { ...devices["Desktop Chrome"] } }]
+    : [
+        { name: "mobile", use: { ...devices["Pixel 7"] } },
+        { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+      ],
   // Both serve the production build, so run `pnpm build` first.
   webServer: [
     {

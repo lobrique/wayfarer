@@ -1,0 +1,1 @@
+ALTER TABLE "illustration_jobs" ADD COLUMN "brief" jsonb;

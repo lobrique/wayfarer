@@ -65,6 +65,10 @@ These are the setups that work well in practice. Copy variable names from `.env.
 
 Ollama only runs on a machine you control; do not set `MODEL_PROVIDER=ollama` on Vercel.
 
+### Illustration worker (optional)
+
+Beat artwork uses a Postgres job queue and a **separate** `pnpm illustration:worker` process (home GPU or dev placeholders). See [docs/illustration-worker.md](docs/illustration-worker.md).
+
 ### Local studio (Mac + Ollama)
 
 Install [Ollama](https://ollama.com), pull a model (`ollama pull llama3.1:8b` or similar), and confirm the name with `ollama list`.

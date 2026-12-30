@@ -55,7 +55,7 @@ import {
   type TwistRevealMode,
 } from "../contracts/twist-reveal";
 import type { InventoryUseEffect } from "../contracts/entities";
-import type { IllustrationJobStatus } from "../contracts/illustration";
+import type { IllustrationBrief, IllustrationJobStatus } from "../contracts/illustration";
 import type { Choice, RollResult } from "../contracts/scene";
 import type { KnownFact, StateDiff, WorldBible, WorldSnapshot } from "../contracts/server";
 
@@ -328,6 +328,8 @@ export const illustrationJobs = pgTable(
     worldId: worldId(),
     beatId: text("beat_id").notNull(),
     briefHash: text("brief_hash").notNull(),
+    /** Stored at enqueue so the GPU worker can build prompts without re-reading world rows. */
+    brief: jsonb("brief").$type<IllustrationBrief>(),
     status: text("status").$type<IllustrationJobStatus>().notNull().default("pending"),
     assetUrl: text("asset_url"),
     error: text("error"),
