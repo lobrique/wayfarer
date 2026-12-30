@@ -86,10 +86,7 @@ export const worlds = pgTable(
     genre: text("genre").notNull(),
     tone: text("tone").notNull(),
     toneCustom: text("tone_custom"),
-    readingLevel: text("reading_level")
-      .$type<ReadingLevel>()
-      .notNull()
-      .default("straightforward"),
+    readingLevel: text("reading_level").$type<ReadingLevel>().notNull().default("straightforward"),
     structure: text("structure").$type<Structure>().notNull(),
     consequences: text("consequences").$type<Consequences>().notNull(),
     turnLength: text("turn_length").$type<TurnLength>().notNull(),
