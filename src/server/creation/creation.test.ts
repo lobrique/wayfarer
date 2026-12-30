@@ -296,6 +296,8 @@ describe("creating a world", () => {
       await loadPlayData(worldId, "primary", db),
       drawer,
     ]);
+    // Pre-seeded cast stays off the client until a played scene names them.
+    expect(drawer!.npcs).toEqual([]);
     expect(sent).not.toMatch(/SECRET|hiddenPlot|worldBible|isSecret/);
     expect(drawer!.npcs.flatMap((npc) => npc.knownFacts)).not.toContain("SECRET-fact");
 
