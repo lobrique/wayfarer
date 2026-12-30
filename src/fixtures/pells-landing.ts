@@ -476,7 +476,12 @@ There is no boat. There are shovels, a barrow, and grey clay still wet on both, 
 
 So the sluice-house is not abandoned. Behind it the river stands high and brown against a wall of fresh grey clay, and there are cart tracks in the mud, two days old at most. A shutter opens above you. "Landing's that way," a man says. He is holding a crossbow in the manner of someone who would rather not.`,
     choices: [
-      { text: "Hold up your chain and say you are here to survey the wall.", isRisky: true },
+      {
+        text: "Hold up your chain and say you are here to survey the wall.",
+        isRisky: true,
+        riskReason:
+          "He has a crossbow and you are alone at the sluice; a wrong word could turn him into a witness—or a shooter.",
+      },
       { text: "Ask him who pays him to sit up there.", isRisky: false },
       { text: "Back away and count the cart tracks as you go.", isRisky: false },
       { text: "Run for the cover of the clay wall.", isRisky: true },

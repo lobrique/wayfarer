@@ -26,7 +26,7 @@ export function PeopleSection({
           {inScene.length > 0 && (
             <li>
               <PeopleGroup
-                title="In this scene"
+                title={others.length > 0 ? "In this scene" : undefined}
                 npcs={inScene}
                 factions={factions}
                 highlightName={highlightName}

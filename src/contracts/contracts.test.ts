@@ -116,7 +116,7 @@ describe("client contracts", () => {
 describe("server contracts", () => {
   it("accepts a scene outcome with or without a visual trigger", () => {
     const outcome = {
-      choices: [{ text: "Wait.", isRisky: false }],
+      choices: [{ text: "Wait.", isRisky: false, riskReason: "" }],
       stateDiff: serverContracts.emptyStateDiff(),
     };
     expect(serverContracts.sceneOutcomeSchema.parse(outcome).visualTrigger).toBeUndefined();

@@ -87,7 +87,6 @@ function SheetPanel({ npc, onClose }: { npc: Npc; onClose: () => void }) {
           </ul>
         </>
       )}
-      {npc.inScene && <p className="mt-4 text-sm text-accent">In this scene</p>}
     </div>
   );
 }

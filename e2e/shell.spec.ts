@@ -8,8 +8,8 @@ test("opens a world from the library and its details drawer", async ({ page }) =
   await expect(page.getByRole("heading", { name: SEEDED_WORLD.title })).toBeVisible();
   await expect(page.getByText("The key goes in.")).toBeVisible();
 
-  await page.getByRole("button", { name: "Open world details" }).click();
-  await expect(page.getByRole("dialog", { name: "World details" })).toBeVisible();
+  await page.getByRole("button", { name: "Open Codex" }).click();
+  await expect(page.getByRole("dialog", { name: "Codex" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 

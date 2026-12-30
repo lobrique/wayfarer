@@ -26,6 +26,7 @@ import {
 } from "@/server/world-data/story-mode";
 import { npcNamesMentionedInText } from "@/server/world-data/sync-npc-in-scene";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
+import { choiceFromGenerated } from "./normalize-choice";
 import { actionCheckPrompt, narrationPrompt, sceneOutcomePrompt, summaryPrompt } from "./prompts";
 import { describeUserAction, findSceneByRequestId, loadTurnContext } from "./load";
 import { resolveLastTeaser } from "./last-teaser";
@@ -165,7 +166,7 @@ export async function runTurn(
 
   const choices = stateDiff.ending
     ? []
-    : outcome.choices.map((choice, index) => ({ id: String(index + 1), ...choice }));
+    : outcome.choices.map((choice, index) => choiceFromGenerated(String(index + 1), choice));
 
   let rollingSummaryNext: string | null = null;
   let summaryChanged = false;

@@ -23,11 +23,20 @@ export function riskyChoiceShortLabel(): string {
   return "Risky";
 }
 
-/**
- * Plain-language explanation from world settings only (no invented stakes).
- * Shown in the choice detail panel and exposed to screen readers.
- */
+/** Story-first stakes when the model supplied them; otherwise settings-only fallback. */
 export function riskyChoiceDetail(
+  choice: Choice,
+  storyMode: StoryMode,
+  rngFrequency: RngFrequency,
+  consequences: Consequences,
+): string {
+  const story = choice.riskReason?.trim();
+  if (story) return story;
+  return riskyChoiceSettingsFallback(storyMode, rngFrequency, consequences);
+}
+
+/** Settings-based explanation when the scene has no per-choice riskReason. */
+export function riskyChoiceSettingsFallback(
   storyMode: StoryMode,
   rngFrequency: RngFrequency,
   consequences: Consequences,
@@ -67,7 +76,11 @@ export function riskyChoiceDetail(
   return parts.join(" ");
 }
 
-/** Optional footer legend when any choice is risky. */
+export function riskyChoiceNeedsSettingsLegend(choices: readonly Choice[]): boolean {
+  return choices.some((choice) => choice.isRisky && !choice.riskReason?.trim());
+}
+
+/** Optional footer legend when any risky choice lacks in-world riskReason. */
 export function riskyFooterLegend(storyMode: StoryMode, rngFrequency: RngFrequency): string {
   if (!adventureSystemsEnabled(storyMode) || rngFrequency === "off") {
     return "Risky = the storyteller marked higher stakes; dice are off in this world.";

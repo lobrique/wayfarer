@@ -151,12 +151,14 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
       <button
         ref={trigger}
         type="button"
-        aria-label="Open world details"
+        aria-label="Open Codex"
+        title="Codex"
         aria-haspopup="dialog"
         onClick={() => open()}
-        className="-mr-2 flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-full text-muted hover:text-ink"
+        className="-mr-2 flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-full text-muted hover:text-ink portrait-play:w-auto portrait-play:gap-1 portrait-play:px-2"
       >
-        <BookUser aria-hidden className="size-5" />
+        <BookUser aria-hidden className="size-5 shrink-0" />
+        <span className="hidden text-sm font-medium portrait-play:inline">Codex</span>
       </button>
 
       {showSettingsToast && phase === "open" && (
@@ -186,7 +188,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
 
       <dialog
         ref={dialog}
-        aria-label="World details"
+        aria-label="Codex"
         onClose={onClosed}
         onCancel={(event) => {
           event.preventDefault();
@@ -208,7 +210,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
               <h2 className="min-w-0 truncate text-sm text-muted">{data.world.title}</h2>
               <button
                 type="button"
-                aria-label="Close world details"
+                aria-label="Close Codex"
                 onClick={requestClose}
                 className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:text-ink"
               >
@@ -331,7 +333,7 @@ function Tabs({
   return (
     <div
       role="tablist"
-      aria-label="World details sections"
+      aria-label="Codex sections"
       onKeyDown={onKeyDown}
       className="grid shrink-0 grid-cols-4 gap-1 border-b border-line px-3 pb-2"
     >

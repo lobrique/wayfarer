@@ -47,8 +47,19 @@ export const choiceSchema = z.object({
   id: z.string().min(1).max(20),
   text: z.string().min(1).max(300),
   isRisky: z.boolean(),
+  /** In-world stakes when isRisky; omitted on older saves. */
+  riskReason: z.string().min(1).max(320).optional(),
 });
 export type Choice = z.infer<typeof choiceSchema>;
+
+/** Choices returned by scene_outcome before the server assigns ids. */
+export const generatedChoiceSchema = z.object({
+  text: choiceSchema.shape.text,
+  isRisky: choiceSchema.shape.isRisky,
+  /** Empty string when not risky — keeps structured-output schemas anthropic-safe. */
+  riskReason: z.string().max(320),
+});
+export type GeneratedChoice = z.infer<typeof generatedChoiceSchema>;
 
 /** One visible consequence of a turn, rendered as a state-change pill. */
 export const stateChangeSchema = z.discriminatedUnion("kind", [

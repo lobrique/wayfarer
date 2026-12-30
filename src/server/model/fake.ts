@@ -119,9 +119,14 @@ const defaultResponders: Record<ModelTask, FakeResponder> = {
   scene_outcome: (request): SceneOutcome => ({
     npcsInScene: [],
     choices: [
-      { text: "Ask the innkeeper who just stood up.", isRisky: false },
-      { text: "Meet the stranger's eye and hold it.", isRisky: true },
-      { text: "Take the stairs before anyone speaks.", isRisky: false },
+      { text: "Ask the innkeeper who just stood up.", isRisky: false, riskReason: "" },
+      {
+        text: "Meet the stranger's eye and hold it.",
+        isRisky: true,
+        riskReason:
+          "The room goes quiet; backing down later may cost you more than the stare wins.",
+      },
+      { text: "Take the stairs before anyone speaks.", isRisky: false, riskReason: "" },
     ],
     stateDiff: {
       ...emptyStateDiff(),

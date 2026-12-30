@@ -57,15 +57,15 @@ async function createWorld(context: BrowserContext): Promise<string> {
 
 test("plays a new world from the passcode to an undone turn", async ({ page }) => {
   await holdNarration(page);
-  const drawer = page.getByRole("dialog", { name: "World details" });
+  const drawer = page.getByRole("dialog", { name: "Codex" });
   const panel = drawer.getByRole("tabpanel");
   const scenes = page.getByRole("article");
   const openDrawer = async (section: string) => {
-    await page.getByRole("button", { name: "Open world details" }).click();
+    await page.getByRole("button", { name: "Open Codex" }).click();
     await drawer.getByRole("tab", { name: section }).click();
   };
   const closeDrawer = async () => {
-    await page.getByRole("button", { name: "Close world details" }).click();
+    await page.getByRole("button", { name: "Close Codex" }).click();
     await expect(drawer).toHaveCount(0);
   };
 

@@ -1,7 +1,7 @@
 import { expect, SEEDED_WORLD, test } from "./fixtures";
 
 const drawer = (page: import("@playwright/test").Page) =>
-  page.getByRole("dialog", { name: "World details" });
+  page.getByRole("dialog", { name: "Codex" });
 
 test.beforeEach(async ({ signedIn: _ }) => {});
 

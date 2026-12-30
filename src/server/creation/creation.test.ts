@@ -362,7 +362,13 @@ describe("creating a world", () => {
     const provider = createFakeModelProvider({
       scene_outcome: (_, callIndex) => {
         if (callIndex === 0) throw new ModelError("rate_limited", "429 for account 123");
-        return { choices: ["Wait.", "Knock.", "Leave."].map((text) => ({ text, isRisky: false })) };
+        return {
+          choices: ["Wait.", "Knock.", "Leave."].map((text) => ({
+            text,
+            isRisky: false,
+            riskReason: "",
+          })),
+        };
       },
     });
     const events: CreateWorldEvent[] = await eventsOf(streamCreation(create(input, provider)));
@@ -439,8 +445,8 @@ describe("generateWorld", () => {
       {
         scene_outcome: () => ({
           choices: [
-            { text: "Go.", isRisky: false },
-            { text: "Stay.", isRisky: false },
+            { text: "Go.", isRisky: false, riskReason: "" },
+            { text: "Stay.", isRisky: false, riskReason: "" },
           ],
         }),
       },

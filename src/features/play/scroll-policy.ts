@@ -17,3 +17,14 @@ export function scrollTopAfterPrepend(
 ): number {
   return previousScrollTop + (newScrollHeight - previousScrollHeight);
 }
+
+/** Jump to the latest content without animation (resume, choice select). */
+export function scrollContainerToBottom(container: HTMLElement): void {
+  container.scrollTop = container.scrollHeight;
+}
+
+/** Matches the `portrait-play` Tailwind variant (mobile portrait play layout). */
+export function isPortraitPlayViewport(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(max-width: 480px) and (orientation: portrait)").matches;
+}
