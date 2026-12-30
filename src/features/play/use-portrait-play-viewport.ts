@@ -11,9 +11,5 @@ function subscribePortraitPlayViewport(onStoreChange: () => void): () => void {
 
 /** Client snapshot for portrait play layout (matches `portrait-play` Tailwind variant). */
 export function usePortraitPlayViewport(): boolean {
-  return useSyncExternalStore(
-    subscribePortraitPlayViewport,
-    isPortraitPlayViewport,
-    () => false,
-  );
+  return useSyncExternalStore(subscribePortraitPlayViewport, isPortraitPlayViewport, () => false);
 }

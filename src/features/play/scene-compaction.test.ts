@@ -22,9 +22,7 @@ function scene(turnNumber: number): Scene {
 
 describe("partitionLoadedScenes", () => {
   it("does not compact when at or below the minimum loaded count", () => {
-    const scenes = Array.from({ length: PORTRAIT_COMPACT_MIN_LOADED_SCENES }, (_, i) =>
-      scene(i),
-    );
+    const scenes = Array.from({ length: PORTRAIT_COMPACT_MIN_LOADED_SCENES }, (_, i) => scene(i));
     const part = partitionLoadedScenes(scenes);
     expect(part.shouldCompact).toBe(false);
     expect(part.collapsed).toEqual([]);
