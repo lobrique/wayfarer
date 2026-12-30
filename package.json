@@ -24,6 +24,7 @@
     "db:migrate": "tsx --conditions=react-server scripts/migrate.ts",
     "db:migrate:deploy": "tsx --conditions=react-server scripts/migrate-deploy.ts",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
+    "illustration:worker": "tsx --conditions=react-server scripts/illustration-worker.ts",
     "sync": "pnpm install && pnpm db:migrate && echo \"\\nSync complete (install + migrate). Restart pnpm dev if it is running.\"",
     "update:local": "bash scripts/update-local.sh"
   },
@@ -34,6 +35,7 @@
     "@ai-sdk/xai": "^5.0.70",
     "@fontsource-variable/source-sans-3": "^6.0.1",
     "@fontsource-variable/source-serif-4": "^6.0.2",
+    "@vercel/blob": "^2.0.1",
     "@vercel/functions": "^4.0.8",
     "ai": "^7.1.21",
     "drizzle-orm": "^0.45.4",

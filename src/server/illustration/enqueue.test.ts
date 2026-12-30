@@ -62,7 +62,7 @@ describe("enqueueIllustrationJobs", () => {
       where: eq(illustrationJobs.worldId, worldId),
     });
     expect(rows).toHaveLength(1);
-    expect(rows[0]?.status).toBe("ready");
+    expect(rows[0]?.status).toBe("pending");
     expect(rows[0]?.briefHash).toBe(hashIllustrationBrief(brief));
   });
 
