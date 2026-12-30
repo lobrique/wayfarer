@@ -439,6 +439,13 @@ describe("generateWorld", () => {
     ]);
   });
 
+  it("asks scene_outcome for forward-looking choices only", async () => {
+    const provider = createFakeModelProvider();
+    await generate(request(), provider);
+    const choicesCall = provider.calls.find((call) => call.task === "scene_outcome")!;
+    expect(choicesCall.messages[0]!.content).toContain("forward-looking");
+  });
+
   it("strips lettered choice lists from opening narration before scene choices", async () => {
     const provider = createFakeModelProvider({
       narration: () =>

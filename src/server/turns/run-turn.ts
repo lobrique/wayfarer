@@ -30,6 +30,7 @@ import {
 } from "@/server/world-data/story-mode";
 import { npcNamesMentionedInText } from "@/server/world-data/sync-npc-in-scene";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
+import { filterRedundantChoices } from "@/server/choices/filter-redundant-choices";
 import { choiceFromGenerated } from "./normalize-choice";
 import { stripEmbeddedChoiceList } from "@/lib/strip-embedded-choices";
 import { actionCheckPrompt, narrationPrompt, sceneOutcomePrompt, summaryPrompt } from "./prompts";
@@ -183,9 +184,15 @@ export async function runTurn(
     ending: reconcileTurnEnding(rulesSettings.consequences, outcome.stateDiff.ending, forcedDeath),
   };
 
-  const choices = stateDiff.ending
+  const generatedChoices = stateDiff.ending
     ? []
-    : outcome.choices.map((choice, index) => choiceFromGenerated(String(index + 1), choice));
+    : filterRedundantChoices(outcome.choices, {
+        narration: narrativeText,
+        playerAction: userAction,
+      });
+  const choices = generatedChoices.map((choice, index) =>
+    choiceFromGenerated(String(index + 1), choice),
+  );
 
   let rollingSummaryNext: string | null = null;
   let summaryChanged = false;

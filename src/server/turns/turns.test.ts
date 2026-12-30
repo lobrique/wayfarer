@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { turnRequestSchema, readJsonLines, type TurnEvent, type TurnRequest } from "@/contracts";
 import { turnEventSchema } from "@/contracts/turn";
@@ -382,6 +382,42 @@ describe("runTurn", () => {
     const rollEvent = events[rollIndex];
     expect(rollEvent?.type).toBe("roll");
     if (rollEvent?.type === "roll") expect(rollEvent.roll.d20).toBe(9);
+  });
+
+  it("drops choices that repeat the player action or closing narration", async () => {
+    const provider = createFakeModelProvider({
+      narration: () =>
+        "You step toward Akira.\n\nYou ask Akira what's going on. She folds her arms.",
+      scene_outcome: () => ({
+        npcsInScene: [],
+        choices: [
+          { text: "Ask Akira what's going on", isRisky: false, riskReason: "" },
+          { text: "Scan the room for an exit", isRisky: false, riskReason: "" },
+          { text: "Offer to make tea", isRisky: false, riskReason: "" },
+        ],
+        stateDiff: emptyStateDiff(),
+      }),
+    });
+    const request = turnRequestSchema.parse({
+      requestId: crypto.randomUUID(),
+      turnNumber: 6,
+      action: { kind: "freeform", text: "Ask Akira what's going on" },
+      deepScene: false,
+    });
+    await runTurn(worldId, "primary", request, () => {}, undefined, {
+      db: connection.db,
+      provider,
+    });
+    const scene = await connection.db.query.scenes.findFirst({
+      where: eq(scenes.worldId, worldId),
+      orderBy: [desc(scenes.turnNumber)],
+    });
+    expect(scene?.choices.map((choice) => choice.text)).toEqual([
+      "Scan the room for an exit",
+      "Offer to make tea",
+    ]);
+    const outcomeCall = provider.calls.find((call) => call.task === "scene_outcome")!;
+    expect(outcomeCall.messages[0]!.content).toContain("forward-looking");
   });
 
   it("returns the same scene for a repeated request id", async () => {
