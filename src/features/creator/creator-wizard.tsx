@@ -214,16 +214,17 @@ export function CreatorWizard({
     primaryCtaLabel?.({ step, nextLabel, failed: failure !== null }) ??
     (nextLabel ? `Next: ${nextLabel}` : failure ? "Try Again" : "Create World");
 
+  const guidedFooter = footerHint !== undefined;
+  const formBottomPadding = failure
+    ? guidedFooter
+      ? "pb-[calc(15rem+env(safe-area-inset-bottom))] portrait-play:pb-[calc(19rem+env(safe-area-inset-bottom))]"
+      : "pb-[calc(15rem+env(safe-area-inset-bottom))]"
+    : guidedFooter
+      ? "pb-[calc(11.5rem+env(safe-area-inset-bottom))] portrait-play:pb-[calc(16rem+env(safe-area-inset-bottom))]"
+      : "pb-[calc(11.5rem+env(safe-area-inset-bottom))]";
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className={
-        failure
-          ? "pb-[calc(15rem+env(safe-area-inset-bottom))]"
-          : "pb-[calc(11.5rem+env(safe-area-inset-bottom))]"
-      }
-    >
+    <form onSubmit={handleSubmit} noValidate className={formBottomPadding}>
       {topBanner}
       <div className="flex flex-col gap-8">
         <Panel
