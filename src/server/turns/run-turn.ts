@@ -82,7 +82,7 @@ export async function runTurn(
   }
 
   const usageStop = request.modelUsageStop ?? ctx.settings.modelUsageStop;
-const sessionRamp = readSessionRampConfig(process.env);
+  const sessionRamp = readSessionRampConfig(process.env);
   const rollingSummaryAtStart = ctx.world.rollingSummary;
   const userAction = describeUserAction(request.action, ctx.latestScene);
   const stateBefore = buildStateBefore(

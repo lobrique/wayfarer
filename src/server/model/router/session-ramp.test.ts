@@ -123,15 +123,32 @@ describe("minUsageStop", () => {
 });
 
 describe("turn pipeline", () => {
-  it("keeps the slot stable for a whole capped narration turn", () => {
+  it("maps capped narration to the fast slot for the whole turn", () => {
     const usageStop = effectiveNarrationUsageStop(CONFIG, {
       playerStop: "rich",
       turnNumber: 2,
       lastOpenedAt: opened,
       now: fiveMinutesLater,
     });
-    const routing = { usageStop, sceneKind: "exploration" as const, isPivotal: false };
-    expect(chooseModelSlot("narration", routing)).toBe("fast");
-    expect(chooseModelSlot("narration", { ...routing, isPivotal: true })).toBe("dialogue");
+    expect(
+      chooseModelSlot("narration", {
+        usageStop,
+        sceneKind: "exploration",
+        isPivotal: false,
+      }),
+    ).toBe("fast");
+  });
+
+  it("uses the full drawer stop for pivotal narration during the ramp", () => {
+    const usageStop = effectiveNarrationUsageStop(CONFIG, {
+      playerStop: "rich",
+      turnNumber: 2,
+      lastOpenedAt: opened,
+      isPivotal: true,
+      now: fiveMinutesLater,
+    });
+    expect(
+      chooseModelSlot("narration", { usageStop, sceneKind: "exploration", isPivotal: true }),
+    ).toBe("dialogue");
   });
 });
