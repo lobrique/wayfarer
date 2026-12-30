@@ -4,13 +4,7 @@ import { resolveNpcFactionStanding } from "./npc-faction-standing";
 import { ScoreMeter } from "./score-meter";
 
 /** Shared People-card body for Codex and in-play NPC sheets. */
-export function NpcProfileBody({
-  npc,
-  factions,
-}: {
-  npc: Npc;
-  factions?: readonly Faction[];
-}) {
+export function NpcProfileBody({ npc, factions }: { npc: Npc; factions?: readonly Faction[] }) {
   const faction = factions ? resolveNpcFactionStanding(npc, factions) : null;
 
   return (
@@ -46,9 +40,7 @@ export function NpcProfileBody({
         />
       </div>
 
-      {npc.lastInteraction && (
-        <p className="mt-3 text-sm leading-relaxed">{npc.lastInteraction}</p>
-      )}
+      {npc.lastInteraction && <p className="mt-3 text-sm leading-relaxed">{npc.lastInteraction}</p>}
       {npc.knownFacts.length > 0 && (
         <>
           <h5 className="mt-3 text-sm text-muted">Remembers</h5>

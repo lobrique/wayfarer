@@ -33,9 +33,9 @@ function SheetPanel({ npc, onClose }: { npc: Npc; onClose: () => void }) {
       aria-modal
       aria-labelledby="npc-sheet-title"
       data-testid="npc-bottom-sheet"
-      className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] min-w-0 overflow-x-hidden overflow-y-auto rounded-t-2xl border border-line bg-surface p-4 px-safe pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 shadow-lg portrait-play:inset-x-auto portrait-play:inset-y-0 portrait-play:right-0 portrait-play:left-auto portrait-play:bottom-auto portrait-play:h-dvh portrait-play:max-h-none portrait-play:w-[min(26rem,92vw)] portrait-play:max-w-none portrait-play:rounded-none portrait-play:rounded-l-2xl portrait-play:border-l portrait-play:border-t-0 portrait-play:pt-[env(safe-area-inset-top)] portrait-play:pr-[env(safe-area-inset-right)]"
+      className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] min-w-0 overflow-x-hidden overflow-y-auto rounded-t-2xl border border-line bg-surface p-4 pt-4 px-safe pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg portrait-play:inset-x-auto portrait-play:inset-y-0 portrait-play:right-0 portrait-play:bottom-auto portrait-play:left-auto portrait-play:h-dvh portrait-play:max-h-none portrait-play:w-[min(26rem,92vw)] portrait-play:max-w-none portrait-play:rounded-none portrait-play:rounded-l-2xl portrait-play:border-t-0 portrait-play:border-l portrait-play:pt-[env(safe-area-inset-top)] portrait-play:pr-[env(safe-area-inset-right)]"
     >
-      <div className="mx-auto min-w-0 max-w-full portrait-play:mx-0">
+      <div className="mx-auto max-w-full min-w-0 portrait-play:mx-0">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2
