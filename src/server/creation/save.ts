@@ -17,6 +17,7 @@ import {
 } from "@/server/worlds/title";
 import { prepareNpcBatch } from "@/server/world-data/prepare-npc-row";
 import { npcNamesMentionedInText, syncNpcInScene } from "@/server/world-data/sync-npc-in-scene";
+import { enqueueCreationIllustrationBeats } from "@/server/illustration/seed-creation-beats";
 import type { NewWorld } from "./generate";
 
 /** The world an earlier attempt at this request made for this user, if there is one. */
@@ -45,8 +46,9 @@ export async function saveWorld(
   db: Db,
   userId: SessionUserId,
 ): Promise<string> {
+  let illustrationSeed: Parameters<typeof enqueueCreationIllustrationBeats>[1] | null = null;
   try {
-    return await db.transaction(async (tx) => {
+    const worldId = await db.transaction(async (tx) => {
       const settings = {
         ...request.settings,
         ...normalizeToneFields(request.settings.tone, request.settings.toneCustom),
@@ -110,8 +112,25 @@ export async function saveWorld(
         npcRows,
         npcNamesMentionedInText(opening.narrativeText, npcRows),
       );
+      illustrationSeed = {
+        worldId,
+        illustrationsEnabled: false,
+        preset: request.preset,
+        tone: settings.tone,
+        bible: world.bible,
+        locationLabel: world.currentLocation,
+        npcs: npcRows.map((npc) => ({
+          id: npc.id,
+          role: npc.role,
+          isLoveInterest: npc.isLoveInterest,
+        })),
+      };
       return worldId;
     });
+    if (illustrationSeed) {
+      await enqueueCreationIllustrationBeats(db, illustrationSeed);
+    }
+    return worldId;
   } catch (error) {
     const existing = await findCreatedWorld(request.requestId, db, userId).catch(() => null);
     if (existing) return existing;

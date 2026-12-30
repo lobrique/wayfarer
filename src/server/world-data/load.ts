@@ -14,6 +14,7 @@ import {
   stripPlayDataForStoryMode,
   stripSceneForStoryMode,
 } from "./story-mode";
+import { illustrationsPipelineEnabled } from "@/server/illustration/config";
 import { preparePlayRecap } from "./play-recap";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
@@ -112,6 +113,7 @@ export async function loadPlayData(
   return stripPlayDataForStoryMode({
     world: toWorldSummary(worldForClient),
     settings,
+    illustrationsEnabled: illustrationsPipelineEnabled(worldForClient),
     undoAvailable: canUndoTurn(settings.consequences, world.turnCount, world.undoUsedThisTurn),
     playRecap,
     protagonistName: character.name,

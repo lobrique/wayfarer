@@ -1,7 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type {
   ApiErrorBody,
   Choice,
@@ -25,6 +33,9 @@ import { submitTurn } from "./submit-turn";
 import { pendingSceneStatus, playTurnFooterStatus, shouldBufferNarration } from "./tap-to-roll";
 import { isPinnedToBottom, scrollTopAfterPrepend } from "./scroll-policy";
 import { undoTurn } from "./undo-turn";
+import { ILLUSTRATION_BEAT_IDS } from "@/contracts";
+import { BeatIllustration } from "./beat-illustration";
+import { useIllustrationJob } from "./use-illustration-job";
 
 type PendingTurn = {
   requestId: string;
@@ -60,6 +71,7 @@ export function PlaySession({
 }) {
   const router = useRouter();
   const worldId = data.world.id;
+  const illustrationsEnabled = data.illustrationsEnabled;
   const scrollContainerRef = useRef<HTMLElement>(null);
   const scrollEnd = useRef<HTMLDivElement>(null);
   const rollRevealedRef = useRef(false);
@@ -110,6 +122,8 @@ export function PlaySession({
 
   const [scenes, setScenes] = useState(data.scenes);
   const [world, setWorld] = useState(data.world);
+  const introBeatId = world.turnCount === 0 ? ILLUSTRATION_BEAT_IDS.world_intro : null;
+  const illustrationJob = useIllustrationJob(worldId, introBeatId, illustrationsEnabled);
   const [hasEarlier, setHasEarlier] = useState(data.hasEarlier);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<PendingTurn | null>(null);
@@ -399,6 +413,8 @@ export function PlaySession({
             openingSetting={data.openingSetting}
             loveInterestMode={data.settings.loveInterestMode}
             loveInterestCount={loveInterestCount}
+            illustrationsEnabled={illustrationsEnabled}
+            illustrationJob={illustrationJob}
             onDismiss={dismissOpeningCard}
           />
         )}
@@ -421,7 +437,12 @@ export function PlaySession({
           </button>
         )}
         {scenes.map((scene) => (
-          <SceneArticle key={scene.id} scene={scene} npcs={npcs} onNpcPress={setSheetNpc} />
+          <Fragment key={scene.id}>
+            {illustrationsEnabled && !showOpeningCard && scene.turnNumber === 0 && introBeatId && (
+              <BeatIllustration world={world} job={illustrationJob} className="mb-4" />
+            )}
+            <SceneArticle scene={scene} npcs={npcs} onNpcPress={setSheetNpc} />
+          </Fragment>
         ))}
         {pending && (
           <SceneArticle
