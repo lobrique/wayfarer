@@ -93,7 +93,9 @@ export async function generateWorld(
     world,
     opening: {
       narrativeText: opening.text,
-      choices: object.choices.map((choice, index) => choiceFromGenerated(String(index + 1), choice)),
+      choices: object.choices.map((choice, index) =>
+        choiceFromGenerated(String(index + 1), choice),
+      ),
       modelId: opening.modelId,
     },
   };

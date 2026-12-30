@@ -3,9 +3,11 @@ import { choiceFromGenerated } from "./normalize-choice";
 
 describe("choiceFromGenerated", () => {
   it("drops empty riskReason", () => {
-    expect(
-      choiceFromGenerated("1", { text: "Wait.", isRisky: false, riskReason: "  " }),
-    ).toEqual({ id: "1", text: "Wait.", isRisky: false });
+    expect(choiceFromGenerated("1", { text: "Wait.", isRisky: false, riskReason: "  " })).toEqual({
+      id: "1",
+      text: "Wait.",
+      isRisky: false,
+    });
   });
 
   it("keeps trimmed in-world riskReason", () => {
