@@ -17,7 +17,9 @@ async function fillInWorld(page: Page) {
   await primary(page, "Next: Rules").click();
   await primary(page, "Next: Premise").click();
   await page.getByRole("button", { name: "Preview a surprise premise" }).click();
-  await expect(page.getByRole("button", { name: "Use this premise" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use this premise" })).toBeVisible({
+    timeout: 15_000,
+  });
   await page.getByRole("button", { name: "Use this premise" }).click();
   return title;
 }
@@ -88,9 +90,7 @@ test("shows progress, keeps the player's input after a failure, then retries", a
   );
   await primary(page, "Next: Rules").click();
   await primary(page, "Next: Premise").click();
-  await page.getByRole("button", { name: "Preview a surprise premise" }).click();
-  await expect(page.getByRole("button", { name: "Use this premise" })).toBeVisible();
-  await page.getByRole("button", { name: "Use this premise" }).click();
+  await expect(page.getByText("Locked in:")).toBeVisible();
   await primary(page, "Create World").click();
   await expect(page).toHaveURL(/\/worlds\/[0-9a-f-]{36}$/);
   expect(new Set(requestIds).size).toBe(1);

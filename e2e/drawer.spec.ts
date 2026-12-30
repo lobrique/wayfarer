@@ -199,7 +199,10 @@ test.describe("changing a world", () => {
   };
 
   test("shows saved status in the settings panel after a change", async ({ page }) => {
+    await page.request.patch(`/api${path}/settings`, { data: reset });
+    await page.reload();
     const panel = await openDrawer(page, "Settings");
+    await expect(panel.getByRole("radio", { name: "Hardcore" })).not.toBeChecked();
     const saved = page.waitForResponse(
       (response) => response.request().method() === "PATCH" && response.url().includes("/settings"),
     );
@@ -279,11 +282,7 @@ test.describe("changing a world", () => {
 
   test("warns before unsaved story edits are lost", async ({ page }) => {
     const panel = await openDrawer(page, "Story");
-    const saved = await panel
-      .getByRole("tabpanel", { name: "Story" })
-      .locator("p.prose-story")
-      .first()
-      .innerText();
+    const saved = await panel.locator("p.prose-story").first().innerText();
     await panel.getByRole("button", { name: "Edit story so far" }).click();
     const box = panel.getByRole("textbox", { name: "Story so far" });
     await box.fill("Half a thought");

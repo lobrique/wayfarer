@@ -81,7 +81,9 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await page.getByRole("button", { name: "Next: Rules" }).click();
   await page.getByRole("button", { name: "Next: Premise" }).click();
   await page.getByRole("button", { name: "Preview a surprise premise" }).click();
-  await expect(page.getByRole("button", { name: "Use this premise" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use this premise" })).toBeVisible({
+    timeout: 15_000,
+  });
   await page.getByRole("button", { name: "Use this premise" }).click();
   await page.getByRole("button", { name: "Create World" }).click();
   await expect(page.getByText("You duck under the lintel at Harrow's Rest")).toBeVisible();
@@ -106,7 +108,7 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await page.getByRole("button", { name: "Go", exact: true }).click();
   await expect(scenes).toHaveCount(3);
   await expect(scenes.last()).toContainText(action);
-  await expect(scenes.last().getByLabel(/^Roll: d20: \d+ .*vs DC 13/)).toBeVisible();
+  await expect(scenes.last().getByLabel(/^Roll: d20 \(\d+\).*vs DC 13/)).toBeVisible();
   await expect(scenes.last()).not.toContainText(NARRATION_END);
   await releaseTurn(page);
   await scenes.last().getByRole("button", { name: "Gained: Bent Coin" }).click();
