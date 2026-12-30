@@ -538,4 +538,4 @@ export const CHARACTER_PLACEHOLDERS: Record<
   },
 };
 
-export const OFFER_COUNTS = { strength: 4, flaw: 3 } as const;
+export const OFFER_COUNTS = { strength: 5, flaw: 4 } as const;

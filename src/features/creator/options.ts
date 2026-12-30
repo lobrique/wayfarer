@@ -18,6 +18,8 @@ export interface Option<T extends string> {
   value: T;
   label: string;
   description?: string;
+  /** How this choice affects setup or generation load (honest, not timed). */
+  paceNote?: string;
 }
 
 export interface PresetOption extends Option<WorldPreset> {
@@ -274,8 +276,18 @@ export const CONSEQUENCES: readonly Option<Consequences>[] = [
 ];
 
 export const TURN_LENGTHS: readonly Option<TurnLength>[] = [
-  { value: "snappy", label: "Snappy", description: "2–3 short paragraphs a turn." },
-  { value: "novel", label: "Novel", description: "4–6 paragraphs a turn." },
+  {
+    value: "snappy",
+    label: "Snappy",
+    description: "2–3 short paragraphs a turn.",
+    paceNote: "Faster turns — less text each time.",
+  },
+  {
+    value: "novel",
+    label: "Novel",
+    description: "4–6 paragraphs a turn.",
+    paceNote: "Slower turns — more text each time.",
+  },
 ];
 
 /** @deprecated Use {@link TURN_LENGTHS}. */
@@ -310,11 +322,13 @@ export const READING_LEVELS: readonly Option<ReadingLevel>[] = [
     value: "straightforward",
     label: "Straightforward",
     description: "Plain words and clear sentences. Easy to read at a glance.",
+    paceNote: "Lighter scenes — a bit faster per turn.",
   },
   {
     value: "literary",
     label: "Literary",
     description: "Richer vocabulary and more varied sentences when the scene calls for it.",
+    paceNote: "Denser scenes — a bit slower per turn.",
   },
 ];
 
@@ -329,34 +343,51 @@ export const ROMANCE_PACINGS: readonly Option<RomancePacing>[] = [
 ];
 
 export const LOVE_INTEREST_MODES: readonly Option<LoveInterestMode>[] = [
-  { value: "single", label: "Single", description: "One primary romantic arc." },
+  {
+    value: "single",
+    label: "Single",
+    description: "One primary romantic arc.",
+    paceNote: "Simpler cast at world creation.",
+  },
   {
     value: "triangle",
     label: "Love triangle",
     description: "Two viable interests, no forced early choice.",
+    paceNote: "Richer cast rules — more to generate up front.",
   },
   {
     value: "harem",
     label: "Multiple",
     description: "Several romantic interests; player sets the focus.",
+    paceNote: "Broadest cast rules — more to generate up front.",
   },
 ];
 
 export const MODEL_USAGE_STOPS: readonly ModelUsageStop[] = ["saver", "balanced", "rich", "max"];
 
-export const MODEL_USAGE: Record<ModelUsageStop, { label: string; description: string }> = {
-  saver: { label: "Saver", description: "Fast, low-cost models for almost everything." },
+export const MODEL_USAGE: Record<
+  ModelUsageStop,
+  { label: string; description: string; paceNote: string }
+> = {
+  saver: {
+    label: "Saver",
+    description: "Fast, low-cost models for almost everything.",
+    paceNote: "Fastest replies while you play.",
+  },
   balanced: {
     label: "Balanced",
     description: "Stronger models for scenes, the best for turning points.",
+    paceNote: "Middle ground on speed and quality.",
   },
   rich: {
     label: "Rich",
     description: "The best models for dialogue and major turns. Costs more.",
+    paceNote: "Slower, heavier scenes on big moments.",
   },
   max: {
     label: "Max",
     description: "Top-tier models for narration whenever you play. Highest cost.",
+    paceNote: "Slowest, richest narration every turn.",
   },
 };
 

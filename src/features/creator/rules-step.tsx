@@ -243,6 +243,7 @@ export function RulesStep({ draft, onChange, errors }: StepProps) {
           className="mt-1 h-11 w-full cursor-pointer accent-accent"
         />
         <p className="text-sm text-muted">{usage.description}</p>
+        <p className="text-xs text-muted">{usage.paceNote}</p>
         <p className="mt-1 text-sm text-muted">{MODEL_USAGE_COST_HINTS[settings.modelUsageStop]}</p>
         <p className="text-xs text-muted">{typicalTurnBudgetHint(settings.modelUsageStop)}</p>
       </div>

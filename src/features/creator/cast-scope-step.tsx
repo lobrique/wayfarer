@@ -34,6 +34,9 @@ export function CastScopeStep({ draft, onChange, errors }: StepProps) {
                 />
                 <span className="font-medium">{option.label}</span>
                 <span className="mt-0.5 text-sm text-muted">{option.description}</span>
+                {option.paceNote && (
+                  <span className="mt-0.5 text-xs text-muted">{option.paceNote}</span>
+                )}
               </label>
             );
           })}
@@ -57,6 +60,9 @@ export function CastScopeStep({ draft, onChange, errors }: StepProps) {
                 />
                 <span className="font-medium">{option.label}</span>
                 <span className="mt-0.5 text-sm text-muted">{option.description}</span>
+                {option.paceNote && (
+                  <span className="mt-0.5 text-xs text-muted">{option.paceNote}</span>
+                )}
               </label>
             );
           })}
@@ -80,6 +86,9 @@ export function CastScopeStep({ draft, onChange, errors }: StepProps) {
                 />
                 <span className="font-medium">{option.label}</span>
                 <span className="mt-0.5 text-sm text-muted">{option.description}</span>
+                {option.paceNote && (
+                  <span className="mt-0.5 text-xs text-muted">{option.paceNote}</span>
+                )}
               </label>
             );
           })}

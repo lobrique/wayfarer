@@ -6,6 +6,7 @@ export function TraitChip({
   isChosen,
   disabled,
   isDetailOpen,
+  showDiceModifier,
   onToggle,
   onShowDetail,
 }: {
@@ -13,6 +14,7 @@ export function TraitChip({
   isChosen: boolean;
   disabled: boolean;
   isDetailOpen: boolean;
+  showDiceModifier: boolean;
   onToggle: () => void;
   onShowDetail: () => void;
 }) {
@@ -26,7 +28,8 @@ export function TraitChip({
         onClick={onToggle}
         className="min-h-11 max-w-full rounded-l-full px-4 wrap-anywhere disabled:opacity-45"
       >
-        {trait.name} ({signed})
+        {trait.name}
+        {showDiceModifier ? ` (${signed})` : ""}
       </button>
       <button
         type="button"
@@ -41,11 +44,18 @@ export function TraitChip({
   );
 }
 
-export function TraitDetail({ trait }: { trait: PoolTrait }) {
+export function TraitDetail({
+  trait,
+  showDiceModifier,
+}: {
+  trait: PoolTrait;
+  showDiceModifier: boolean;
+}) {
   return (
     <div className="rounded-lg border border-line bg-surface p-3 text-sm leading-relaxed">
       <p className="font-medium">
-        {trait.name} ({trait.type === "flaw" ? "−2" : "+2"})
+        {trait.name}
+        {showDiceModifier ? ` (${trait.type === "flaw" ? "−2" : "+2"})` : ""}
       </p>
       <p className="mt-1 text-muted">{trait.npcReaction}</p>
       <p className="mt-1 text-muted">{trait.downside}</p>
