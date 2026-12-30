@@ -11,6 +11,7 @@ import {
   premisePreviewRequest,
   setPremiseMode,
 } from "./draft";
+import { formatPlayerErrorBrief } from "@/features/player-error-copy";
 import { FieldError, INPUT, OptionGroup } from "./fields";
 import type { Option } from "./options";
 import { rollForItPremise } from "./premise-rolls";
@@ -106,7 +107,7 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
     setBusy(false);
     setPickProgress({ draftingIndex: null, partial: [] });
     if ("error" in result) {
-      setApiError(result.error.message);
+      setApiError(formatPlayerErrorBrief(result.error));
       return;
     }
     if (result.preview.variant === "triple") {
@@ -132,7 +133,7 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
     if (controller.signal.aborted) return;
     setBusy(false);
     if ("error" in result) {
-      setApiError(result.error.message);
+      setApiError(formatPlayerErrorBrief(result.error));
       return;
     }
     const { preview } = result;
@@ -168,7 +169,7 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
     if (controller.signal.aborted) return;
     setBusy(false);
     if ("error" in result) {
-      setApiError(result.error.message);
+      setApiError(formatPlayerErrorBrief(result.error));
       return;
     }
     const { preview } = result;
@@ -209,7 +210,7 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
     const result = await requestPremisePolish(body);
     setBusy(false);
     if ("error" in result) {
-      setApiError(result.error.message);
+      setApiError(formatPlayerErrorBrief(result.error));
       return;
     }
     onChange(acceptPremise(draft, result.polished.premise, null));
