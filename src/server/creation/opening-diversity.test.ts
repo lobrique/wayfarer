@@ -71,4 +71,11 @@ describe("opening diversity prompts", () => {
     expect(user).toContain("Opening names");
     expect(user).not.toContain("sound-alike name");
   });
+
+  it("adds courtyard benchmark guardrails for qa_anime_courtyard", () => {
+    const request = testCreateWorldRequest({ preset: "qa_anime_courtyard" });
+    const { user } = openingPrompt(request, sampleWorld);
+    expect(user).toContain("anime courtyard benchmark");
+    expect(user).toContain("Do not default to a dorm-room hangover");
+  });
 });

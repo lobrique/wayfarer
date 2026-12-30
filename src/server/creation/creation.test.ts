@@ -439,6 +439,17 @@ describe("generateWorld", () => {
     ]);
   });
 
+  it("strips lettered choice lists from opening narration before scene choices", async () => {
+    const provider = createFakeModelProvider({
+      narration: () =>
+        "You reach the sunny courtyard.\n\nA) Wave at Rae.\nB) Hide behind the hedge.\nC) Call out.\nD) Run.",
+    });
+    const result = await generate(request({ preset: "qa_anime_courtyard" }), provider);
+    expect(result.opening.narrativeText).toBe("You reach the sunny courtyard.");
+    const choicesCall = provider.calls.find((call) => call.task === "scene_outcome")!;
+    expect(choicesCall.messages[0]!.content).not.toContain("A) Wave");
+  });
+
   it.each([
     [
       "two choices",
