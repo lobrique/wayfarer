@@ -272,6 +272,8 @@ describe("creating a world", () => {
     expect(narration.system).toContain("Steamy");
     expect(narration.system).toContain("Slow burn");
     expect(narration.system).toContain("Love triangle");
+    const worldCall = provider.calls.find((call) => call.task === "world_bible")!;
+    expect(worldCall.system).toContain("Multi-romance cast");
   });
 
   it("keeps secrets out of the event stream, the client data and the opening prompts", async () => {

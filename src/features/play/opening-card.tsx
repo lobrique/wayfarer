@@ -1,9 +1,10 @@
 "use client";
 
 import { X } from "lucide-react";
-import type { WorldSummary } from "@/contracts";
+import type { LoveInterestMode, WorldSummary } from "@/contracts";
 import { storyModeCardLabel } from "@/features/creator/story-mode-step";
 import { WorldBanner } from "@/features/library/world-banner";
+import { openingRomanceCastHint } from "./opening-romance-hint";
 
 function teaserLine(world: WorldSummary): string {
   if (world.lastTeaser.trim()) return world.lastTeaser;
@@ -25,6 +26,8 @@ export function OpeningCard({
   protagonistGoal,
   openingPremise,
   openingSetting,
+  loveInterestMode,
+  loveInterestCount,
   onDismiss,
 }: {
   world: WorldSummary;
@@ -32,11 +35,14 @@ export function OpeningCard({
   protagonistGoal: string;
   openingPremise: string | null;
   openingSetting: string | null;
+  loveInterestMode: LoveInterestMode;
+  loveInterestCount: number;
   onDismiss: () => void;
 }) {
   const conflict = world.centralConflict.trim();
   const goal = protagonistGoal.trim();
   const hook = premiseLine(openingPremise, openingSetting);
+  const romanceCast = openingRomanceCastHint(loveInterestMode, loveInterestCount);
   const settingBlurb =
     openingPremise?.trim() &&
     openingSetting?.trim() &&
@@ -76,7 +82,7 @@ export function OpeningCard({
           <span aria-hidden> · </span>
           {world.currentTimeLabel}
         </p>
-        {(conflict || goal || hook || settingBlurb) && (
+        {(conflict || goal || hook || settingBlurb || romanceCast) && (
           <dl className="mt-4 space-y-3 border-t border-line pt-4 text-sm portrait-play:space-y-2.5">
             {conflict && (
               <div>
@@ -113,6 +119,16 @@ export function OpeningCard({
                 <dt className="text-xs font-medium tracking-wide text-muted uppercase">Setting</dt>
                 <dd className="mt-1 leading-relaxed text-muted portrait-play:text-[0.9375rem] portrait-play:leading-[1.6]">
                   {settingBlurb}
+                </dd>
+              </div>
+            )}
+            {romanceCast && (
+              <div data-testid="play-opening-romance-cast">
+                <dt className="text-xs font-medium tracking-wide text-muted uppercase">
+                  {romanceCast.label}
+                </dt>
+                <dd className="mt-1 leading-relaxed text-muted portrait-play:text-[0.9375rem] portrait-play:leading-[1.6]">
+                  {romanceCast.detail}
                 </dd>
               </div>
             )}
