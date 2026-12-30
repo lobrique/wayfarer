@@ -50,7 +50,7 @@ test.describe("reading the seeded world", () => {
     const panel = await openDrawer(page, "You");
     await expect(panel.getByText("Coin", { exact: true })).toBeVisible();
     await expect(panel.getByText("12")).toBeVisible();
-    const items = panel.getByRole("listitem");
+    const items = panel.locator('h3:has-text("Inventory") + ul > li');
     await expect(items).toHaveCount(5);
     await expect(items.first()).toContainText("Brass Key");
     await expect(items.first()).toContainText("Key item");
@@ -281,7 +281,7 @@ test.describe("changing a world", () => {
     const panel = await openDrawer(page, "Story");
     const saved = await panel
       .getByRole("tabpanel", { name: "Story" })
-      .locator("p.font-serif")
+      .locator("p.prose-story")
       .first()
       .innerText();
     await panel.getByRole("button", { name: "Edit story so far" }).click();
