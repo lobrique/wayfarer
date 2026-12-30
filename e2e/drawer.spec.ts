@@ -31,7 +31,7 @@ test.describe("reading the seeded world", () => {
 
   test("shows people with trust, affection, and jealousy meters", async ({ page }) => {
     const panel = await openDrawer(page, "People");
-    await expect(panel.getByRole("heading", { name: "In this scene" })).toBeVisible();
+    await expect(panel.getByRole("heading", { name: "Mara Pell" })).toBeVisible();
     await expect(panel.getByText("Love interest")).toBeVisible();
     const trust = panel.getByRole("meter", { name: "Trust with Mara Pell" });
     await expect(trust).toHaveAttribute("aria-valuemin", "-10");
@@ -48,7 +48,7 @@ test.describe("reading the seeded world", () => {
 
   test("shows coin balance and inventory use under You", async ({ page }) => {
     const panel = await openDrawer(page, "You");
-    await expect(panel.getByText("Coin")).toBeVisible();
+    await expect(panel.getByText("Coin", { exact: true })).toBeVisible();
     await expect(panel.getByText("12")).toBeVisible();
     const items = panel.getByRole("listitem");
     await expect(items).toHaveCount(5);
@@ -98,7 +98,7 @@ test.describe("reading the seeded world", () => {
 
   test("closes from its button and from the backdrop", async ({ page }) => {
     await openDrawer(page);
-    await page.getByRole("button", { name: "Close world details" }).click();
+    await page.getByRole("button", { name: "Close Codex" }).click();
     await expect(drawer(page)).toHaveCount(0);
     await openDrawer(page);
     await page.mouse.click(5, 300);
@@ -279,7 +279,11 @@ test.describe("changing a world", () => {
 
   test("warns before unsaved story edits are lost", async ({ page }) => {
     const panel = await openDrawer(page, "Story");
-    const saved = await panel.locator("p.font-serif").innerText();
+    const saved = await panel
+      .getByRole("tabpanel", { name: "Story" })
+      .locator("p.font-serif")
+      .first()
+      .innerText();
     await panel.getByRole("button", { name: "Edit story so far" }).click();
     const box = panel.getByRole("textbox", { name: "Story so far" });
     await box.fill("Half a thought");
@@ -308,7 +312,7 @@ test.describe("changing a world", () => {
     await expect(box).toHaveValue("Half a thought");
     await expect(panel.getByText("unsaved edits from your last visit")).toBeVisible();
 
-    await page.getByRole("button", { name: "Close world details" }).click();
+    await page.getByRole("button", { name: "Close Codex" }).click();
     await warning.getByRole("button", { name: "Discard edits" }).click();
     await expect(drawer(page)).toHaveCount(0);
     await openDrawer(page, "Story");

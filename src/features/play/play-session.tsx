@@ -32,7 +32,12 @@ import { PlayShell } from "./play-shell";
 import { SceneArticle } from "./scene-article";
 import { submitTurn } from "./submit-turn";
 import { pendingSceneStatus, playTurnFooterStatus, shouldBufferNarration } from "./tap-to-roll";
-import { isPinnedToBottom, scrollContainerToBottom, scrollTopAfterPrepend } from "./scroll-policy";
+import {
+  isPinnedToBottom,
+  isPortraitPlayViewport,
+  scrollContainerToBottom,
+  scrollTopAfterPrepend,
+} from "./scroll-policy";
 import { undoTurn } from "./undo-turn";
 import { ILLUSTRATION_BEAT_IDS } from "@/contracts";
 import { BeatIllustration } from "./beat-illustration";
@@ -155,14 +160,24 @@ export function PlaySession({
     setRecapDismissed(true);
   }, [worldId]);
 
-  // Resume / reload: catch up to the latest scene (turn 0 with opening card stays reader-style at top).
+  // Mobile portrait: resume at the latest scene. Turn 0, stale reopen recap, and desktop stay at top.
   useLayoutEffect(() => {
     if (initialResumeScrollDoneRef.current) return;
     const container = scrollContainerRef.current;
     if (!container || scenes.length === 0) return;
 
+    if (!isPortraitPlayViewport()) {
+      initialResumeScrollDoneRef.current = true;
+      return;
+    }
+
     const readerModeTurnZero = world.turnCount === 0 && !openingDismissed;
-    if (readerModeTurnZero) {
+    const recapWouldShow =
+      Boolean(data.playRecap) &&
+      !recapDismissed &&
+      !readerModeTurnZero &&
+      world.ending === null;
+    if (readerModeTurnZero || recapWouldShow) {
       initialResumeScrollDoneRef.current = true;
       return;
     }
@@ -176,7 +191,7 @@ export function PlaySession({
 
     scrollNow();
     requestAnimationFrame(scrollNow);
-  }, [scenes.length, world.turnCount, openingDismissed]);
+  }, [scenes.length, world.turnCount, openingDismissed, recapDismissed, data.playRecap, world.ending]);
 
   useEffect(() => {
     rollRevealedRef.current = rollRevealed;
@@ -266,6 +281,9 @@ export function PlaySession({
       setRollRevealed(false);
       setSceneAwaitingReveal(null);
       setPending({ requestId, turnNumber, userAction, roll: null, narrative: "" });
+      if (container) {
+        requestAnimationFrame(() => scrollContainerToBottom(container));
+      }
 
       const controller = new AbortController();
       try {

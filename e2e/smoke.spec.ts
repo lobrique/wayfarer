@@ -65,7 +65,7 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
     await drawer.getByRole("tab", { name: section }).click();
   };
   const closeDrawer = async () => {
-    await page.getByRole("button", { name: "Close world details" }).click();
+    await page.getByRole("button", { name: "Close Codex" }).click();
     await expect(drawer).toHaveCount(0);
   };
 
