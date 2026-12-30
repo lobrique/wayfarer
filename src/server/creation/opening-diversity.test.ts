@@ -30,11 +30,18 @@ const sampleWorld: GeneratedWorld = {
 };
 
 describe("opening diversity prompts", () => {
+  it("asks for varied opening hooks on every world", () => {
+    const request = testCreateWorldRequest({}, { loveInterestMode: "single" });
+    const { user } = openingPrompt(request, sampleWorld);
+    expect(user).toContain("Opening hook variety");
+    expect(user).toContain('Do not start every opening with "You wake"');
+  });
+
   it("omits multi-romance cast rules for a single love interest", () => {
     const request = testCreateWorldRequest({}, { loveInterestMode: "single" });
     const { system } = worldPrompt(request);
     expect(system).not.toContain("Multi-romance cast");
-    expect(openingPrompt(request, sampleWorld).user).not.toContain("multi-romance");
+    expect(openingPrompt(request, sampleWorld).user).not.toContain("Opening scene (multi-romance)");
   });
 
   it("requires distinct cast hooks in world_bible for triangle worlds", () => {
