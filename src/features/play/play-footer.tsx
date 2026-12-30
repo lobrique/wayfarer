@@ -101,6 +101,8 @@ export function PlayFooter({
     onFreeform(text);
   };
 
+  const showTurnOptions = !(busy && choices.length === 0);
+
   return (
     <CollapsiblePlayFooter
       choiceCount={choices.length}
@@ -149,15 +151,17 @@ export function PlayFooter({
             </form>
           )}
         </div>
-        <PlayControls
-          modelUsageStop={modelUsageStop}
-          onModelUsageStopChange={onModelUsageStopChange}
-          deepScene={deepScene}
-          onDeepSceneChange={onDeepSceneChange}
-          canUndo={canUndo}
-          onUndo={onUndo}
-          disabled={busy}
-        />
+        {showTurnOptions && (
+          <PlayControls
+            modelUsageStop={modelUsageStop}
+            onModelUsageStopChange={onModelUsageStopChange}
+            deepScene={deepScene}
+            onDeepSceneChange={onDeepSceneChange}
+            canUndo={canUndo}
+            onUndo={onUndo}
+            disabled={busy}
+          />
+        )}
         {turnStatusMessage && (
           <p
             className="text-center text-sm text-muted"
