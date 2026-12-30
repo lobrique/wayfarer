@@ -19,7 +19,7 @@ export function RecentIssuesPanel({ refreshKey }: { refreshKey: number }) {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full min-h-11 items-center justify-between gap-2 text-left text-sm font-medium text-ink"
+        className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm font-medium text-ink"
         aria-expanded={open}
       >
         <span>Recent issues ({issues.length})</span>

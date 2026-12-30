@@ -189,7 +189,8 @@ function describeModelUnavailable(error: ApiErrorBody, details: string): PlayerE
   if (lower.includes("invalid_output") || lower.includes("does not fit the schema")) {
     return {
       headline: "The storyteller returned a garbled answer",
-      tryThis: "Try the same action again. If it keeps failing, switch models or simplify your action.",
+      tryThis:
+        "Try the same action again. If it keeps failing, switch models or simplify your action.",
       details,
     };
   }
@@ -255,7 +256,9 @@ function describeInternal(error: ApiErrorBody, details: string): PlayerErrorCopy
 
   return {
     headline: "Something went wrong",
-    tryThis: error.retryable ? "Try again. If it keeps failing, reload the page." : "Reload the page.",
+    tryThis: error.retryable
+      ? "Try again. If it keeps failing, reload the page."
+      : "Reload the page.",
     details,
   };
 }

@@ -22,7 +22,7 @@ export function PlayerErrorAlert({ error }: { error: ApiErrorBody }) {
         {showDetails ? "Hide details" : "Details"}
       </button>
       {showDetails ? (
-        <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-line bg-accent/30 p-2 text-xs text-muted">
+        <pre className="mt-2 rounded-lg border border-line bg-accent/30 p-2 text-xs whitespace-pre-wrap text-muted">
           {details}
         </pre>
       ) : null}

@@ -1,14 +1,22 @@
 import { describe, expect, it } from "vitest";
 import type { ApiErrorBody } from "@/contracts";
-import { describePlayerError, formatPlayerErrorBrief, summarizePlayerError } from "./player-error-copy";
+import {
+  describePlayerError,
+  formatPlayerErrorBrief,
+  summarizePlayerError,
+} from "./player-error-copy";
 
-function body(partial: Partial<ApiErrorBody> & Pick<ApiErrorBody, "code" | "message">): ApiErrorBody {
+function body(
+  partial: Partial<ApiErrorBody> & Pick<ApiErrorBody, "code" | "message">,
+): ApiErrorBody {
   return { retryable: true, ...partial };
 }
 
 describe("describePlayerError", () => {
   it("maps stale turns", () => {
-    const copy = describePlayerError(body({ code: "stale_turn", message: "That turn has passed." }));
+    const copy = describePlayerError(
+      body({ code: "stale_turn", message: "That turn has passed." }),
+    );
     expect(copy.headline).toMatch(/already happened/i);
     expect(copy.tryThis).toMatch(/reload/i);
     expect(copy.details).toContain("stale_turn");
@@ -76,7 +84,10 @@ describe("describePlayerError", () => {
 
   it("keeps field validation message in tryThis", () => {
     const copy = describePlayerError(
-      body({ code: "invalid_request", message: "title: String must contain at least 1 character(s)" }),
+      body({
+        code: "invalid_request",
+        message: "title: String must contain at least 1 character(s)",
+      }),
     );
     expect(copy.tryThis).toContain("title:");
   });
@@ -95,10 +106,7 @@ describe("formatPlayerErrorBrief", () => {
 describe("summarizePlayerError", () => {
   it("prefixes context", () => {
     expect(
-      summarizePlayerError(
-        body({ code: "stale_turn", message: "That turn has passed." }),
-        "Turn",
-      ),
+      summarizePlayerError(body({ code: "stale_turn", message: "That turn has passed." }), "Turn"),
     ).toBe("Turn: That turn already happened");
   });
 });
