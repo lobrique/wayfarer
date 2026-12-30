@@ -5,6 +5,10 @@ import type { Db } from "@/db/client";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ApiError } from "@/server/http/api-route";
 import { getModelProvider, type ModelProvider, type ModelStreamEvent } from "@/server/model";
+import {
+  effectiveNarrationUsageStop,
+  readSessionRampConfig,
+} from "@/server/model/router/session-ramp";
 import { recordModelUsage } from "@/server/model/usage-budget";
 import { flawFortunePool, fortuneBalanceForTurn } from "@/server/characters/fortune";
 import { traitsForRolls } from "@/server/characters/traits";
@@ -78,6 +82,7 @@ export async function runTurn(
   }
 
   const usageStop = request.modelUsageStop ?? ctx.settings.modelUsageStop;
+const sessionRamp = readSessionRampConfig(process.env);
   const rollingSummaryAtStart = ctx.world.rollingSummary;
   const userAction = describeUserAction(request.action, ctx.latestScene);
   const stateBefore = buildStateBefore(
@@ -124,7 +129,14 @@ export async function runTurn(
 
   const narration = narrationPrompt(ctx, userAction, roll, ctx.settings);
   const narrationRouting = {
-    usageStop,
+    usageStop: effectiveNarrationUsageStop(sessionRamp, {
+      playerStop: usageStop,
+      turnNumber: request.turnNumber,
+      lastOpenedAt: ctx.world.lastOpenedAt,
+      isPivotal: check.isPivotal,
+      deepScene: request.deepScene,
+      oneTurnOverride: request.modelUsageStop !== undefined,
+    }),
     deepScene: request.deepScene,
     sceneKind: check.sceneKind,
     isPivotal: check.isPivotal,
