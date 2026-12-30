@@ -47,7 +47,13 @@ export function OptionGroup<T extends string>({
         {options.map((option) => {
           const labelId = `${name}-${option.value}-label`;
           const descId = `${name}-${option.value}-desc`;
-          const describedBy = isList && option.description ? descId : undefined;
+          const paceId = `${name}-${option.value}-pace`;
+          const describedBy =
+            isList && (option.description || option.paceNote)
+              ? [option.description ? descId : null, option.paceNote ? paceId : null]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              : undefined;
 
           return (
             <label
@@ -75,12 +81,20 @@ export function OptionGroup<T extends string>({
                   {option.description}
                 </span>
               )}
+              {isList && option.paceNote && (
+                <span id={paceId} className="text-xs text-muted">
+                  {option.paceNote}
+                </span>
+              )}
             </label>
           );
         })}
       </div>
-      {!isList && selected?.description && (
-        <p className="mt-2 text-sm text-muted">{selected.description}</p>
+      {!isList && (selected?.description || selected?.paceNote) && (
+        <div className="mt-2 space-y-1">
+          {selected?.description && <p className="text-sm text-muted">{selected.description}</p>}
+          {selected?.paceNote && <p className="text-xs text-muted">{selected.paceNote}</p>}
+        </div>
       )}
     </fieldset>
   );

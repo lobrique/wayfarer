@@ -27,6 +27,7 @@ import {
 } from "./trait-pools";
 import { shuffleTraitOffer } from "./trait-shuffle";
 import { TraitChip, TraitDetail } from "./trait-chip";
+import { showTraitDiceUi } from "./trait-dice-ui";
 import type { StepProps } from "./creator-wizard";
 
 const PRONOUN_OPTIONS = pronounsPresetSchema.options.map((value) => ({
@@ -46,6 +47,7 @@ export function CharacterStep({ draft, onChange, errors }: StepProps) {
   const [detailId, setDetailId] = useState<string | null>(null);
   const [customOpen, setCustomOpen] = useState(false);
   const isFull = draft.traits.length >= MAX_TRAITS;
+  const showDiceModifier = showTraitDiceUi(draft.settings);
 
   const detailTrait =
     [...offer.strengths, ...offer.flaws].find((trait) => trait.id === detailId) ??
@@ -170,8 +172,17 @@ export function CharacterStep({ draft, onChange, errors }: StepProps) {
           <p className="mb-2 text-sm text-muted">
             Selected:{" "}
             {draft.traits
-              .map((trait) => `${trait.name} (${trait.modifier > 0 ? "+" : ""}${trait.modifier})`)
+              .map((trait) =>
+                showDiceModifier
+                  ? `${trait.name} (${trait.modifier > 0 ? "+" : ""}${trait.modifier})`
+                  : trait.name,
+              )
               .join(", ")}
+          </p>
+        )}
+        {!showDiceModifier && (
+          <p className="mb-2 text-sm text-muted">
+            Dice are off for this world — traits flavor scenes, not stat modifiers.
           </p>
         )}
         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -199,6 +210,7 @@ export function CharacterStep({ draft, onChange, errors }: StepProps) {
             traits={offer.strengths}
             draft={draft}
             isFull={isFull}
+            showDiceModifier={showDiceModifier}
             detailId={detailId}
             onDetail={setDetailId}
             onChange={onChange}
@@ -208,6 +220,7 @@ export function CharacterStep({ draft, onChange, errors }: StepProps) {
             traits={offer.flaws}
             draft={draft}
             isFull={isFull}
+            showDiceModifier={showDiceModifier}
             detailId={detailId}
             onDetail={setDetailId}
             onChange={onChange}
@@ -215,7 +228,7 @@ export function CharacterStep({ draft, onChange, errors }: StepProps) {
         </div>
         {detailTrait && (
           <div className="mt-3">
-            <TraitDetail trait={detailTrait} />
+            <TraitDetail trait={detailTrait} showDiceModifier={showDiceModifier} />
           </div>
         )}
         {errors.traits && <FieldError id="error-traits">{errors.traits}</FieldError>}
@@ -224,6 +237,7 @@ export function CharacterStep({ draft, onChange, errors }: StepProps) {
       {customOpen && (
         <CustomTraitPanel
           draft={draft}
+          showDiceModifier={showDiceModifier}
           onClose={() => setCustomOpen(false)}
           onAccept={(trait) => {
             onChange(acceptCustomTrait(draft, trait));
@@ -241,6 +255,7 @@ function TraitSection({
   traits,
   draft,
   isFull,
+  showDiceModifier,
   detailId,
   onDetail,
   onChange,
@@ -249,6 +264,7 @@ function TraitSection({
   traits: PoolTrait[];
   draft: Draft;
   isFull: boolean;
+  showDiceModifier: boolean;
   detailId: string | null;
   onDetail: (id: string | null) => void;
   onChange: (draft: Draft) => void;
@@ -266,6 +282,7 @@ function TraitSection({
               isChosen={isChosen}
               disabled={isFull && !isChosen}
               isDetailOpen={detailId === trait.id}
+              showDiceModifier={showDiceModifier}
               onToggle={() => onChange(toggleTrait(draft, trait))}
               onShowDetail={() => onDetail(detailId === trait.id ? null : trait.id)}
             />
@@ -291,11 +308,13 @@ function generatedToSelected(type: TraitType, generated: GeneratedCustomTrait): 
 
 function CustomTraitPanel({
   draft,
+  showDiceModifier,
   onClose,
   onAccept,
   onReplace,
 }: {
   draft: Draft;
+  showDiceModifier: boolean;
   onClose: () => void;
   onAccept: (trait: SelectedTrait) => void;
   onReplace: (previousName: string, trait: SelectedTrait) => void;
@@ -377,13 +396,15 @@ function CustomTraitPanel({
               />
             ) : (
               <p className="font-medium">
-                {preview.name} ({preview.modifier > 0 ? "+" : ""}
-                {preview.modifier})
+                {preview.name}
+                {showDiceModifier ? ` (${preview.modifier > 0 ? "+" : ""}${preview.modifier})` : ""}
               </p>
             )}
             <p className="mt-1 text-muted">{preview.npcReaction}</p>
             <p className="mt-1 text-muted">{preview.downside}</p>
-            <p className="mt-1 text-xs text-muted">Tags: {preview.rollTags.join(", ")}</p>
+            {showDiceModifier && (
+              <p className="mt-1 text-xs text-muted">Tags: {preview.rollTags.join(", ")}</p>
+            )}
           </div>
         )}
         {error && <FieldError id="custom-trait-error">{error}</FieldError>}

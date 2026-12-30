@@ -26,17 +26,25 @@ const PREMISE_MODES: readonly Option<PremiseMode>[] = [
     value: "surprise",
     label: "Surprise",
     description: "Preview a hook, then reroll if you like.",
+    paceNote: "One premise preview when you generate.",
   },
-  { value: "own", label: "My own", description: "Write it yourself; polish is optional." },
+  {
+    value: "own",
+    label: "My own",
+    description: "Write it yourself; polish is optional.",
+    paceNote: "Fastest — no preview unless you ask to polish.",
+  },
   {
     value: "pick_three",
     label: "Pick from 3",
     description: "Three distinct angles; choose the one that pulls you in.",
+    paceNote: "Slowest — three premise previews in one go.",
   },
   {
     value: "roll_for_it",
     label: "Roll For It",
     description: "Table rolls mix preset, structure, and hook—no model call.",
+    paceNote: "Fast — local rolls, no premise preview call.",
   },
 ];
 
