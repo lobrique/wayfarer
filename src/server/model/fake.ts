@@ -173,34 +173,30 @@ const defaultResponders: Record<ModelTask, FakeResponder> = {
   },
 
   premise_preview: (request) => {
-    if (/Preview variant: triple/.test(lastUserMessage(request))) {
-      return {
-        variant: "triple" as const,
-        options: [
-          {
-            hookType: "rivalry_spark",
-            label: "Borrowed Notes",
-            premise: "Your new study partner marks your drafts in red until you mark theirs back.",
-            centralConflict:
-              "Competition and attraction want the same evenings before finals week.",
-          },
-          {
-            hookType: "forbidden_pull",
-            label: "After Hours",
-            premise:
-              "The library lets you stay late, but so does the person you were told to avoid.",
-            centralConflict:
-              "Reputation and desire bargain over every shared doorway after curfew.",
-          },
-          {
-            hookType: "quiet_pact",
-            label: "Quiet Ledger",
-            premise: "Someone leaves corrected proofs on your desk with no name, only a wax seal.",
-            centralConflict:
-              "Gratitude and curiosity tug against the safety of not knowing who helps.",
-          },
-        ],
-      };
+    const tripleSlot = /Triple option (\d) of 3, hookType: (\w+)/.exec(lastUserMessage(request));
+    if (tripleSlot) {
+      const index = Number(tripleSlot[1]);
+      const hookType = tripleSlot[2];
+      const cards = [
+        {
+          label: "Borrowed Notes",
+          premise: "Your new study partner marks your drafts in red until you mark theirs back.",
+          centralConflict: "Competition and attraction want the same evenings before finals week.",
+        },
+        {
+          label: "After Hours",
+          premise: "The library lets you stay late, but so does the person you were told to avoid.",
+          centralConflict: "Reputation and desire bargain over every shared doorway after curfew.",
+        },
+        {
+          label: "Quiet Ledger",
+          premise: "Someone leaves corrected proofs on your desk with no name, only a wax seal.",
+          centralConflict:
+            "Gratitude and curiosity tug against the safety of not knowing who helps.",
+        },
+      ] as const;
+      const card = cards[(index - 1) % cards.length]!;
+      return { hookType, ...card };
     }
     return {
       variant: "single" as const,

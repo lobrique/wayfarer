@@ -1,5 +1,9 @@
 import "server-only";
-import type { GeneratePremisePolishRequest, GeneratePremisePreviewRequest } from "@/contracts";
+import type {
+  GeneratePremisePolishRequest,
+  GeneratePremisePreviewRequest,
+  PremiseHookType,
+} from "@/contracts";
 import { describeCastScope, describeInspiredBy, describeSharedCoop } from "@/contracts";
 import type { Structure } from "@/contracts/settings";
 import { describeRomanceSettings, describeSettings } from "./game-master";
@@ -52,9 +56,16 @@ function sharedContext(
 export function premisePreviewPrompt(
   request: GeneratePremisePreviewRequest,
   branchWorldLine?: string | null,
+  tripleSlot?: {
+    optionIndex: number;
+    hookType: PremiseHookType;
+    takenHookTypes: PremiseHookType[];
+  },
 ) {
   const triple = request.variant === "triple";
-  const variantLine = `Preview variant: ${request.variant}`;
+  const variantLine = tripleSlot
+    ? `Preview variant: triple\nTriple option ${tripleSlot.optionIndex + 1} of 3, hookType: ${tripleSlot.hookType}\nAlready used hook types: ${tripleSlot.takenHookTypes.join(", ") || "(none)"}`
+    : `Preview variant: ${request.variant}`;
   return {
     system: `You invent opening premises for Wayfarer, a second-person interactive romance-friendly story game.
 
@@ -66,10 +77,13 @@ Rules:
 - Each premise is 2 to 4 sentences, second person optional in the text but concrete and specific.
 - Avoid chosen ones, amnesia, and prophecy clichés.
 - Return JSON only.${
-      triple
+      tripleSlot
         ? `
+- Return one option object with hookType (must be ${tripleSlot.hookType}), label, premise, and centralConflict (one sentence).`
+        : triple
+          ? `
 - Return exactly three distinct options. Each needs hookType, label, premise, and centralConflict (one sentence).`
-        : `
+          : `
 - Return one surprise premise with centralConflict (one sentence) and hookType.`
     }`,
     user: `${variantLine}\n\n${sharedContext(request, branchWorldLine)}`,

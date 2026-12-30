@@ -351,7 +351,7 @@ export function findProblems(draft: Draft): Problem[] {
     problems.push({
       step: "premise",
       field: "premise",
-      message: "Write your premise, or switch to Surprise Me.",
+      message: "Write your premise, or switch to Surprise.",
     });
   }
   if (draft.premiseMode !== "own" && !draft.premise.trim()) {

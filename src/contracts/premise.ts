@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { apiErrorSchema } from "./errors";
 import { characterInputSchema } from "./entities";
 import { branchWorldInputSchema } from "./branch-world";
 import { castScopeInputSchema } from "./cast-scope";
@@ -71,3 +72,31 @@ export const generatedPremisePolishSchema = z.object({
   premise: z.string().trim().min(1).max(2000),
 });
 export type GeneratedPremisePolish = z.infer<typeof generatedPremisePolishSchema>;
+
+/**
+ * Pick-from-three preview stream (NDJSON). Progress events keep mobile clients from
+ * looking hung while three hook options are drafted one at a time.
+ */
+export const premisePreviewStreamEventSchema = z.discriminatedUnion("phase", [
+  z.object({
+    phase: z.literal("drafting"),
+    option_index: z.number().int().min(0).max(2),
+  }),
+  z.object({
+    phase: z.literal("option"),
+    option_index: z.number().int().min(0).max(2),
+    option: premiseOptionSchema,
+  }),
+  z.object({
+    phase: z.literal("done"),
+    preview: z.object({
+      variant: z.literal("triple"),
+      options: z.array(premiseOptionSchema).length(3),
+    }),
+  }),
+  z.object({
+    phase: z.literal("failed"),
+    error: apiErrorSchema,
+  }),
+]);
+export type PremisePreviewStreamEvent = z.infer<typeof premisePreviewStreamEventSchema>;

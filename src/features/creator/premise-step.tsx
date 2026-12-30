@@ -14,19 +14,23 @@ import {
 import { FieldError, INPUT, OptionGroup } from "./fields";
 import type { Option } from "./options";
 import { rollForItPremise } from "./premise-rolls";
-import { requestPremisePolish, requestPremisePreview } from "./request-premise";
+import {
+  requestPremisePolish,
+  requestPremisePreview,
+  requestPremisePreviewTripleStream,
+} from "./request-premise";
 import type { StepProps } from "./creator-wizard";
 
 const PREMISE_MODES: readonly Option<PremiseMode>[] = [
   {
     value: "surprise",
-    label: "Surprise Me",
+    label: "Surprise",
     description: "Preview a hook, then reroll if you like.",
   },
-  { value: "own", label: "My Own Premise", description: "Write it yourself; polish is optional." },
+  { value: "own", label: "My own", description: "Write it yourself; polish is optional." },
   {
     value: "pick_three",
-    label: "Pick From Three",
+    label: "Pick from 3",
     description: "Three distinct angles; choose the one that pulls you in.",
   },
   {
@@ -44,6 +48,10 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
     centralConflict: string;
   } | null>(null);
   const [tripleOptions, setTripleOptions] = useState<PremiseOption[] | null>(null);
+  const [pickProgress, setPickProgress] = useState<{
+    draftingIndex: number | null;
+    partial: PremiseOption[];
+  }>({ draftingIndex: null, partial: [] });
   const [rolled, setRolled] = useState<ReturnType<typeof rollForItPremise> | null>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -59,8 +67,43 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
   function resetPreview() {
     setSinglePreview(null);
     setTripleOptions(null);
+    setPickProgress({ draftingIndex: null, partial: [] });
     setRolled(null);
     setApiError(null);
+  }
+
+  async function runTriplePreview(seedDraft: typeof draft) {
+    abort.current?.abort();
+    const controller = new AbortController();
+    abort.current = controller;
+    setBusy(true);
+    setApiError(null);
+    setTripleOptions(null);
+    setPickProgress({ draftingIndex: 0, partial: [] });
+    const result = await requestPremisePreviewTripleStream(
+      premisePreviewRequest(seedDraft, "triple"),
+      {
+        onDrafting: (optionIndex) =>
+          setPickProgress((prev) => ({ ...prev, draftingIndex: optionIndex })),
+        onOption: (optionIndex, option) =>
+          setPickProgress((prev) => {
+            const partial = [...prev.partial];
+            partial[optionIndex] = option;
+            return { draftingIndex: optionIndex, partial };
+          }),
+      },
+      controller.signal,
+    );
+    if (controller.signal.aborted) return;
+    setBusy(false);
+    setPickProgress({ draftingIndex: null, partial: [] });
+    if ("error" in result) {
+      setApiError(result.error.message);
+      return;
+    }
+    if (result.preview.variant === "triple") {
+      setTripleOptions(result.preview.options);
+    }
   }
 
   function switchMode(next: PremiseMode) {
@@ -101,14 +144,17 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
     const next = bumpPremiseSeed(draft);
     onChange(next);
     resetPreview();
-    const variant = mode === "pick_three" ? "triple" : "single";
+    if (mode === "pick_three") {
+      await runTriplePreview(next);
+      return;
+    }
     abort.current?.abort();
     const controller = new AbortController();
     abort.current = controller;
     setBusy(true);
     setApiError(null);
     const result = await requestPremisePreview(
-      premisePreviewRequest(next, variant),
+      premisePreviewRequest(next, "single"),
       controller.signal,
     );
     if (controller.signal.aborted) return;
@@ -118,10 +164,7 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
       return;
     }
     const { preview } = result;
-    if (preview.variant === "triple") {
-      setTripleOptions(preview.options);
-      setSinglePreview(null);
-    } else {
+    if (preview.variant === "single") {
       setSinglePreview({
         premise: preview.premise,
         centralConflict: preview.centralConflict,
@@ -229,9 +272,10 @@ export function PremiseStep({ draft, onChange, errors }: StepProps) {
         <PickThreePanel
           busy={busy}
           options={tripleOptions}
+          progress={pickProgress}
           selectedPremise={draft.premise}
           selectedHook={draft.premiseHookType}
-          onDeal={() => void fetchPreview("triple")}
+          onDeal={() => void runTriplePreview(draft)}
           onPick={(option) =>
             onChange(acceptPremise(draft, option.premise, option.hookType, option.centralConflict))
           }
@@ -420,6 +464,7 @@ function RollForItPanel({
 function PickThreePanel({
   busy,
   options,
+  progress,
   selectedPremise,
   selectedHook,
   onDeal,
@@ -428,18 +473,60 @@ function PickThreePanel({
 }: {
   busy: boolean;
   options: PremiseOption[] | null;
+  progress: { draftingIndex: number | null; partial: PremiseOption[] };
   selectedPremise: string;
   selectedHook: PremiseOption["hookType"] | null;
   onDeal: () => void;
   onPick: (option: PremiseOption) => void;
   onReroll: () => void;
 }) {
-  if (!options) {
+  const displayOptions = options ?? progress.partial.filter(Boolean);
+  if (!options && !busy) {
     return (
       <button type="button" disabled={busy} onClick={onDeal} className="btn-primary min-h-12">
-        {busy ? "Dealing three…" : "Deal three premises"}
+        Deal three premises
       </button>
     );
+  }
+
+  if (busy && !options) {
+    const drafting = progress.draftingIndex === null ? 0 : Math.min(progress.draftingIndex, 2);
+    const filled = progress.partial.filter(Boolean).length;
+    const percent = Math.round(((filled + (progress.draftingIndex !== null ? 0.35 : 0)) / 3) * 100);
+    return (
+      <div className="flex flex-col gap-3" aria-busy="true" aria-live="polite">
+        <p className="text-sm font-medium text-ink">Drafting option {drafting + 1} of 3…</p>
+        <div
+          className="h-2 w-full overflow-hidden rounded-full bg-line"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <div
+            className="h-full rounded-full bg-accent transition-[width] duration-300"
+            style={{ width: `${Math.max(percent, 8)}%` }}
+          />
+        </div>
+        {displayOptions.length > 0 && (
+          <div className="flex flex-col gap-2 opacity-90">
+            {displayOptions.map((option, index) => (
+              <div
+                key={`partial-${option.hookType}-${index}`}
+                className="rounded-lg border border-line bg-surface p-4"
+              >
+                <p className="font-serif text-lg font-medium">{option.label}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{option.premise}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (!options) {
+    return null;
   }
 
   return (
