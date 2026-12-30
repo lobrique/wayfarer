@@ -1,31 +1,27 @@
 "use client";
 
 import { useState } from "react";
+import { copyTextToClipboard } from "@/features/copy-to-clipboard";
 import { buildStoryQualityBundle, type StoryQualityBundleInput } from "./story-quality-bundle";
 
 export function StoryQualityExportPanel({ input }: { input: StoryQualityBundleInput }) {
   const [notes, setNotes] = useState("");
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
 
   const copy = async () => {
     const text = buildStoryQualityBundle({
       ...input,
       testerNotes: notes,
     });
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // Fallback for older WebViews.
-      const area = document.createElement("textarea");
-      area.value = text;
-      area.setAttribute("readonly", "");
-      area.style.position = "fixed";
-      area.style.left = "-9999px";
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      document.body.removeChild(area);
+    const ok = await copyTextToClipboard(text);
+    if (!ok) {
+      setCopyError(true);
+      setCopied(false);
+      window.setTimeout(() => setCopyError(false), 4000);
+      return;
     }
+    setCopyError(false);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2500);
   };
@@ -61,6 +57,11 @@ export function StoryQualityExportPanel({ input }: { input: StoryQualityBundleIn
       {copied && (
         <p role="status" className="mt-2 text-center text-sm text-muted">
           Copied
+        </p>
+      )}
+      {copyError && (
+        <p role="alert" className="mt-2 text-center text-sm text-danger">
+          Could not copy. Select and copy manually if your browser blocked the clipboard.
         </p>
       )}
     </section>

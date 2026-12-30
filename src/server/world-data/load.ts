@@ -17,6 +17,7 @@ import {
 import { illustrationsPipelineEnabled } from "@/server/illustration/config";
 import { sceneCastBarPortraitEnvEnabled, turnOptionsEnvEnabled } from "@/server/play-ui/config";
 import { qualityExportEnvEnabled } from "@/server/quality-export/config";
+import { buildNpcPlayerKnowledge } from "./npc-player-known-facts";
 import { preparePlayRecap } from "./play-recap";
 import { toDrawerData, toScene, toWorldSettings, toWorldSummary } from "./views";
 
@@ -152,9 +153,18 @@ export async function loadDrawerData(
   const modelUsageMeter = await loadModelUsageMeter(userId, database);
   const settings = toWorldSettings(world);
   const qualityExportEnabled = qualityExportEnvEnabled();
-  const recentScenes = qualityExportEnabled
-    ? (await loadScenes(worldId, userId, { limit: 7 }, database)).scenes
-    : [];
+  const [knowledgeSceneRows, recentScenePage] = await Promise.all([
+    database.query.scenes.findMany({
+      columns: { narrativeText: true, stateDiff: true },
+      where: eq(scenes.worldId, worldId),
+      orderBy: asc(scenes.turnNumber),
+    }),
+    qualityExportEnabled
+      ? loadScenes(worldId, userId, { limit: 7 }, database)
+      : Promise.resolve({ scenes: [], hasEarlier: false }),
+  ]);
+  const npcKnowledge = buildNpcPlayerKnowledge(knowledgeSceneRows);
+  const recentScenes = recentScenePage.scenes;
   return stripDrawerDataForStoryMode({
     ...toDrawerData(
       {
@@ -167,6 +177,7 @@ export async function loadDrawerData(
       },
       modelUsageMeter,
       canUndoTurn(settings.consequences, world.turnCount, world.undoUsedThisTurn),
+      npcKnowledge,
     ),
     qualityExportEnabled,
     recentScenes,

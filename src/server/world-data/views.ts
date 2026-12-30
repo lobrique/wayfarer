@@ -23,6 +23,10 @@ import type {
 } from "@/db/schema";
 import { decodePronouns } from "@/server/characters/pronouns";
 import { traitNamesFromRows } from "@/server/characters/traits";
+import {
+  type NpcPlayerKnowledge,
+  playerVisibleKnownFactTexts,
+} from "@/server/world-data/npc-player-known-facts";
 
 // The only place database rows become client-facing types. Every field is copied
 // by name so a new column stays on the server until someone adds it here.
@@ -93,7 +97,10 @@ export function toCharacter(row: CharacterRow, traitRows: readonly CharacterTrai
   };
 }
 
-export function toNpc(row: NpcRow): Npc {
+export function toNpc(row: NpcRow, knowledge?: NpcPlayerKnowledge): Npc {
+  const knownFacts = knowledge
+    ? playerVisibleKnownFactTexts(row.knownFacts, knowledge)
+    : row.knownFacts.filter((fact) => !fact.isSecret).map((fact) => fact.text);
   return {
     id: row.id,
     name: row.name,
@@ -101,7 +108,7 @@ export function toNpc(row: NpcRow): Npc {
     relationshipScore: row.relationshipScore,
     relationshipLabel: row.relationshipLabel,
     lastInteraction: row.lastInteraction,
-    knownFacts: row.knownFacts.filter((fact) => !fact.isSecret).map((fact) => fact.text),
+    knownFacts,
     isActive: row.isActive,
     coreTraits: row.coreTraits,
     appearancePrompt: row.appearancePrompt,
@@ -203,11 +210,12 @@ export function toDrawerData(
   },
   modelUsageMeter: ModelUsageMeter,
   undoAvailable = false,
+  knowledge?: NpcPlayerKnowledge,
 ): DrawerData {
   return {
     world: toWorldSummary(row.world),
     character: toCharacter(row.character, row.traits),
-    npcs: row.npcs.map(toNpc),
+    npcs: row.npcs.map((npc) => toNpc(npc, knowledge)),
     inventory: row.inventory.map(toInventoryItem),
     factions: row.factions.map(toFaction),
     settings: toWorldSettings(row.world),
