@@ -78,6 +78,8 @@ describe("story mode client payload", () => {
       settings: toWorldSettings({ ...pellsLanding.world, storyMode: "relationship" }),
       undoAvailable: false,
       illustrationsEnabled: false,
+      turnOptionsEnabled: false,
+      sceneCastBarPortraitEnabled: false,
       scenes: [baseScene],
       hasEarlier: false,
       playRecap: null,

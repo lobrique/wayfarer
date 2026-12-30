@@ -20,6 +20,7 @@ import { ChoiceButtons } from "./choice-buttons";
 import { CollapsiblePlayFooter } from "./collapsible-play-footer";
 import { PlayFooterStack } from "./play-footer-stack";
 import { PlayControls } from "./play-controls";
+import { usePortraitPlayViewport } from "./use-portrait-play-viewport";
 
 export function PlayEndedFooter({
   canUndo,
@@ -72,6 +73,7 @@ export function PlayFooter({
   error,
   turnStatusMessage,
   onFooterExpandedChange,
+  turnOptionsEnabled,
 }: {
   choices: Choice[];
   storyMode: StoryMode;
@@ -89,9 +91,12 @@ export function PlayFooter({
   error: ApiErrorBody | null;
   turnStatusMessage: string | null;
   onFooterExpandedChange?: (expanded: boolean) => void;
+  /** Server flag (WAYFARER_TURN_OPTIONS); when false, Turn options are hidden on mobile portrait. */
+  turnOptionsEnabled: boolean;
 }) {
   const inputId = useId();
   const [freeform, setFreeform] = useState("");
+  const portraitPlay = usePortraitPlayViewport();
 
   const submitFreeform = (event: FormEvent) => {
     event.preventDefault();
@@ -101,7 +106,7 @@ export function PlayFooter({
     onFreeform(text);
   };
 
-  const showTurnOptions = !(busy && choices.length === 0);
+  const showTurnOptions = !(busy && choices.length === 0) && (!portraitPlay || turnOptionsEnabled);
 
   return (
     <CollapsiblePlayFooter

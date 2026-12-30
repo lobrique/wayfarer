@@ -4,6 +4,7 @@ import { RollPill } from "./roll-pill";
 import { RollReveal } from "./roll-reveal";
 import { StateChangePills } from "./state-change-pills";
 import { shouldBufferNarration } from "./tap-to-roll";
+import { collapseNarrativeParagraphBreaks } from "./narrative-paragraphs";
 import { tintNarrative } from "./tinted-narrative";
 
 export function SceneArticle({
@@ -26,7 +27,8 @@ export function SceneArticle({
   onRevealRoll?: () => void;
 }) {
   const buffering = shouldBufferNarration(tapToRoll, scene.roll, rollRevealed);
-  const body = buffering ? (streamingText ?? "") : (streamingText ?? scene.narrativeText);
+  const rawBody = buffering ? (streamingText ?? "") : (streamingText ?? scene.narrativeText);
+  const body = collapseNarrativeParagraphBreaks(rawBody);
   const rollUi =
     scene.roll &&
     (tapToRoll && onRevealRoll ? (
@@ -36,7 +38,7 @@ export function SceneArticle({
     ));
 
   return (
-    <article className="prose-story-reading">
+    <article className="overflow-visible prose-story-reading">
       {scene.userAction && (
         <p className="mb-4 border-s-2 border-accent/35 ps-3 font-sans text-[0.9375rem] leading-relaxed text-muted italic portrait-play:mb-3 portrait-play:text-base">
           {scene.userAction}

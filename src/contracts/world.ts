@@ -67,6 +67,10 @@ export const playDataSchema = scenePageSchema.extend({
   playRecap: z.string().min(1).max(2000).nullable(),
   /** True when illustration jobs may run for this world (per-world flag or server env). */
   illustrationsEnabled: z.boolean(),
+  /** Dev or WAYFARER_TURN_OPTIONS: show footer Turn options on mobile portrait. */
+  turnOptionsEnabled: z.boolean(),
+  /** WAYFARER_SCENE_CAST_BAR: show scene cast strip on mobile portrait. */
+  sceneCastBarPortraitEnabled: z.boolean(),
   /** Protagonist fields for the turn-zero opening overview. */
   protagonistName: z.string().min(1),
   protagonistGoal: z.string(),

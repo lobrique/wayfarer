@@ -489,12 +489,13 @@ export function PlaySession({
             error={error}
             turnStatusMessage={turnStatusMessage}
             onFooterExpandedChange={setFooterExpanded}
+            turnOptionsEnabled={data.turnOptionsEnabled}
           />
         )
       }
     >
       <div className="relative flex flex-col gap-8 portrait-play:gap-6">
-        {!showOpeningCard && !ended && (
+        {!showOpeningCard && !ended && (!portraitPlay || data.sceneCastBarPortraitEnabled) && (
           <SceneCastBar npcs={sceneCastNpcs} onNpcPress={setSheetNpc} />
         )}
         {showOpeningCard && (
