@@ -178,6 +178,69 @@ describe("turn save and story edits", () => {
     expect(await connection.db.$count(scenes)).toBe(before + 1);
     expect((await savedWorld())?.currentLocation).toBe("The Upper Sluice");
   });
+
+  it("saves NPC updates when the model sends a colliding or garbage rename", async () => {
+    const ctx = await loadTurnContext(worldId, "primary", connection.db);
+    const stateBefore = buildStateBefore(
+      ctx.world,
+      ctx.character,
+      ctx.npcs,
+      ctx.inventory,
+      ctx.factions,
+    );
+    const dunstan = ctx.npcs.find((npc) => npc.name === "Dunstan Orr");
+    expect(dunstan).toBeDefined();
+
+    await saveTurn(
+      {
+        worldId,
+        characterId: ctx.character.id,
+        requestId: crypto.randomUUID(),
+        turnNumber: 6,
+        userAction: "Press Dunstan.",
+        roll: null,
+        narrativeText: "He flinches but talks.",
+        choices: [{ id: "1", text: "Listen.", isRisky: false }],
+        stateDiff: {
+          ...emptyStateDiff(),
+          npcsUpdated: [
+            {
+              name: "Dunstan Orr",
+              newName: "same",
+              relationshipDelta: 1,
+              relationshipLabel: "Wary",
+              lastInteraction: "Answered under pressure.",
+              factsLearned: [],
+              isActive: null,
+            },
+            {
+              name: "Dunstan Orr",
+              newName: "Mara Pell",
+              relationshipDelta: 0,
+              relationshipLabel: null,
+              lastInteraction: null,
+              factsLearned: [],
+              isActive: null,
+            },
+          ],
+        },
+        stateBefore,
+        modelUsed: "fake",
+        rollingSummaryAtStart: savedStory,
+        rollingSummaryNext: null,
+        summaryChanged: false,
+        fortunePointsAfter: ctx.character.fortunePoints,
+        lastTeaser: "He flinches but talks.",
+        npcsInScene: ["Dunstan Orr"],
+      },
+      connection.db,
+    );
+
+    const row = await connection.db.query.npcs.findFirst({ where: eq(npcs.id, dunstan!.id) });
+    expect(row?.name).toBe("Dunstan Orr");
+    expect(row?.relationshipScore).toBe(dunstan!.relationshipScore + 1);
+    expect(row?.relationshipLabel).toBe("Wary");
+  });
 });
 
 describe("undo and story edits", () => {

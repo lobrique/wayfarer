@@ -17,6 +17,7 @@ import { applyCoinDelta } from "@/server/characters/coin";
 import { prepareNpcForInsert } from "@/server/world-data/prepare-npc-row";
 import { findByName } from "./names";
 import { normalizeStateDiffEnding } from "./normalize-ending";
+import { resolveNpcRenameName } from "./resolve-npc-rename";
 import { applyScoreDelta } from "./scores";
 
 export interface ApplyDiffResult {
@@ -98,7 +99,6 @@ export async function applyStateDiff(
     const row = findByName(npcRows, (npc) => npc.name, update.name);
     if (!row) continue;
     const { score, applied } = applyScoreDelta(row.relationshipScore, update.relationshipDelta);
-    storedDiff.npcsUpdated[index] = { ...update, relationshipDelta: applied };
     /**
      * v1 affection sync: when trust moves for a love-interest NPC, affection moves the same
      * amount so romance-focused worlds stay coherent without extra model fields.
@@ -113,10 +113,22 @@ export async function applyStateDiff(
       if (!knownFacts.some((existing) => existing.text === fact.text)) knownFacts.push(fact);
     }
 
+    const { appliedName, storedNewName } = resolveNpcRenameName(
+      row.name,
+      update.newName,
+      npcRows,
+      row.id,
+    );
+    storedDiff.npcsUpdated[index] = {
+      ...update,
+      relationshipDelta: applied,
+      newName: storedNewName,
+    };
+
     const [saved] = await tx
       .update(npcs)
       .set({
-        name: update.newName ?? row.name,
+        name: appliedName,
         relationshipScore: score,
         relationshipLabel: update.relationshipLabel ?? row.relationshipLabel,
         lastInteraction: update.lastInteraction ?? row.lastInteraction,
