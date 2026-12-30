@@ -19,6 +19,7 @@ export type ModelSlot = "fast" | "world" | "dialogue";
  * Saver pays for a better model only when the player asks for one (Deep Scene) and
  * for the World Bible, which is written once and shapes every later turn.
  * Max uses the dialogue model for every narration turn.
+ * During an early play visit, narration `usageStop` may be capped lower; see `session-ramp.ts`.
  */
 export function chooseModelSlot(task: ModelTask, routing: ModelRouting): ModelSlot {
   switch (task) {
