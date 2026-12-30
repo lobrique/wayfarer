@@ -34,6 +34,7 @@ import {
 } from "./open-world-drawer";
 import { PeopleSection } from "./sections/people-section";
 import { SettingsSection } from "./sections/settings-section";
+import { StoryQualityExportPanel } from "./story-quality-export-panel";
 import { StorySection } from "./sections/story-section";
 import { TimelineSection } from "./sections/timeline-section";
 import { YouSection } from "./sections/you-section";
@@ -265,12 +266,26 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
                 />
               )}
               {section === "settings" && (
-                <SettingsSection
-                  editor={settings}
-                  preset={data.world.preset}
-                  centralConflict={data.world.centralConflict}
-                  modelUsageMeter={data.modelUsageMeter}
-                />
+                <>
+                  <SettingsSection
+                    editor={settings}
+                    preset={data.world.preset}
+                    centralConflict={data.world.centralConflict}
+                    modelUsageMeter={data.modelUsageMeter}
+                  />
+                  {data.qualityExportEnabled && (
+                    <StoryQualityExportPanel
+                      input={{
+                        world: data.world,
+                        settings: settings.settings,
+                        storySoFar: data.storySoFar,
+                        npcs: data.npcs,
+                        factions: data.factions,
+                        recentScenes: data.recentScenes,
+                      }}
+                    />
+                  )}
+                </>
               )}
               {section === "story" && (
                 <>
