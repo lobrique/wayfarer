@@ -111,12 +111,13 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await expect(scenes.last().getByLabel(/^Roll: d20 \(\d+\).*vs DC 13/)).toBeVisible();
   await expect(scenes.last()).not.toContainText(NARRATION_END);
   await releaseTurn(page);
+  await expect(scenes.last()).toContainText(NARRATION_END);
   await scenes.last().getByRole("button", { name: "Gained: Bent Coin" }).click();
   await expect(panel.getByText("Bent Coin")).toBeVisible();
   await closeDrawer();
 
   await openDrawer("Settings");
-  await panel.getByRole("radio", { name: "Hardcore" }).click();
+  await panel.getByRole("radio", { name: "Novel" }).click();
   await expect(panel.getByRole("status")).toHaveText("Saved. Applies from the next turn.");
   await drawer.getByRole("tab", { name: "Story" }).click();
   await panel.getByRole("button", { name: "Edit story so far" }).click();
@@ -127,7 +128,9 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await closeDrawer();
 
   // Undo takes back the turn, but not what the player wrote or set.
+  await expect(page.getByRole("button", { name: "Turn options" })).toBeEnabled();
   await page.getByRole("button", { name: "Turn options" }).click();
+  await expect(page.getByRole("button", { name: "Undo last turn" })).toBeEnabled();
   await page.getByRole("button", { name: "Undo last turn" }).click();
   await expect(scenes).toHaveCount(2);
   await page.reload();
@@ -137,7 +140,7 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await expect(panel.getByText("Travel Papers")).toBeVisible();
   await expect(panel.getByText("Bent Coin")).toHaveCount(0);
   await drawer.getByRole("tab", { name: "Settings" }).click();
-  await expect(panel.getByRole("radio", { name: "Hardcore" })).toBeChecked();
+  await expect(panel.getByRole("radio", { name: "Novel" })).toBeChecked();
   await drawer.getByRole("tab", { name: "Story" }).click();
   await expect(panel.getByText(story)).toBeVisible();
 });
