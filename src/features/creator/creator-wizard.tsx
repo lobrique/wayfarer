@@ -259,18 +259,31 @@ export function CreatorWizard({
             </div>
           )}
           <nav aria-label="Setup steps" className="flex gap-1">
-            {steps.map(({ step: target, label, Icon }) => (
-              <button
-                key={target}
-                type="button"
-                aria-current={target === step ? "step" : undefined}
-                onClick={() => goTo(target)}
-                className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-muted aria-[current=step]:bg-surface aria-[current=step]:text-ink"
-              >
-                <Icon aria-hidden className="size-4" />
-                {label}
-              </button>
-            ))}
+            {steps.map(({ step: target, label, Icon }) => {
+              const isCurrent = target === step;
+              return (
+                <button
+                  key={target}
+                  type="button"
+                  aria-current={isCurrent ? "step" : undefined}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => goTo(target)}
+                  className="flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-muted aria-[current=step]:bg-surface aria-[current=step]:text-ink portrait-play:flex-col portrait-play:gap-0.5 portrait-play:px-0.5"
+                >
+                  <Icon aria-hidden className="size-4 shrink-0" />
+                  <span
+                    className={
+                      isCurrent
+                        ? "portrait-play:text-xs portrait-play:leading-none"
+                        : "portrait-play:sr-only"
+                    }
+                  >
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
           </nav>
           <button type="submit" className="btn-primary min-h-12">
             {submitLabel}
