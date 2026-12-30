@@ -50,6 +50,9 @@ describe("opening diversity prompts", () => {
     expect(system).toContain("Multi-romance cast");
     expect(system).toContain("isLoveInterest set to true");
     expect(system).toContain("gossip-about-a-man");
+    expect(system).toContain("Cast naming (required)");
+    expect(system).toContain("near-homophone");
+    expect(system).toContain("gossip about the same offstage crush");
   });
 
   it("extends opening scene instructions for harem worlds", () => {
@@ -57,5 +60,15 @@ describe("opening diversity prompts", () => {
     const { user } = openingPrompt(request, sampleWorld);
     expect(user).toContain("Opening scene (multi-romance)");
     expect(user).toContain("two friends discussing a guy and a professor");
+    expect(user).toContain("Opening names");
+    expect(user).toContain("exact full name from the People list");
+    expect(user).toContain("sound-alike name");
+  });
+
+  it("asks opening to use exact NPC names even for single-romance worlds", () => {
+    const request = testCreateWorldRequest({}, { loveInterestMode: "single" });
+    const { user } = openingPrompt(request, sampleWorld);
+    expect(user).toContain("Opening names");
+    expect(user).not.toContain("sound-alike name");
   });
 });
