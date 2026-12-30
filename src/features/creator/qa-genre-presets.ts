@@ -12,7 +12,9 @@ import { PRESETS, ROMANCE_ACADEMY_PRESETS, type PresetOption } from "./options";
  *    `server/creation/prompts.ts`, `server/illustration/brief-builder.ts`, optional `premise-rolls.ts` flavor.
  * 5. Optional: extend {@link newRomanceGuidedBenchmarkDraft} cast-scope defaults for the genre.
  */
-export const QA_GENRE_TEST_PRESET_IDS = ["qa_anime_courtyard"] as const satisfies readonly WorldPreset[];
+export const QA_GENRE_TEST_PRESET_IDS = [
+  "qa_anime_courtyard",
+] as const satisfies readonly WorldPreset[];
 
 export type QaGenreTestPreset = (typeof QA_GENRE_TEST_PRESET_IDS)[number];
 
