@@ -38,11 +38,7 @@ describe("npc player-known facts", () => {
   });
 
   it("lists NPCs only after they appear in narration or state diff", () => {
-    const roster = [
-      { name: "Mara Pell" },
-      { name: "Dunstan Orr" },
-      { name: "Sister Quill" },
-    ];
+    const roster = [{ name: "Mara Pell" }, { name: "Dunstan Orr" }, { name: "Sister Quill" }];
     const openingOnly = buildPlayerKnownNpcNames(
       [
         {
@@ -64,7 +60,15 @@ describe("npc player-known facts", () => {
           narrativeText: "Her name is Mara Pell. Dunstan Orr keeps the ledger.",
           stateDiff: {
             ...emptyStateDiff(),
-            npcsAdded: [{ name: "Dunstan Orr", role: "Clerk", relationshipScore: 0, relationshipLabel: "Stranger", knownFacts: [] }],
+            npcsAdded: [
+              {
+                name: "Dunstan Orr",
+                role: "Clerk",
+                relationshipScore: 0,
+                relationshipLabel: "Stranger",
+                knownFacts: [],
+              },
+            ],
           },
         },
       ],
