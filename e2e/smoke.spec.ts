@@ -76,7 +76,7 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await page.getByRole("button", { name: "Next: Story" }).click();
   await page.getByRole("button", { name: "Next: Character" }).click();
   await page.getByLabel("Name").fill("Ansel Birch");
-  await page.getByRole("button", { name: "Observant" }).click();
+  await page.getByRole("button", { name: /^Observant/ }).click();
   await page.getByLabel("Add your own trait").fill("Tone-Deaf");
   await page.getByLabel("Add your own trait").press("Enter");
   await page.getByRole("button", { name: "Next: Rules" }).click();
