@@ -15,9 +15,9 @@ export function SceneCastBar({
     <nav
       aria-label="Cast in this scene"
       data-testid="play-scene-cast-bar"
-      className="sticky top-0 z-[5] -mx-4 mb-4 max-w-[100vw] border-b border-line bg-canvas/95 py-2 supports-[backdrop-filter]:backdrop-blur-sm portrait-play:-mx-4"
+      className="sticky top-0 z-[5] -mx-4 mb-4 border-b border-line bg-canvas/95 py-2 supports-[backdrop-filter]:backdrop-blur-sm portrait-play:static portrait-play:bg-canvas portrait-play:backdrop-blur-none"
     >
-      <ul className="flex [scrollbar-width:none] list-none gap-2 overflow-x-auto overscroll-x-contain px-4 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <ul className="flex [scrollbar-width:none] list-none gap-2 overflow-x-auto overscroll-x-contain px-4 [-ms-overflow-style:none] portrait-play:px-safe [&::-webkit-scrollbar]:hidden">
         {npcs.map((npc) => (
           <li key={npc.id} className="shrink-0">
             <button

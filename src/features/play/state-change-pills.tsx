@@ -58,7 +58,10 @@ export function StateChangePills({
           {meetAnnouncements.map(formatNpcMetLiveAnnouncement).join(" ")}
         </p>
       )}
-      <ul className="mt-3 flex flex-wrap gap-2" aria-label="What changed">
+      <ul
+        className="mt-3 -mx-1 flex flex-wrap gap-2 px-1 portrait-play:overflow-visible"
+        aria-label="What changed"
+      >
         {visible.map((change, index) => {
           const section = sectionFor(change);
           const label = formatStateChange(change);
