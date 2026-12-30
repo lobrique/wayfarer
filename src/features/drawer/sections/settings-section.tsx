@@ -37,6 +37,7 @@ import {
   TWIST_REVEAL_MODE,
 } from "../setting-options";
 import { adventureSystemsEnabled } from "../story-mode-ui";
+import { PortraitCollapsible } from "../portrait-collapsible";
 import type { SettingName, SettingsEditor } from "../use-world-settings";
 import { SectionHeading } from "./section-parts";
 
@@ -104,148 +105,176 @@ export function SettingsSection({
         </button>
       )}
 
-      <div className="mt-5 space-y-7">
-        {centralConflict.trim() && (
-          <ReadOnlySettingCard
-            title="Central conflict"
-            description="The tension you set when this world began."
-            value={centralConflict.trim()}
-          />
-        )}
-        <ReadOnlyStoryMode settings={settings} />
-        <div>
-          <ModelUsageSlider
-            value={settings.modelUsageStop}
-            onChange={(stop) => save("modelUsageStop", stop)}
-            changed={changed("modelUsageStop")}
-          />
-          <p className="text-sm text-muted">{MODEL_USAGE[settings.modelUsageStop].description}</p>
-          <p className="mt-1 text-sm text-muted">
-            {MODEL_USAGE_COST_HINTS[settings.modelUsageStop]}
-          </p>
-          <p className="text-xs text-muted">{typicalTurnBudgetHint(settings.modelUsageStop)}</p>
-          <ModelUsageBudgetMeter meter={modelUsageMeter} />
-          {failure("modelUsageStop")}
-        </div>
-        {showAdventureRules && (
-          <>
+      <div className="mt-5 space-y-5 portrait-play:space-y-3">
+        <PortraitCollapsible title="Locked at creation" defaultOpen={false}>
+          <div className="space-y-4">
+            {centralConflict.trim() && (
+              <ReadOnlySettingCard
+                title="Central conflict"
+                description="The tension you set when this world began."
+                value={centralConflict.trim()}
+              />
+            )}
+            <ReadOnlyHeatLevel settings={settings} />
+            <ReadOnlyStoryMode settings={settings} />
+            <ReadOnlyTwistReveal settings={settings} />
+          </div>
+        </PortraitCollapsible>
+
+        <PortraitCollapsible title="Model & language">
+          <div className="space-y-7 portrait-play:space-y-5">
+            <MagicTechSlider
+              id="drawer-magic-tech"
+              value={settings.magicTechLevel}
+              changed={changed("magicTechLevel")}
+              onChange={(level) => save("magicTechLevel", level)}
+            />
+            {failure("magicTechLevel")}
+            <div>
+              <ModelUsageSlider
+                value={settings.modelUsageStop}
+                onChange={(stop) => save("modelUsageStop", stop)}
+                changed={changed("modelUsageStop")}
+              />
+              <p className="text-sm text-muted">
+                {MODEL_USAGE[settings.modelUsageStop].description}
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                {MODEL_USAGE_COST_HINTS[settings.modelUsageStop]}
+              </p>
+              <p className="text-xs text-muted">{typicalTurnBudgetHint(settings.modelUsageStop)}</p>
+              <ModelUsageBudgetMeter meter={modelUsageMeter} />
+              {failure("modelUsageStop")}
+            </div>
             <OptionGroup
-              name="rngFrequency"
-              options={RNG_FREQUENCY}
+              name="readingLevel"
+              options={READING_LEVEL}
               settings={settings}
               onChange={save}
-              failure={failure("rngFrequency")}
-              changed={changed("rngFrequency")}
+              failure={failure("readingLevel")}
+              changed={changed("readingLevel")}
+              sortLabels
             />
-            {settings.rngFrequency !== "off" && (
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  checked={settings.tapToRoll}
-                  onChange={(event) => save("tapToRoll", event.target.checked)}
-                  className="size-5 accent-accent"
+            <ToneField
+              preset={preset}
+              tone={settings.tone}
+              changed={changed("tone")}
+              onSave={(tone) => save("tone", tone)}
+            >
+              {failure("tone")}
+            </ToneField>
+          </div>
+        </PortraitCollapsible>
+
+        <PortraitCollapsible title="Play rules">
+          <div className="space-y-7 portrait-play:space-y-5">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={settings.turnLengthAdaptive}
+                onChange={(event) => save("turnLengthAdaptive", event.target.checked)}
+                className="size-5 accent-accent"
+              />
+              <span>
+                Adaptive turn length (story can stretch or shorten when the moment needs it)
+                <ChangedMarker changed={changed("turnLengthAdaptive")} />
+              </span>
+            </label>
+            {failure("turnLengthAdaptive")}
+            <div>
+              <OptionGroup
+                name="consequences"
+                options={CONSEQUENCES}
+                settings={settings}
+                onChange={save}
+                failure={failure("consequences")}
+                changed={changed("consequences")}
+                sortLabels
+              />
+              <dl className="mt-2 space-y-2 rounded-lg border border-line bg-canvas p-3 text-sm">
+                {CONSEQUENCE_DETAIL_ROWS[settings.consequences].map(({ label, text }) => (
+                  <div key={label}>
+                    <dt className="font-medium">{label}</dt>
+                    <dd className="text-muted">{text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            {showAdventureRules && (
+              <>
+                <OptionGroup
+                  name="rngFrequency"
+                  options={RNG_FREQUENCY}
+                  settings={settings}
+                  onChange={save}
+                  failure={failure("rngFrequency")}
+                  changed={changed("rngFrequency")}
+                  sortLabels
                 />
-                <span>
-                  Tap to roll (reveal the d20 yourself before narration)
-                  <ChangedMarker changed={changed("tapToRoll")} />
-                </span>
-              </label>
+                {settings.rngFrequency !== "off" && (
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={settings.tapToRoll}
+                      onChange={(event) => save("tapToRoll", event.target.checked)}
+                      className="size-5 accent-accent"
+                    />
+                    <span>
+                      Tap to roll (reveal the d20 yourself before narration)
+                      <ChangedMarker changed={changed("tapToRoll")} />
+                    </span>
+                  </label>
+                )}
+                {failure("tapToRoll")}
+              </>
             )}
-            {failure("tapToRoll")}
-          </>
-        )}
-        <ToneField
-          preset={preset}
-          tone={settings.tone}
-          changed={changed("tone")}
-          onSave={(tone) => save("tone", tone)}
-        >
-          {failure("tone")}
-        </ToneField>
-        <MagicTechSlider
-          id="drawer-magic-tech"
-          value={settings.magicTechLevel}
-          changed={changed("magicTechLevel")}
-          onChange={(level) => save("magicTechLevel", level)}
-        />
-        {failure("magicTechLevel")}
-        <OptionGroup
-          name="readingLevel"
-          options={READING_LEVEL}
-          settings={settings}
-          onChange={save}
-          failure={failure("readingLevel")}
-          changed={changed("readingLevel")}
-        />
-        <OptionGroup
-          name="structure"
-          options={STRUCTURE}
-          settings={settings}
-          onChange={save}
-          failure={failure("structure")}
-          changed={changed("structure")}
-        />
-        <div>
-          <OptionGroup
-            name="consequences"
-            options={CONSEQUENCES}
-            settings={settings}
-            onChange={save}
-            failure={failure("consequences")}
-            changed={changed("consequences")}
-          />
-          <dl className="mt-2 space-y-2 rounded-lg border border-line bg-canvas p-3 text-sm">
-            {CONSEQUENCE_DETAIL_ROWS[settings.consequences].map(({ label, text }) => (
-              <div key={label}>
-                <dt className="font-medium">{label}</dt>
-                <dd className="text-muted">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <OptionGroup
-          name="turnLength"
-          options={TURN_LENGTH}
-          settings={settings}
-          onChange={save}
-          failure={failure("turnLength")}
-          changed={changed("turnLength")}
-        />
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-          <input
-            type="checkbox"
-            checked={settings.turnLengthAdaptive}
-            onChange={(event) => save("turnLengthAdaptive", event.target.checked)}
-            className="size-5 accent-accent"
-          />
-          <span>
-            Adaptive turn length (story can stretch or shorten when the moment needs it)
-            <ChangedMarker changed={changed("turnLengthAdaptive")} />
-          </span>
-        </label>
-        {failure("turnLengthAdaptive")}
-        <p className="text-sm text-muted">
-          Romance is for adults 18+. Intimacy stays within the heat level you pick.
-        </p>
-        <RomancePairingPolicyHint settings={settings} />
-        <ReadOnlyHeatLevel settings={settings} />
-        <ReadOnlyTwistReveal settings={settings} />
-        <OptionGroup
-          name="romancePacing"
-          options={ROMANCE_PACING}
-          settings={settings}
-          onChange={save}
-          failure={failure("romancePacing")}
-          changed={changed("romancePacing")}
-        />
-        <OptionGroup
-          name="loveInterestMode"
-          options={LOVE_INTEREST_MODE}
-          settings={settings}
-          onChange={save}
-          failure={failure("loveInterestMode")}
-          changed={changed("loveInterestMode")}
-        />
+            <OptionGroup
+              name="structure"
+              options={STRUCTURE}
+              settings={settings}
+              onChange={save}
+              failure={failure("structure")}
+              changed={changed("structure")}
+              sortLabels
+            />
+            <OptionGroup
+              name="turnLength"
+              options={TURN_LENGTH}
+              settings={settings}
+              onChange={save}
+              failure={failure("turnLength")}
+              changed={changed("turnLength")}
+              sortLabels
+            />
+          </div>
+        </PortraitCollapsible>
+
+        <PortraitCollapsible title="Romance" defaultOpen={false}>
+          <div className="space-y-7 portrait-play:space-y-5">
+            <p className="text-sm text-muted">
+              Romance is for adults 18+. Intimacy stays within the heat level you pick.
+            </p>
+            <RomancePairingPolicyHint settings={settings} />
+            <OptionGroup
+              name="loveInterestMode"
+              options={LOVE_INTEREST_MODE}
+              settings={settings}
+              onChange={save}
+              failure={failure("loveInterestMode")}
+              changed={changed("loveInterestMode")}
+              sortLabels
+            />
+            <OptionGroup
+              name="romancePacing"
+              options={ROMANCE_PACING}
+              settings={settings}
+              onChange={save}
+              failure={failure("romancePacing")}
+              changed={changed("romancePacing")}
+              sortLabels
+            />
+          </div>
+        </PortraitCollapsible>
       </div>
     </>
   );
@@ -341,6 +370,7 @@ function OptionGroup<
   onChange,
   failure,
   changed,
+  sortLabels = false,
 }: {
   name: Name;
   options: Record<WorldSettings[Name], { label: string; description: string }>;
@@ -348,12 +378,16 @@ function OptionGroup<
   onChange: (name: Name, value: WorldSettings[Name]) => void;
   failure: ReactNode;
   changed: boolean;
+  sortLabels?: boolean;
 }) {
   const id = useId();
-  const entries = Object.entries(options) as [
+  let entries = Object.entries(options) as [
     WorldSettings[Name],
     { label: string; description: string },
   ][];
+  if (sortLabels) {
+    entries = [...entries].sort((a, b) => a[1].label.localeCompare(b[1].label));
+  }
   return (
     <fieldset>
       <legend className="font-medium">
@@ -439,18 +473,20 @@ function ToneField({
         className="mt-2 min-h-11 w-full rounded-lg border border-muted bg-canvas px-3 text-base"
       />
       <div className="mt-2 flex flex-col gap-2">
-        {TONE_PRESETS.map((tonePreset) => (
-          <button
-            key={tonePreset}
-            type="button"
-            aria-pressed={tone === tonePreset}
-            onClick={() => commit(tonePreset)}
-            className="flex min-h-11 flex-col items-start rounded-lg border border-line bg-surface px-3 py-2.5 text-start aria-pressed:border-accent aria-pressed:bg-accent/15"
-          >
-            <span className="text-sm font-medium">{tonePreset}</span>
-            <span className="text-sm text-muted">{TONE_PRESET_DESCRIPTIONS[tonePreset]}</span>
-          </button>
-        ))}
+        {[...TONE_PRESETS]
+          .sort((a, b) => a.localeCompare(b))
+          .map((tonePreset) => (
+            <button
+              key={tonePreset}
+              type="button"
+              aria-pressed={tone === tonePreset}
+              onClick={() => commit(tonePreset)}
+              className="flex min-h-11 flex-col items-start rounded-lg border border-line bg-surface px-3 py-2.5 text-start aria-pressed:border-accent aria-pressed:bg-accent/15"
+            >
+              <span className="text-sm font-medium">{tonePreset}</span>
+              <span className="text-sm text-muted">{TONE_PRESET_DESCRIPTIONS[tonePreset]}</span>
+            </button>
+          ))}
       </div>
       <TonePreviewField preset={preset} tone={previewTone} disabled={!previewTone.trim()} />
     </div>
