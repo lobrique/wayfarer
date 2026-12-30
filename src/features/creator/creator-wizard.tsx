@@ -33,6 +33,7 @@ import {
   type Step,
 } from "./draft";
 import { PlayerErrorAlert } from "@/features/player-error-alert";
+import { recordRecentIssue } from "@/features/play/recent-issues";
 import type { PresetOption } from "./options";
 import { WorldStep } from "./world-step";
 
@@ -189,6 +190,7 @@ export function CreatorWizard({
       return;
     }
     attempt.current = null;
+    recordRecentIssue(result.error, "Create world");
     setFailure(result.error);
     setIsCreating(false);
   }

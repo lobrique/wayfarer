@@ -78,7 +78,9 @@ test("shows progress, keeps the player's input after a failure, then retries", a
   await expect(page.getByRole("heading", { name: "Creating your world" })).toBeVisible();
   await expect(page.getByRole("status")).toContainText("Shaping the world and its people");
   fail();
-  await expect(page.getByRole("alert").filter({ hasText: "Too busy." })).toBeVisible();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Storyteller limit reached" }),
+  ).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole("radio", { name: "Cyberpunk Noir" })).toBeChecked();

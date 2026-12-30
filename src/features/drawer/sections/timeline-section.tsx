@@ -4,6 +4,7 @@ import { RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { ApiErrorBody, Consequences, Scene } from "@/contracts";
 import { loadEarlierScenes } from "@/features/play/load-scenes";
+import { recordRecentIssue } from "@/features/play/recent-issues";
 import { undoTurn } from "@/features/play/undo-turn";
 import { EmptyNote, SectionHeading } from "./section-parts";
 
@@ -43,7 +44,16 @@ export function TimelineSection({
         const page = await loadEarlierScenes(worldId, turnCount + 1);
         if (!cancelled) setScenes(page.scenes);
       } catch {
-        if (!cancelled) setScenes([]);
+        if (!cancelled) {
+          const error = {
+            code: "internal" as const,
+            message: "Could not load earlier scenes",
+            retryable: true,
+          };
+          recordRecentIssue(error, "Codex");
+          onError(error);
+          setScenes([]);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -51,7 +61,7 @@ export function TimelineSection({
     return () => {
       cancelled = true;
     };
-  }, [worldId, turnCount]);
+  }, [worldId, turnCount, onError]);
 
   const rewindTo = useCallback(
     async (targetTurn: number) => {

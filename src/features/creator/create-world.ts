@@ -32,7 +32,10 @@ export async function createWorld(
       body: JSON.stringify(request),
       signal,
     });
-    if (!response.ok) return apiErrorResponseSchema.parse(await response.json());
+    if (!response.ok) {
+      const parsed = apiErrorResponseSchema.safeParse(await response.json().catch(() => null));
+      return parsed.success ? { error: parsed.data.error } : { error: CONNECTION_LOST };
+    }
     if (!response.body) return { error: CONNECTION_LOST };
 
     for await (const event of readJsonLines(response.body, createWorldEventSchema)) {
@@ -40,7 +43,8 @@ export async function createWorld(
       if (event.type === "creation_failed") return { error: event.error };
       onProgress(event);
     }
-  } catch {
+  } catch (error) {
+    if (signal.aborted) throw error;
     // A dropped connection or a reply that is not ours, such as a proxy's error page.
   }
   return { error: CONNECTION_LOST };

@@ -22,6 +22,8 @@ import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import type { ApiErrorBody, DrawerData } from "@/contracts";
 import { PlayerErrorAlert } from "@/features/player-error-alert";
+import { recordRecentIssue } from "@/features/play/recent-issues";
+import { RecentIssuesPanel } from "./recent-issues-panel";
 import { DiscardDialog } from "./discard-dialog";
 import {
   DRAWER_SECTIONS,
@@ -70,6 +72,12 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
   const story = useStoryEditor(data.world.id, data.storySoFar);
   const [showSettingsToast, setShowSettingsToast] = useState(false);
   const [drawerError, setDrawerError] = useState<ApiErrorBody | null>(null);
+  const [issuesRefresh, setIssuesRefresh] = useState(0);
+  const reportDrawerError = (error: ApiErrorBody) => {
+    recordRecentIssue(error, "Codex");
+    setDrawerError(error);
+    setIssuesRefresh((value) => value + 1);
+  };
   useEffect(() => {
     if (settings.status !== "saved") return;
     // Brief confirmation after each successful save; timer clears it without another edit.
@@ -246,7 +254,7 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
                   inventory={data.inventory}
                   factions={data.factions}
                   highlightName={rowHighlight}
-                  onInventoryError={setDrawerError}
+                  onInventoryError={reportDrawerError}
                 />
               )}
               {section === "people" && (
@@ -279,11 +287,12 @@ export function WorldDrawer({ data }: { data: DrawerData }) {
                       setDrawerError(null);
                       router.refresh();
                     }}
-                    onError={setDrawerError}
+                    onError={reportDrawerError}
                   />
                 </>
               )}
             </div>
+            <RecentIssuesPanel refreshKey={issuesRefresh} />
           </div>
         )}
       </dialog>

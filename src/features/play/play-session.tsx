@@ -30,6 +30,7 @@ import { PlayHeader } from "./play-header";
 import { NpcBottomSheet } from "./npc-bottom-sheet";
 import { PlayShell } from "./play-shell";
 import { SceneArticle } from "./scene-article";
+import { recordRecentIssue } from "./recent-issues";
 import { submitTurn } from "./submit-turn";
 import { pendingSceneStatus, playTurnFooterStatus, shouldBufferNarration } from "./tap-to-roll";
 import {
@@ -287,6 +288,7 @@ export function PlaySession({
   }, [earlierScenesExpanded, scenes]);
 
   const showError = useCallback((body: ApiErrorBody) => {
+    recordRecentIssue(body, "Turn");
     setError(body);
   }, []);
 
