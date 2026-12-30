@@ -42,7 +42,7 @@ export function AppShell({
         <div
           className={
             portraitPinFooter
-              ? "mx-auto flex w-full max-w-3xl min-h-0 flex-1 flex-col px-4 py-6 portrait-play:py-4"
+              ? "mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-4 py-6 portrait-play:py-4"
               : "mx-auto w-full max-w-3xl px-4 py-6"
           }
         >
