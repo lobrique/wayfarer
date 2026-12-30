@@ -11,9 +11,7 @@ What do you do?
 - C) Find Ms. Katsuragi.
 - D) Duck into the staff room.`;
 
-    expect(stripEmbeddedChoiceList(raw)).toBe(
-      "You stand in the courtyard. Rain smells sweet.",
-    );
+    expect(stripEmbeddedChoiceList(raw)).toBe("You stand in the courtyard. Rain smells sweet.");
   });
 
   it("removes parenthesis letter forms on separate lines", () => {

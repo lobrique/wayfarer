@@ -1,6 +1,5 @@
 /** A single line that looks like an inline menu option (A) …, 1. …, etc.). */
-const LETTERED_CHOICE_LINE =
-  /^\s*(?:[-*•]\s*)?(?:\(?[A-D]\)?[).:]\s+|\(?[1-4]\)?[).:]\s+).+$/i;
+const LETTERED_CHOICE_LINE = /^\s*(?:[-*•]\s*)?(?:\(?[A-D]\)?[).:]\s+|\(?[1-4]\)?[).:]\s+).+$/i;
 
 const CHOICE_BLOCK_HEADER =
   /^(?:what do you do|your options|choose(?:\s+one)?|you could|do you)[?:]?\s*$/i;
