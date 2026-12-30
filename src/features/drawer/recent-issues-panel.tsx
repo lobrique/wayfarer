@@ -1,20 +1,15 @@
 "use client";
 
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { useEffect, useState } from "react";
-import {
-  formatRecentIssueTime,
-  readRecentIssues,
-  type RecentIssue,
-} from "@/features/play/recent-issues";
+import { useMemo, useState } from "react";
+import { formatRecentIssueTime, readRecentIssues } from "@/features/play/recent-issues";
 
 /** Client-only log of recent play/API failures (sessionStorage). */
 export function RecentIssuesPanel({ refreshKey }: { refreshKey: number }) {
   const [open, setOpen] = useState(false);
-  const [issues, setIssues] = useState<RecentIssue[]>([]);
-
-  useEffect(() => {
-    setIssues(readRecentIssues());
+  const issues = useMemo(() => {
+    void refreshKey;
+    return readRecentIssues();
   }, [refreshKey]);
 
   if (issues.length === 0) return null;
