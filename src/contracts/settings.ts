@@ -56,6 +56,10 @@ export type HeatLevel = z.infer<typeof heatLevelSchema>;
 export const romancePacingSchema = z.enum(["slow_burn", "steady", "fast"]);
 export type RomancePacing = z.infer<typeof romancePacingSchema>;
 
+/** Vocabulary and sentence complexity in narration (not a model tier). */
+export const readingLevelSchema = z.enum(["straightforward", "literary"]);
+export type ReadingLevel = z.infer<typeof readingLevelSchema>;
+
 export const loveInterestModeSchema = z.enum(["single", "triangle", "harem"]);
 export type LoveInterestMode = z.infer<typeof loveInterestModeSchema>;
 
@@ -85,6 +89,7 @@ export const worldSettingsSchema = z.object({
   tone: z.string().trim().min(1).max(200),
   /** Set when the player typed their own tone instead of a preset label. */
   toneCustom: z.string().trim().min(1).max(200).nullable().optional(),
+  readingLevel: readingLevelSchema.default("straightforward"),
   structure: structureSchema,
   consequences: consequencesSchema,
   turnLength: turnLengthSchema,
@@ -116,6 +121,7 @@ export type WorldSettings = z.infer<typeof worldSettingsSchema>;
 export const DEFAULT_WORLD_SETTINGS: WorldSettings = {
   tone: "Grounded & Literary",
   toneCustom: null,
+  readingLevel: "straightforward",
   structure: "sandbox_with_plot",
   consequences: "realistic",
   turnLength: "snappy",

@@ -3,6 +3,13 @@ import { DEFAULT_WORLD_SETTINGS } from "@/contracts";
 import { describeRomanceSettings, describeSettings, gameMasterPrompt } from "./game-master";
 
 describe("game master prompts", () => {
+  it("includes reading level in settings and GM orders", () => {
+    const literary = { ...DEFAULT_WORLD_SETTINGS, readingLevel: "literary" as const };
+    expect(describeSettings(literary)).toMatch(/Reading level:.*Literary\./);
+    expect(gameMasterPrompt(literary)).toMatch(/Reading level:/);
+    expect(describeSettings(DEFAULT_WORLD_SETTINGS)).toMatch(/Reading level:.*Straightforward\./);
+  });
+
   it("includes romance pairing policy in settings and GM orders", () => {
     const settingsText = describeSettings(DEFAULT_WORLD_SETTINGS);
     expect(settingsText).toMatch(/Romance pairing policy/);

@@ -5,6 +5,7 @@ import type {
   LoveInterestMode,
   TurnLength,
   RomancePacing,
+  ReadingLevel,
   RngFrequency,
   StoryMode,
   Structure,
@@ -62,6 +63,13 @@ const STORY_MODE: Record<StoryMode, string> = {
   both: "Both. Blend relationship beats with full adventure systems when they serve the scene.",
 };
 
+const READING_LEVEL: Record<ReadingLevel, string> = {
+  straightforward:
+    "Straightforward. Use plain, accessible words (roughly high-school reading level). Prefer clear, short sentences and everyday vocabulary unless a rarer word fits exactly.",
+  literary:
+    "Literary. Richer vocabulary and more layered sentences are welcome when they serve the scene (college-level word choice is fine). Stay readable; do not perform for its own sake.",
+};
+
 const LOVE_INTEREST: Record<LoveInterestMode, string> = {
   single:
     "Single love interest. Center one primary romantic arc unless the player clearly opens another.",
@@ -84,6 +92,7 @@ export function describeSettings(settings: WorldSettings): string {
   const lines = [
     `Story mode: ${STORY_MODE[settings.storyMode]}`,
     `Tone: ${settings.tone}`,
+    `Reading level: ${READING_LEVEL[settings.readingLevel]}`,
     `Structure: ${STRUCTURE[settings.structure]}`,
     `Consequences: ${CONSEQUENCES[settings.consequences]}`,
     `Turn length: ${TURN_LENGTH[settings.turnLength]}${settings.turnLengthAdaptive ? " Adaptive pacing may stretch or shorten turns when the moment calls for it." : ""}`,

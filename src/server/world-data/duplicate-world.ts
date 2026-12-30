@@ -85,6 +85,7 @@ export async function duplicateWorld(
           genre: source.genre,
           tone: source.tone,
           toneCustom: source.toneCustom,
+          readingLevel: source.readingLevel,
           structure: source.structure,
           consequences: source.consequences,
           turnLength: source.turnLength,
