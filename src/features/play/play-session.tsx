@@ -387,6 +387,7 @@ export function PlaySession({
             choices={footerChoices}
             storyMode={world.storyMode}
             rngFrequency={data.settings.rngFrequency}
+            consequences={data.settings.consequences}
             modelUsageStop={modelUsageStop}
             onModelUsageStopChange={onModelUsageStopChange}
             deepScene={deepScene}

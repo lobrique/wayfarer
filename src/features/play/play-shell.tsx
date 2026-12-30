@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from "react";
+import { playMainPortraitHeightClasses } from "./play-shell-layout";
 
 /**
  * Play layout: on mobile portrait the story column keeps at least 60% of the viewport
@@ -27,7 +28,7 @@ export function PlayShell({
       </header>
       <main
         ref={mainRef}
-        className="min-h-0 flex-1 overflow-y-auto px-safe portrait-play:max-h-[60dvh] portrait-play:min-h-[60dvh]"
+        className={`min-h-0 flex-1 overflow-y-auto px-safe ${playMainPortraitHeightClasses(footerExpanded)}`}
       >
         <div className="mx-auto w-full max-w-3xl px-4 py-6 portrait-play:py-4">{children}</div>
       </main>
