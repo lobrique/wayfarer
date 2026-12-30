@@ -15,6 +15,7 @@ import type { Db } from "@/db/client";
 import type { SessionUserId } from "@/server/auth/gate";
 import { ModelError, type ModelProvider } from "@/server/model";
 import { recordModelUsage } from "@/server/model/usage-budget";
+import { stripEmbeddedChoiceList } from "@/lib/strip-embedded-choices";
 import { choiceFromGenerated } from "@/server/turns/normalize-choice";
 import { branchWorldPromptLine } from "./branch-context";
 import { choicesPrompt, openingPrompt, worldPrompt } from "./prompts";
@@ -77,8 +78,10 @@ export async function generateWorld(
   );
   await recordModelUsage(deps.userId, "narration", routing, deps.db);
 
+  const narrativeText = stripEmbeddedChoiceList(opening.text);
+
   onProgress("choices", request.title);
-  const choicesPrompts = choicesPrompt(request, world, opening.text);
+  const choicesPrompts = choicesPrompt(request, world, narrativeText);
   const { object } = await provider.generateObject({
     task: "scene_outcome",
     routing,
@@ -92,7 +95,7 @@ export async function generateWorld(
   return {
     world,
     opening: {
-      narrativeText: opening.text,
+      narrativeText,
       choices: object.choices.map((choice, index) =>
         choiceFromGenerated(String(index + 1), choice),
       ),

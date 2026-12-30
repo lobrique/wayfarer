@@ -31,6 +31,7 @@ import {
 import { npcNamesMentionedInText } from "@/server/world-data/sync-npc-in-scene";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
 import { choiceFromGenerated } from "./normalize-choice";
+import { stripEmbeddedChoiceList } from "@/lib/strip-embedded-choices";
 import { actionCheckPrompt, narrationPrompt, sceneOutcomePrompt, summaryPrompt } from "./prompts";
 import { describeUserAction, findSceneByRequestId, loadTurnContext } from "./load";
 import { resolveLastTeaser } from "./last-teaser";
@@ -153,7 +154,13 @@ export async function runTurn(
   );
   await recordModelUsage(userId, "narration", narrationRouting, deps.db);
 
-  const outcomePrompt = sceneOutcomePrompt(ctx, userAction, streamed.text, ctx.settings);
+  const narrativeText = stripEmbeddedChoiceList(streamed.text);
+  if (narrativeText !== streamed.text) {
+    sink({ type: "narration_reset" });
+    sink({ type: "narration_delta", text: narrativeText });
+  }
+
+  const outcomePrompt = sceneOutcomePrompt(ctx, userAction, narrativeText, ctx.settings);
   const outcomeRouting = { usageStop, sceneKind: check.sceneKind, isPivotal: check.isPivotal };
   const { object: outcome } = await provider.generateObject({
     task: "scene_outcome",
@@ -197,7 +204,7 @@ export async function runTurn(
   }
 
   const lastTeaser = await resolveLastTeaser(
-    streamed.text,
+    narrativeText,
     streamed.modelId,
     provider,
     userId,
@@ -208,7 +215,7 @@ export async function runTurn(
   const npcsInScene =
     outcome.npcsInScene.length > 0
       ? outcome.npcsInScene
-      : npcNamesMentionedInText(streamed.text, ctx.npcs);
+      : npcNamesMentionedInText(narrativeText, ctx.npcs);
 
   const saved = await saveTurn(
     {
@@ -218,7 +225,7 @@ export async function runTurn(
       turnNumber: request.turnNumber,
       userAction,
       roll,
-      narrativeText: streamed.text,
+      narrativeText,
       choices,
       stateDiff,
       stateBefore,

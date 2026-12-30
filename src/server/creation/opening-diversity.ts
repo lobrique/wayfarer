@@ -1,5 +1,5 @@
 import "server-only";
-import type { CreateWorldRequest, WorldSettings } from "@/contracts";
+import type { CreateWorldRequest, WorldPreset, WorldSettings } from "@/contracts";
 import { mainLoveInterestSlots } from "@/server/world-data/npc-colors";
 
 export function isMultiRomanceWorld(settings: WorldSettings): boolean {
@@ -42,9 +42,21 @@ const OPENING_NAME_USE = `Opening names:
 - Use each NPC's exact full name from the People list when they appear. Do not invent new nicknames that could be confused with another cast member.
 - If two NPCs speak, make their names and voices easy to tell apart; do not leave them as interchangeable "she" and "her friend" with the same cadence.`;
 
+const PRESET_OPENING_GUARDRAILS: Partial<Record<WorldPreset, string>> = {
+  qa_anime_courtyard: `Preset opening (anime courtyard benchmark):
+- Stage the first beat in the boarding academy's open courtyard in clear daytime — classmates, light comedy, romantic rivalry in the air.
+- Do not default to a dorm-room hangover, waking in bed, or "sleep it off" framing unless the locked premise explicitly requires it.
+- Stay aligned with the courtyard / campus premise; the player should be present and alert among school life, not recovering from an unrelated night elsewhere.`,
+};
+
 /** Opening-scene guardrails for multi-romance worlds. */
-export function describeOpeningSceneDiversity(settings: WorldSettings): string {
+export function describeOpeningSceneDiversity(
+  settings: WorldSettings,
+  preset: WorldPreset = "custom",
+): string {
   const lines = [OPENING_HOOK_VARIETY, OPENING_NAME_USE];
+  const presetBlock = PRESET_OPENING_GUARDRAILS[preset];
+  if (presetBlock) lines.push(presetBlock);
 
   if (isMultiRomanceWorld(settings)) {
     lines.push(`Opening scene (multi-romance):
