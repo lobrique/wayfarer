@@ -25,6 +25,18 @@ export function pendingSceneStatus(
   return "Checking your action…";
 }
 
+/** Footer status while choices are hidden during an in-flight turn. */
+export function playTurnFooterStatus(
+  pending: { narrative: string; roll: RollResult | null } | null,
+  tapToRoll: boolean,
+  rollRevealed: boolean,
+): string | null {
+  if (!pending) return null;
+  if (shouldBufferNarration(tapToRoll, pending.roll, rollRevealed)) return null;
+  if (pending.narrative.trim().length > 0) return "Drafting your options…";
+  return "Figuring out what happens…";
+}
+
 /**
  * The roll line shown after the player taps. Extra taps do not re-roll; the same
  * server result is formatted again.

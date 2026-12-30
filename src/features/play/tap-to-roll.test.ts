@@ -1,6 +1,11 @@
 import type { RollResult } from "@/contracts";
 import { describe, expect, it } from "vitest";
-import { pendingSceneStatus, rollOutcomeAfterTap, shouldBufferNarration } from "./tap-to-roll";
+import {
+  pendingSceneStatus,
+  playTurnFooterStatus,
+  rollOutcomeAfterTap,
+  shouldBufferNarration,
+} from "./tap-to-roll";
 
 const sampleRoll: RollResult = {
   attempt: "Test",
@@ -35,6 +40,33 @@ describe("rollOutcomeAfterTap", () => {
 
   it("returns null before the first tap", () => {
     expect(rollOutcomeAfterTap(sampleRoll, 0)).toBeNull();
+  });
+});
+
+describe("playTurnFooterStatus", () => {
+  it("returns null when there is no pending turn", () => {
+    expect(playTurnFooterStatus(null, true, false)).toBeNull();
+  });
+
+  it("returns null while narration is buffered for tap to roll", () => {
+    expect(
+      playTurnFooterStatus({ narrative: "The door opens.", roll: sampleRoll }, true, false),
+    ).toBeNull();
+  });
+
+  it("prompts for options when narrative is visible", () => {
+    expect(
+      playTurnFooterStatus({ narrative: "The door opens.", roll: sampleRoll }, false, false),
+    ).toBe("Drafting your options…");
+  });
+
+  it("prompts for figuring out when there is no narrative yet", () => {
+    expect(playTurnFooterStatus({ narrative: "", roll: null }, false, false)).toBe(
+      "Figuring out what happens…",
+    );
+    expect(playTurnFooterStatus({ narrative: "   ", roll: sampleRoll }, false, false)).toBe(
+      "Figuring out what happens…",
+    );
   });
 });
 

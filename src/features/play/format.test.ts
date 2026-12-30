@@ -20,9 +20,9 @@ describe("formatNpcMetLiveAnnouncement", () => {
   });
 
   it("omits empty role", () => {
-    expect(
-      formatNpcMetLiveAnnouncement({ kind: "npc_met", name: "Mara Pell", role: "  " }),
-    ).toBe("You met Mara Pell.");
+    expect(formatNpcMetLiveAnnouncement({ kind: "npc_met", name: "Mara Pell", role: "  " })).toBe(
+      "You met Mara Pell.",
+    );
   });
 });
 

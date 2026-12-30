@@ -7,9 +7,7 @@ describe("openingRomanceCastHint", () => {
   });
 
   it("describes triangle and harem without personal detail", () => {
-    expect(openingRomanceCastHint("triangle", 0)?.detail).toBe(
-      "Two romance threads are possible.",
-    );
+    expect(openingRomanceCastHint("triangle", 0)?.detail).toBe("Two romance threads are possible.");
     expect(openingRomanceCastHint("harem", 0)?.detail).toBe(
       "Several romance threads are possible.",
     );

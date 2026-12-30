@@ -60,9 +60,9 @@ export function StateChangePills({
       )}
       <ul className="mt-3 flex flex-wrap gap-2" aria-label="What changed">
         {visible.map((change, index) => {
-        const section = sectionFor(change);
-        const label = formatStateChange(change);
-        const npc = npcForStateChange(change, npcs);
+          const section = sectionFor(change);
+          const label = formatStateChange(change);
+          const npc = npcForStateChange(change, npcs);
           if (!section) {
             return (
               <li
