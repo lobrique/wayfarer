@@ -22,6 +22,7 @@ export default async function RomanceNewWorldPage({
 
   return (
     <AppShell
+      portraitPinFooter
       header={
         <>
           <BackLink href="/worlds/new" />

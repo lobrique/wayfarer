@@ -35,6 +35,7 @@ import {
 import { PlayerErrorAlert } from "@/features/player-error-alert";
 import { recordRecentIssue } from "@/features/play/recent-issues";
 import type { PresetOption } from "./options";
+import { CREATOR_FOOTER_POSITION } from "./creator-footer-chrome";
 import { WorldStep } from "./world-step";
 
 export interface StepProps {
@@ -132,6 +133,7 @@ export function CreatorWizard({
   const [progress, setProgress] = useState<CreationProgress | null>(null);
   const [failure, setFailure] = useState<ApiErrorBody | null>(null);
   const attempt = useRef<AbortController | null>(null);
+  const stepScroll = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- single client-only restore after hydration
@@ -168,6 +170,7 @@ export function CreatorWizard({
   function goTo(target: Step) {
     setStep(target);
     setShowsProblems(false);
+    stepScroll.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
   }
 
@@ -219,40 +222,49 @@ export function CreatorWizard({
   const guidedFooter = footerHint !== undefined;
   const formBottomPadding = failure
     ? guidedFooter
-      ? "pb-[calc(15rem+env(safe-area-inset-bottom))] portrait-play:pb-[calc(19rem+env(safe-area-inset-bottom))]"
-      : "pb-[calc(15rem+env(safe-area-inset-bottom))]"
+      ? "pb-[calc(15rem+env(safe-area-inset-bottom))] portrait-play:pb-0"
+      : "pb-[calc(15rem+env(safe-area-inset-bottom))] portrait-play:pb-0"
     : guidedFooter
-      ? "pb-[calc(11.5rem+env(safe-area-inset-bottom))] portrait-play:pb-[calc(16rem+env(safe-area-inset-bottom))]"
-      : "pb-[calc(11.5rem+env(safe-area-inset-bottom))]";
+      ? "pb-[calc(11.5rem+env(safe-area-inset-bottom))] portrait-play:pb-0"
+      : "pb-[calc(11.5rem+env(safe-area-inset-bottom))] portrait-play:pb-0";
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={formBottomPadding}>
-      {topBanner}
-      <div className="flex flex-col gap-8">
-        <Panel
-          draft={draft}
-          onChange={change}
-          errors={errors}
-          presets={presets}
-          branchSources={branchSources}
-          partnerLibraryAvailable={partnerLibraryAvailable}
-        />
-      </div>
-      <button
-        type="button"
-        onClick={() => {
-          clearDraft(storageKey);
-          const fresh = startOverDraft();
-          setDraft(fresh);
-          setFailure(null);
-          goTo(steps[0]!.step);
-        }}
-        className="mt-6 min-h-11 text-sm text-muted underline underline-offset-4 hover:text-ink"
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className={`flex min-h-0 flex-1 flex-col ${formBottomPadding} portrait-play:overflow-hidden`}
+    >
+      <div
+        ref={stepScroll}
+        className="min-h-0 flex-1 overflow-y-auto portrait-play:overscroll-contain"
       >
-        Start over
-      </button>
+        {topBanner}
+        <div className="flex flex-col gap-8">
+          <Panel
+            draft={draft}
+            onChange={change}
+            errors={errors}
+            presets={presets}
+            branchSources={branchSources}
+            partnerLibraryAvailable={partnerLibraryAvailable}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            clearDraft(storageKey);
+            const fresh = startOverDraft();
+            setDraft(fresh);
+            setFailure(null);
+            goTo(steps[0]!.step);
+          }}
+          className="mt-6 min-h-11 text-sm text-muted underline underline-offset-4 hover:text-ink"
+        >
+          Start over
+        </button>
+      </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas px-safe pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(0,0,0,0.08)] supports-[backdrop-filter]:bg-canvas/98 supports-[backdrop-filter]:backdrop-blur-md">
+      <div className={CREATOR_FOOTER_POSITION}>
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-3">
           {footerHint?.({ step, stepIndex, stepCount: steps.length })}
           {failure && (
