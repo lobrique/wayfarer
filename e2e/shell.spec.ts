@@ -32,6 +32,17 @@ test("reaches the new world entry", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Classic creator/ })).toBeVisible();
 });
 
+test("pins classic creator step footer on mobile portrait", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/worlds/new/classic");
+  const footer = page.getByRole("navigation", { name: "Setup steps" });
+  await expect(footer).toBeVisible();
+  const box = await footer.boundingBox();
+  expect(box).not.toBeNull();
+  const viewport = page.viewportSize()!;
+  expect(box!.y + box!.height).toBeGreaterThan(viewport.height - 140);
+});
+
 test("opens guided romance setup with academy presets only", async ({ page }) => {
   await page.goto("/worlds/new/romance");
   await page.getByRole("button", { name: "Begin guided setup" }).click();

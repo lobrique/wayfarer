@@ -39,6 +39,7 @@ import { CharacterStep } from "./character-step";
 import { RulesStep } from "./rules-step";
 import { PremiseStep } from "./premise-step";
 import { StoryModeStep } from "./story-mode-step";
+import { CREATOR_FOOTER_POSITION } from "./creator-footer-chrome";
 import { WorldStep } from "./world-step";
 
 const GUIDED_STEPS: WizardStepDef[] = [
@@ -96,9 +97,15 @@ function GuidedWelcome({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="pb-32">
-      <GuidedWelcomeStep />
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas px-safe pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(0,0,0,0.08)] supports-[backdrop-filter]:bg-canvas/98 supports-[backdrop-filter]:backdrop-blur-md">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex min-h-0 flex-1 flex-col overflow-hidden pb-32 portrait-play:pb-0"
+    >
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <GuidedWelcomeStep />
+      </div>
+      <div className={CREATOR_FOOTER_POSITION}>
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-3">
           <button type="submit" className="btn-primary min-h-12">
             {canResume ? "Continue guided setup" : "Begin guided setup"}

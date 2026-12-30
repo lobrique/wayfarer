@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Classic setup" };
 export default function ClassicNewWorldPage() {
   return (
     <AppShell
+      portraitPinFooter
       header={
         <>
           <BackLink href="/worlds/new" />
