@@ -15,6 +15,7 @@ import {
   type NpcRow,
 } from "@/db/schema";
 import { ApiError } from "@/server/http/api-route";
+import { assertPgUniqueViolation } from "@/server/worlds/title";
 import { toScene, toWorldSummary } from "@/server/world-data/views";
 import { syncNpcInScene } from "@/server/world-data/sync-npc-in-scene";
 import { applyStateDiff } from "./apply-diff";
@@ -151,6 +152,9 @@ export async function saveTurn(input: SaveTurnInput, db: Db) {
         summaryChanged: false,
       };
     }
+    assertPgUniqueViolation(error, "npcs_world_name_unique", () => {
+      throw new ApiError("internal", "Something went wrong. Try again.", true);
+    });
     throw error;
   }
 }
