@@ -289,14 +289,17 @@ describe("creating a world", () => {
       expect(saved).toContain(`SECRET-${marker}`);
     }
 
+    const drawer = await loadDrawerData(worldId, "primary", db);
     const sent = JSON.stringify([
       body,
       await loadLibrary("primary", db),
       await loadPlayData(worldId, "primary", db),
-      await loadDrawerData(worldId, "primary", db),
+      drawer,
     ]);
-    expect(sent).toContain("You arrived on foot.");
+    // Pre-seeded cast stays off the client until a played scene names them.
+    expect(drawer!.npcs).toEqual([]);
     expect(sent).not.toMatch(/SECRET|hiddenPlot|worldBible|isSecret/);
+    expect(drawer!.npcs.flatMap((npc) => npc.knownFacts)).not.toContain("SECRET-fact");
 
     const openingCalls = provider.calls.filter((call) => call.task !== "world_bible");
     expect(openingCalls).toHaveLength(2);
