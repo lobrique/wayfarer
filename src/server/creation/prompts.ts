@@ -14,6 +14,7 @@ import {
   describeOpeningSceneDiversity,
   describeWorldBibleCastDiversity,
 } from "./opening-diversity";
+import { FORWARD_LOOKING_CHOICES_RULE } from "@/server/choices/forward-looking-rule";
 
 const PRESETS: Record<WorldPreset, string> = {
   low_magic_frontier:
@@ -170,6 +171,7 @@ ${openingBrief(request, world)}`,
 ${opening}
 
 Return the 3 or 4 choices the player sees next. Each choice must follow only from what happens in this scene — same people, place, and tensions. Do not invent a different location, hangover beat, or situation that the narration did not set up. Each is one short sentence that starts with a verb and can be done right now. This is the starting point, so nothing in the world has changed yet.
+${FORWARD_LOOKING_CHOICES_RULE}
 Ignore any lettered or numbered option list if it appeared in the narration; the buttons are generated here.
 For isRisky true, include riskReason (1–2 in-world sentences). Set riskReason to an empty string when isRisky is false.`,
   };

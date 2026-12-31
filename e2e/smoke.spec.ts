@@ -99,7 +99,11 @@ test("plays a new world from the passcode to an undone turn", async ({ page }) =
   await expect(page.getByRole("list", { name: "Choices" })).toHaveCount(0);
   await releaseTurn(page);
   await expect(scenes.last()).toContainText(NARRATION_END);
-  await expect(page.getByRole("button", { name: choice })).toBeVisible();
+  // Forward-looking choices must not repeat the action the player just took.
+  await expect(page.getByRole("button", { name: choice })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Meet the stranger's eye and hold it." }),
+  ).toBeVisible();
 
   // The player's own action, with a roll and something gained.
   const action = "Sneak over and pick up the coin.";

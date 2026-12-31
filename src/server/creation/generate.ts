@@ -16,6 +16,7 @@ import type { SessionUserId } from "@/server/auth/gate";
 import { ModelError, type ModelProvider } from "@/server/model";
 import { recordModelUsage } from "@/server/model/usage-budget";
 import { stripEmbeddedChoiceList } from "@/lib/strip-embedded-choices";
+import { filterRedundantChoices } from "@/server/choices/filter-redundant-choices";
 import { choiceFromGenerated } from "@/server/turns/normalize-choice";
 import { branchWorldPromptLine } from "./branch-context";
 import { choicesPrompt, openingPrompt, worldPrompt } from "./prompts";
@@ -92,11 +93,16 @@ export async function generateWorld(
   });
   await recordModelUsage(deps.userId, "scene_outcome", routing, deps.db);
 
+  const openingChoices = filterRedundantChoices(object.choices, {
+    narration: narrativeText,
+    playerAction: null,
+  });
+
   return {
     world,
     opening: {
       narrativeText,
-      choices: object.choices.map((choice, index) =>
+      choices: openingChoices.map((choice, index) =>
         choiceFromGenerated(String(index + 1), choice),
       ),
       modelId: opening.modelId,

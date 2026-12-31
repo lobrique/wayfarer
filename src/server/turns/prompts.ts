@@ -5,6 +5,7 @@ import type { KnownFact } from "@/contracts/server";
 import type { WorldRow } from "@/db/schema";
 import { flawFortunePool, fortuneBalanceForTurn } from "@/server/characters/fortune";
 import { modifierSources } from "@/server/rules";
+import { FORWARD_LOOKING_CHOICES_RULE } from "@/server/choices/forward-looking-rule";
 import { describeSettings, gameMasterPrompt } from "@/server/creation/game-master";
 import type { TurnContext } from "./load";
 
@@ -158,7 +159,9 @@ Scene just shown:
 ${narration}
 
 Return choices for what happens next (3 or 4, or none if ending is set).
-Each choice must follow only from this scene — same people, place, and tensions already on the page. Do not invent a different situation than the narration set up. Ignore any lettered or numbered option list in the narration; buttons come from this response only.
+Each choice must follow only from this scene — same people, place, and tensions already on the page. Do not invent a different situation than the narration set up.
+${FORWARD_LOOKING_CHOICES_RULE}
+The player action above already happened this turn; do not offer it again as a choice. Ignore any lettered or numbered option list in the narration; buttons come from this response only.
 For each choice with isRisky true, set riskReason to 1–2 sentences of in-world stakes (who you might anger, what could go wrong socially or physically). No meta about dice or game rules. Set riskReason to an empty string when isRisky is false.`,
   };
 }
